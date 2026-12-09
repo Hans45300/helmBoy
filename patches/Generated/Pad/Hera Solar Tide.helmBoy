@@ -17,7 +17,7 @@
     "sub_volume": 0.2805,
     "osc_1_unison_voices": 1,
     "osc_2_unison_voices": 1,
-    "osc_1_unison_detune": 20.859999999999999,
+    "osc_1_unison_detune": 20.86,
     "osc_2_unison_detune": 5.97,
     "osc_1_transpose": 0,
     "osc_2_transpose": 12,
@@ -32,7 +32,7 @@
     "osc_feedback_tune": 0.09,
     "osc_2_feedback_tune": 0.054,
     "sub_noise_feedback_tune": 0.065,
-    "cutoff": 106.930000000000007,
+    "cutoff": 106.93,
     "resonance": 0.6202,
     "filter_on": 1,
     "filter_style": 0,
@@ -47,7 +47,7 @@
     "fil_decay": 0.3924,
     "fil_sustain": 0.4229,
     "fil_release": 0.6953,
-    "fil_env_depth": 14.470000000000001,
+    "fil_env_depth": 14.47,
     "chorus_on": 1,
     "chorus_mix": 0.591,
     "chorus_depth": 0.2975,
@@ -130,14 +130,5 @@
         "amount": -0.0709
       }
     ]
-  },
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "hera"
-      ],
-      "comment": ""
-    }
   }
 }

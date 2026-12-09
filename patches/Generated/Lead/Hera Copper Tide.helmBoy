@@ -17,8 +17,8 @@
     "sub_volume": 0.1823,
     "osc_1_unison_voices": 5,
     "osc_2_unison_voices": 1,
-    "osc_1_unison_detune": 26.100000000000001,
-    "osc_2_unison_detune": 16.960000000000001,
+    "osc_1_unison_detune": 26.1,
+    "osc_2_unison_detune": 16.96,
     "osc_1_transpose": 0,
     "osc_2_transpose": 7,
     "osc_1_tune": -0.068,
@@ -32,7 +32,7 @@
     "osc_feedback_tune": -0.087,
     "osc_2_feedback_tune": 0.04,
     "sub_noise_feedback_tune": 0.068,
-    "cutoff": 76.670000000000002,
+    "cutoff": 76.67,
     "resonance": 0.6324,
     "filter_on": 1,
     "filter_style": 1,
@@ -47,12 +47,12 @@
     "fil_decay": 0.3562,
     "fil_sustain": 0.6992,
     "fil_release": 0.4943,
-    "fil_env_depth": 40.409999999999997,
+    "fil_env_depth": 40.41,
     "chorus_on": 1,
     "chorus_mix": 0.4936,
     "chorus_depth": 0.3476,
     "chorus_rate": 0.639,
-    "chorus_delay": 10.289999999999999,
+    "chorus_delay": 10.29,
     "chorus_feedback": 0.0215,
     "chorus_stereo_width": 0.4838,
     "delay_on": 0,
@@ -62,7 +62,7 @@
     "delay_sync": 3,
     "delay_tempo": 7,
     "delay_ping_pong": 1,
-    "delay_lp_cutoff": 11.324999999999999,
+    "delay_lp_cutoff": 11.325,
     "reverb_on": 0,
     "reverb_dry_wet": 0.1918,
     "reverb_feedback": 0.9133,
@@ -71,7 +71,7 @@
     "reverb_freeze_mode": 0,
     "distortion_on": 0,
     "distortion_type": 3,
-    "distortion_drive": 8.359999999999999,
+    "distortion_drive": 8.36,
     "distortion_mix": 0.6486,
     "polyphony": 1,
     "legato": 1,
@@ -135,14 +135,5 @@
         "amount": 0.0574
       }
     ]
-  },
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "hera"
-      ],
-      "comment": ""
-    }
   }
 }

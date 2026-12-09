@@ -47,8 +47,8 @@ namespace mopo {
     VariableAdd* total = new VariableAdd(num_formants);
     for (int i = 0; i < num_formants; ++i) {
       BiquadFilter* formant = new BiquadFilter();
-      formant->plug(audio_input, static_cast<int>(mopo::BiquadFilter::Inputs::Audio));
-      formant->plug(reset_input, static_cast<int>(mopo::BiquadFilter::Inputs::Reset));
+  formant->plug(audio_input, static_cast<int>(mopo::BiquadFilter::Inputs::Audio));
+  formant->plug(reset_input, static_cast<int>(mopo::BiquadFilter::Inputs::Reset));
       formants_.push_back(formant);
 
       addProcessor(formant);
@@ -59,8 +59,8 @@ namespace mopo {
     registerOutput(total->output());
   }
 
-  std::complex<double> FormantManager::getResponse(double frequency) {
-    std::complex<double> total;
+  std::complex<mopo_float> FormantManager::getResponse(mopo_float frequency) {
+    std::complex<mopo_float> total;
     for (int i = 0; i < formants_.size(); ++i)
       total += formants_[i]->getResponse(frequency);
 

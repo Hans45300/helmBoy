@@ -62,7 +62,7 @@ namespace mopo {
        * @brief Ajoute un échantillon au buffer (thread-safe).
        * @param sample Échantillon à pousser.
        */
-       void push(double sample) {
+       void push(mopo_float sample) {
          std::atomic_ref<unsigned int> atomic_offset(offset_);
          unsigned int new_offset = (atomic_offset.load(std::memory_order_acquire) + 1) & bitmask_;
          memory_[new_offset] = sample;
@@ -79,17 +79,17 @@ namespace mopo {
        * @param samples Pointeur sur les échantillons.
        * @param num Nombre d'échantillons à pousser.
        */
-       void pushBlock(const double* samples, int num) {
+       void pushBlock(const mopo_float* samples, int num) {
          std::atomic_ref<unsigned int> atomic_offset(offset_);
          unsigned int current_offset = atomic_offset.load(std::memory_order_acquire);
          unsigned int next_offset = (current_offset + num) & bitmask_;
 
         if (next_offset < current_offset) [[unlikely]] {
           int block1 = num - next_offset - 1;
-          memcpy(memory_ + current_offset + 1, samples, sizeof(double) * block1);
-          memcpy(memory_, samples + block1, sizeof(double) * next_offset);
+          memcpy(memory_ + current_offset + 1, samples, sizeof(mopo_float) * block1);
+          memcpy(memory_, samples + block1, sizeof(mopo_float) * next_offset);
         } else {
-          memcpy(memory_ + current_offset + 1, samples, sizeof(double) * num);
+          memcpy(memory_ + current_offset + 1, samples, sizeof(mopo_float) * num);
         }
 
         atomic_offset.store(next_offset, std::memory_order_release);
@@ -117,10 +117,10 @@ namespace mopo {
 
         if (next_offset < current_offset) [[unlikely]] {
           int block1 = num - next_offset - 1;
-          memset(memory_ + current_offset + 1, 0, sizeof(double) * block1);
-          memset(memory_, 0, sizeof(double) * next_offset);
+          memset(memory_ + current_offset + 1, 0, sizeof(mopo_float) * block1);
+          memset(memory_, 0, sizeof(mopo_float) * next_offset);
         } else {
-          memset(memory_ + current_offset + 1, 0, sizeof(double) * num);
+          memset(memory_ + current_offset + 1, 0, sizeof(mopo_float) * num);
         }
 
         atomic_offset.store(next_offset, std::memory_order_release);
@@ -136,12 +136,12 @@ namespace mopo {
        * @param index Nombre d'échantillons dans le passé (1 = dernier échantillon).
        * @return Valeur de l'échantillon.
        */
-      [[nodiscard]] inline double getIndex(int index) const {
+      [[nodiscard]] inline mopo_float getIndex(int index) const {
         const unsigned int valid_samples =
-            std::atomic_ref<unsigned int>(valid_samples_).load(std::memory_order_acquire);
+            std::atomic_ref<const unsigned int>(valid_samples_).load(std::memory_order_acquire);
         if (index < 0 || static_cast<unsigned int>(index) >= valid_samples)
           return 0.0;
-        std::atomic_ref<unsigned int> atomic_offset(offset_);
+        std::atomic_ref<const unsigned int> atomic_offset(offset_);
         unsigned int current_offset = atomic_offset.load(std::memory_order_acquire);
         int spot = (current_offset - index) & bitmask_;
         MOPO_ASSERT(spot < size_);
@@ -154,13 +154,13 @@ namespace mopo {
        * @param past Temps passé en échantillons (peut être fractionnaire).
        * @return Valeur interpolée.
        */
-      [[nodiscard]] inline double get(double past) const {
+      [[nodiscard]] inline mopo_float get(mopo_float past) const {
         MOPO_ASSERT(past >= 0.0);
         int index = utils::imax(past, 1);
-        double sample_fraction = past - index;
+        mopo_float sample_fraction = past - index;
 
-        double from = getIndex(index - 1);
-        double to = getIndex(index);
+        mopo_float from = getIndex(index - 1);
+        mopo_float to = getIndex(index);
         return utils::interpolate(from, to, sample_fraction);
       }
 
@@ -170,7 +170,7 @@ namespace mopo {
        * @return Offset courant.
        */
        [[nodiscard]] unsigned int getOffset() const {
-         std::atomic_ref< unsigned int> atomic_offset(offset_);
+         std::atomic_ref<const unsigned int> atomic_offset(offset_);
          return atomic_offset.load(std::memory_order_acquire);
       }
 
@@ -190,14 +190,14 @@ namespace mopo {
        * @param past Nombre d'échantillons dans le passé.
        * @return Pointeur vers l'échantillon demandé.
        */
-       [[nodiscard]] const double* getPointer(int past) const {
-         std::atomic_ref<unsigned int> atomic_offset(offset_);
+       [[nodiscard]] const mopo_float* getPointer(int past) const {
+         std::atomic_ref<const unsigned int> atomic_offset(offset_);
          unsigned int current_offset = atomic_offset.load(std::memory_order_acquire);
          return memory_ + ((current_offset - past) & bitmask_);
       }
 
       /// Pointeur sur le buffer brut
-      [[nodiscard]] const double* getBuffer() const {
+      [[nodiscard]] const mopo_float* getBuffer() const {
         return memory_;
       }
 
@@ -207,11 +207,11 @@ namespace mopo {
       }
 
     protected:
-      double* memory_;
+      mopo_float* memory_;
       unsigned int size_;
       unsigned int bitmask_;
-      mutable unsigned int offset_;
-      mutable unsigned int valid_samples_ = 0;
+      unsigned int offset_;
+      unsigned int valid_samples_ = 0;
   };
 } // namespace mopo
 

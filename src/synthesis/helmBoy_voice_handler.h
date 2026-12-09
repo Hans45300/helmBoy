@@ -68,12 +68,12 @@ namespace mopo {
       void process() override;
       /** Reset reusable voices and the shared note-retrigger signal. */
       void resetState() override;
-      void noteOn(double note, double velocity = 1,
+      void noteOn(mopo_float note, mopo_float velocity = 1,
                   int sample = 0, int channel = 0) override;
-      VoiceEvent noteOff(double note, int sample = 0) override;
+      VoiceEvent noteOff(mopo_float note, int sample = 0) override;
       bool shouldAccumulate(Output* output) override;
-      void setModWheel(double value, int channel = 0);
-      void setPitchWheel(double value, int channel = 0);
+      void setModWheel(mopo_float value, int channel = 0);
+      void setPitchWheel(mopo_float value, int channel = 0);
       Output* note_retrigger() { return &note_retriggered_; }
 
       // HelmBoyModule

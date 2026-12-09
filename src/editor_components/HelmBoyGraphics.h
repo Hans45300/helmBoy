@@ -33,9 +33,7 @@ public:
         PatchBrowse,
         PatchEdit,
         PatchUndo,
-        PatchRedo,
-        PatchFavorite,
-        PatchComments
+        PatchRedo
     };
 
     enum class Identity {

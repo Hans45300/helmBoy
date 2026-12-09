@@ -17,8 +17,8 @@
     "sub_phase_stretch": 0.3649,
     "osc_1_unison_voices": 1,
     "osc_2_unison_voices": 1,
-    "osc_1_unison_detune": 17.149999999999999,
-    "osc_2_unison_detune": 15.359999999999999,
+    "osc_1_unison_detune": 17.15,
+    "osc_2_unison_detune": 15.36,
     "osc_1_transpose": 0,
     "osc_2_transpose": 0,
     "osc_1_tune": -0.026,
@@ -32,7 +32,7 @@
     "osc_feedback_tune": -0.03,
     "osc_2_feedback_tune": -0.012,
     "sub_noise_feedback_tune": -0.078,
-    "cutoff": 71.480000000000004,
+    "cutoff": 71.48,
     "resonance": 0.31,
     "filter_on": 1,
     "filter_style": 3,
@@ -47,7 +47,7 @@
     "fil_decay": 0.5169,
     "fil_sustain": 0.3242,
     "fil_release": 0.1485,
-    "fil_env_depth": 16.010000000000002,
+    "fil_env_depth": 16.01,
     "chorus_on": 1,
     "chorus_mix": 0.3337,
     "chorus_depth": 0.5023,
@@ -138,14 +138,5 @@
         "amount": 0.0158
       }
     ]
-  },
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "kronos"
-      ],
-      "comment": ""
-    }
   }
 }

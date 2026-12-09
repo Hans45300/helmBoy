@@ -97,14 +97,14 @@ namespace mopo {
       /**
        * @brief Déclenche un événement d'enveloppe (note on/off/reset/kill).
        */
-      void trigger(double event);
+      void trigger(mopo_float event);
 
     protected:
       State state_;
-      double current_value_;
+      mopo_float current_value_;
       int stage_samples_remaining_;
       int stage_duration_samples_;
-      double stage_progress_;
+      mopo_float stage_progress_;
   };
 } // namespace mopo
 

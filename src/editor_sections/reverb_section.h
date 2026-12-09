@@ -31,7 +31,6 @@
 #include "synth_button.h"
 #include "synth_section.h"
 #include "synth_slider.h"
-#include "text_selector.h"
 
 class ReverbSection : public SynthSection {
   public:
@@ -51,7 +50,6 @@ class ReverbSection : public SynthSection {
   private:
     std::unique_ptr<SynthButton> on_;
     std::unique_ptr<SynthButton> freeze_;
-    std::unique_ptr<TextSelector> type_;
     std::unique_ptr<SynthSlider> feedback_;
     std::unique_ptr<SynthSlider> damping_;
     std::unique_ptr<SynthSlider> dry_wet_;

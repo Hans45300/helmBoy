@@ -33,7 +33,7 @@
     "fil_env_depth": 67,
     "fil_attack": 0.005,
     "fil_decay": 0.51,
-    "fil_sustain": 0.41,
+    "fil_sustain": 0.41000000000000003,
     "fil_release": 0.38,
     "amp_attack": 0.003,
     "amp_decay": 0.42,
@@ -96,14 +96,5 @@
   "author": "HelmBoy Generated",
   "patch_name": "Astra Amber Glide",
   "folder_name": "Lead",
-  "synth_version": "1.1.1",
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "astra"
-      ],
-      "comment": ""
-    }
-  }
+  "synth_version": "1.1.1"
 }

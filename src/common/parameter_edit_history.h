@@ -11,8 +11,8 @@ class ParameterEditHistory {
   public:
     struct Step {
       std::size_t parameter_index = 0;
-      double start_value = 0.0;
-      double end_value = 0.0;
+      mopo::mopo_float start_value = 0.0;
+      mopo::mopo_float end_value = 0.0;
     };
 
     static constexpr std::size_t kCapacity = 256;
@@ -20,8 +20,8 @@ class ParameterEditHistory {
             "Undo history ring must remain within 6 KiB");
 
     bool append(std::size_t parameter_index,
-                double start_value,
-                double end_value) {
+                mopo::mopo_float start_value,
+                mopo::mopo_float end_value) {
       if (start_value == end_value)
         return false;
 

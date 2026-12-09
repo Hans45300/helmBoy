@@ -55,10 +55,8 @@ bool SynthGuiInterface::showExportDialog() {
         if (lifetime->synth == nullptr)
           return;
 
-        File written_file;
-        if (lifetime->synth->saveToFile(file, std::nullopt, &written_file)
-            && safe_gui != nullptr && lifetime->synth->getActiveFile() == written_file)
-          safe_gui->externalPatchLoaded(written_file);
+        if (lifetime->synth->saveToFile(file) && safe_gui != nullptr)
+          safe_gui->externalPatchLoaded(file);
       });
   return true;
 }
@@ -125,14 +123,14 @@ void SynthGuiInterface::updateParameterSnapshot(const SynthGuiStateSnapshot& sna
   gui_->notifyChange();
 }
 
-void SynthGuiInterface::updateGuiControl(const std::string& name, double value) {
+void SynthGuiInterface::updateGuiControl(const std::string& name, mopo::mopo_float value) {
   if (gui_ == nullptr)
     return;
 
   gui_->setValue(name, value, NotificationType::dontSendNotification);
 }
 
-double SynthGuiInterface::getControlValue(const std::string& name) {
+mopo::mopo_float SynthGuiInterface::getControlValue(const std::string& name) {
   return synth_->getControls()[name]->value();
 }
 

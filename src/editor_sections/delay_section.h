@@ -32,7 +32,6 @@
 #include "synth_section.h"
 #include "synth_slider.h"
 #include "tempo_selector.h"
-#include "text_selector.h"
 
 /**
  * @brief Digital delay effect control section
@@ -103,7 +102,6 @@ class DelaySection : public SynthSection {
     std::unique_ptr<SynthButton> ping_pong_;
     std::unique_ptr<SynthSlider> frequency_;
     std::unique_ptr<SynthSlider> tempo_;
-    std::unique_ptr<TextSelector> type_;
     std::unique_ptr<TempoSelector> sync_;
     std::unique_ptr<SynthSlider> feedback_;
     std::unique_ptr<SynthSlider> dry_wet_;

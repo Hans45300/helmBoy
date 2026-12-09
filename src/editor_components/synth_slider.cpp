@@ -226,7 +226,10 @@ void SynthSlider::drawShadow(Graphics &g) {
     drawRectangularShadow(g);
   else if (isRotary())
     drawRotaryShadow(g);
-  else {  }
+  else {
+    g.setColour(Colour(Colors::Color_ff222222));
+    g.fillRect(getBounds());
+  }
 }
 
 void SynthSlider::drawRotaryShadow(Graphics &g) {
@@ -259,7 +262,6 @@ void SynthSlider::drawRotaryShadow(Graphics &g) {
 }
 
 void SynthSlider::drawRectangularShadow(Graphics &g) {
-  /*
   static const DropShadow shadow(Colour(Colors::Color_bb000000), 2, Point<int>(0, 0));
 
   g.saveState();
@@ -269,7 +271,6 @@ void SynthSlider::drawRectangularShadow(Graphics &g) {
   g.fillRect(getLocalBounds());
 
   g.restoreState();
-  */
 }
 
 void SynthSlider::flipColoring(bool flip_coloring) {
@@ -339,10 +340,6 @@ void SynthSlider::handlePopupResult(int result) {
     std::string source = connections[connection_index]->source;
     disconnectModulationFromSource(source);
   }
-}
-
-void SynthSlider::showDirectValueEntry(String display_name, Component* owner) {
-  promptForDirectValueEntry({}, display_name, owner != nullptr ? owner : this);
 }
 
 void SynthSlider::disconnectModulationFromSource(const std::string& source) {

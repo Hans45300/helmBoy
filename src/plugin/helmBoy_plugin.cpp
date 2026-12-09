@@ -19,7 +19,6 @@
  */
 
 #include "helmBoy_plugin.h"
-#include "preset_catalog.h"
 #include "helmBoy_common.h"
 #include "helmBoy_editor.h"
 #include "load_save.h"
@@ -44,7 +43,6 @@ HelmPlugin::HelmPlugin() :
 
   appendPluginHostTrace("HelmPlugin::HelmPlugin loadPatches start");
   loadPatches();
-  PresetCatalog::instance().addChangeListener(this);
   appendPluginHostTrace("HelmPlugin::HelmPlugin loadPatches done");
 
   appendPluginHostTrace("HelmPlugin::HelmPlugin parameters init start");
@@ -63,22 +61,10 @@ HelmPlugin::HelmPlugin() :
   const auto is_phase_offset_parameter = [](const std::string& name) {
     return name.find("_phase_offset") != std::string::npos;
   };
-  const auto is_bend_fold_parameter = [](const std::string& name) {
-    return name == "osc_1_bend" || name == "osc_2_bend" || name == "sub_bend" ||
-           name == "osc_1_fold_amount" || name == "osc_2_fold_amount" ||
-           name == "sub_fold_amount" || name == "osc_1_fold_threshold" ||
-           name == "osc_2_fold_threshold" || name == "sub_fold_threshold";
-  };
-  const auto is_lfo_shaping_parameter = [](const std::string& name) {
-    return (name.rfind("mono_lfo_", 0) == 0 || name.rfind("poly_lfo_", 0) == 0) &&
-           (name.ends_with("_bend") || name.ends_with("_fold_amount") ||
-            name.ends_with("_fold_threshold"));
-  };
   for (const auto& [name, control] : controls_) {
     if (name == "limiter_ceiling" || name == "limiter_release" || name == "pan" ||
       name == "delay_ping_pong" || name == "delay_lp_cutoff" || name == "noise_color" ||
-      is_additional_mod_envelope_parameter(name) || is_phase_offset_parameter(name) ||
-      is_bend_fold_parameter(name) || is_lfo_shaping_parameter(name))
+      is_additional_mod_envelope_parameter(name) || is_phase_offset_parameter(name))
       continue;
     add_parameter_bridge(name, control);
   }
@@ -97,17 +83,6 @@ HelmPlugin::HelmPlugin() :
   }
   for (const auto& [name, control] : controls_) {
     if (is_phase_offset_parameter(name))
-      add_parameter_bridge(name, control);
-  }
-  const char* bend_fold_parameters[] = {
-    "osc_1_bend", "osc_2_bend", "sub_bend",
-    "osc_1_fold_amount", "osc_2_fold_amount", "sub_fold_amount",
-    "osc_1_fold_threshold", "osc_2_fold_threshold", "sub_fold_threshold"
-  };
-  for (const char* name : bend_fold_parameters)
-    add_parameter_bridge(name, controls_.at(name));
-  for (const auto& [name, control] : controls_) {
-    if (is_lfo_shaping_parameter(name))
       add_parameter_bridge(name, control);
   }
   appendPluginHostTrace("HelmPlugin::HelmPlugin parameters init done");
@@ -155,7 +130,6 @@ HelmPlugin::HelmPlugin() :
 }
 
 HelmPlugin::~HelmPlugin() {
-  PresetCatalog::instance().removeChangeListener(this);
   stopGuiUpdates();
   appendPluginHostTrace("HelmPlugin::~HelmPlugin begin");
   midi_manager_ = nullptr;
@@ -187,12 +161,12 @@ void HelmPlugin::endChangeGesture(std::string_view name) {
   SynthBase::endChangeGesture(name);
 }
 
-void HelmPlugin::setValueNotifyHost(std::string_view name, double value) {
+void HelmPlugin::setValueNotifyHost(std::string_view name, mopo::mopo_float value) {
   const auto bridge = bridge_lookup_.find(name);
   if (bridge == bridge_lookup_.end())
     return;
 
-  const double plugin_value = bridge->second->convertToPluginValue(value);
+  const mopo::mopo_float plugin_value = bridge->second->convertToPluginValue(value);
   bridge->second->setValueNotifyHost(plugin_value);
 }
 
@@ -282,7 +256,7 @@ void HelmPlugin::setCurrentProgram(int index) {
   }
 
   var state;
-  if (!LoadSave::readPresetFile(patch, state))
+  if (JSON::parse(patch.loadFileAsString(), state).failed())
     return;
   LoadSave::PreparedSynthState prepared = LoadSave::prepareState(std::move(state));
   if (!prepared.valid)
@@ -297,7 +271,6 @@ void HelmPlugin::setCurrentProgram(int index) {
     current_program_ = index;
     requestEffectResetTransition();
     LoadSave::applyPreparedState(this, save_info_, prepared);
-    updateActiveFilePath(File(), patch);
   }
   requestGuiRefresh(true);
 }
@@ -320,8 +293,6 @@ void HelmPlugin::changeProgramName(int index, const String& new_name) {
   }
   File new_patch_location = patch.getParentDirectory().getChildFile(new_name + "." + mopo::PATCH_EXTENSION);
   if (patch.moveFileTo(new_patch_location)) {
-    PresetCatalog::instance().moved(patch, new_patch_location);
-    updateActiveFilePath(patch, new_patch_location);
     const ScopedLock lock(getCallbackLock());
     if (index < all_patches_.size() && all_patches_[index] == patch)
       all_patches_.set(index, new_patch_location);
@@ -456,27 +427,14 @@ AudioProcessorEditor* HelmPlugin::createEditor() {
   return nullptr;
 }
 
-void HelmPlugin::parameterChanged(const std::string& name, double value) {
+void HelmPlugin::parameterChanged(const std::string& name, mopo::mopo_float value) {
   valueChangedExternal(name, value);
 }
 
 void HelmPlugin::loadPatches() {
-  Array<File> patches;
-  for (const auto& entry : PresetCatalog::instance().snapshot())
-    patches.add(entry.file);
+  auto patches = LoadSave::getAllPatches();
   const ScopedLock lock(getCallbackLock());
-  File selected;
-  if (isPositiveAndBelow(current_program_, all_patches_.size()))
-    selected = all_patches_[current_program_];
   all_patches_ = std::move(patches);
-  const int selected_index = all_patches_.indexOf(selected);
-  current_program_ = selected_index >= 0 ? selected_index
-      : jlimit(0, jmax(0, all_patches_.size() - 1), current_program_);
-}
-
-void HelmPlugin::changeListenerCallback(ChangeBroadcaster*) {
-  loadPatches();
-  updateHostDisplay(ChangeDetails().withProgramChanged(true));
 }
 
 bool HelmPlugin::isBusesLayoutSupported(const BusesLayout &layouts) const {

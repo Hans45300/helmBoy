@@ -58,14 +58,5 @@
     "distortion_drive": 4,
     "osc_feedback_amount": 0.096,
     "osc_2_feedback_amount": 0.03072
-  },
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "ceres"
-      ],
-      "comment": ""
-    }
   }
 }

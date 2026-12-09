@@ -53,15 +53,15 @@ namespace mopo {
   struct ValueDetails {
 
     std::string name;
-    double min;
-    double max;
+    mopo_float min;
+    mopo_float max;
     int steps;
-    double default_value;
+    mopo_float default_value;
 
     // post_offset used to offset quadratic and exponential scaling.
-    double post_offset;
+    mopo_float post_offset;
 
-    double display_multiply;
+    mopo_float display_multiply;
   DisplaySkew display_skew;
     bool display_invert;
     std::string display_units;
@@ -204,69 +204,20 @@ namespace mopo {
       "sft clp",
       "hrd clp",
       "lin fld",
-      "sin fld",
-      "tube",
-      "cubic",
-      "rectif",
-      "bit crsh",
-      "downsmpl"
+      "sin fld"
     };
 
     const std::string distortion_types_long[] = {
       "Soft Clip",
       "Hard Clip",
       "Linear Fold",
-      "Sine Fold",
-      "Tube",
-      "Cubic",
-      "Rectifier",
-      "Bit Crusher",
-      "Downsampler"
-    };
-
-    const std::string reverb_type_short[] = {
-      "Classic",
-      "Plate",
-      "Hall",
-      "Shimmer"
-    };
-
-    const std::string reverb_type_long[] = {
-      "Classic (Freeverb)",
-      "Plate (Dattorro)",
-      "Hall (Fdn)",
-      "Shimmer"
-    };
-
-    const std::string delay_type_short[] = {
-      "Digital",
-      "Tape",
-      "Diffuse",
-      "Reverse"
-    };
-
-    const std::string delay_type_long[] = {
-      "Digital Delay",
-      "Tape Echo",
-      "Diffuse Delay",
-      "Reverse Delay"
+      "Sine Fold"
     };
 
     const std::string filter_shelves[] = {
       "low shelf",
       "band shelf",
       "high shelf"
-    };
-
-    const std::string stutter_type_short[] = {
-      "Forward",
-      "Reverse",
-      "Alternate"
-    };
-    const std::string stutter_type_long[] = {
-      "Forward Stutter",
-      "Reverse Stutter",
-      "Alternate Stutter"
     };
 
     const std::string filter_types[] = {
@@ -344,12 +295,12 @@ namespace mopo {
     };
   } // namespace strings
 
-  const constexpr double MAX_STEPS = 128;
+  const constexpr mopo_float MAX_STEPS = 128;
   const constexpr int NUM_FORMANTS = 4;
   const constexpr int NUM_CHANNELS = 2;
   const constexpr int MEMORY_SAMPLE_RATE = 22000;
   const constexpr int MEMORY_RESOLUTION = 512;
-  const constexpr double STUTTER_MAX_SAMPLES = 96000.0;
+  const constexpr mopo_float STUTTER_MAX_SAMPLES = 96000.0;
   const constexpr int DEFAULT_MODULATION_CONNECTIONS = 256;
   const constexpr int DEFAULT_WINDOW_WIDTH = 1320;
   const constexpr int DEFAULT_WINDOW_HEIGHT = 850;
@@ -357,8 +308,8 @@ namespace mopo {
   const std::string PATCH_EXTENSION = "helmBoy";
 
   typedef std::map<std::string, Value*> control_map;
-  typedef std::pair<Value*, double> control_change;
-  typedef std::pair<ModulationConnection*, double> modulation_change;
+  typedef std::pair<Value*, mopo_float> control_change;
+  typedef std::pair<ModulationConnection*, mopo_float> modulation_change;
   typedef std::map<std::string, Processor*> input_map;
   typedef std::map<std::string, Output*> output_map;
 
@@ -395,8 +346,8 @@ namespace mopo {
   };
 
   /** @brief Remap an old LFO division index into the extended tempo table. */
-  [[nodiscard]] inline double migrateLegacyLfoTempoIndex(double index) {
-    return std::clamp(index, double{0.0}, double{11.0}) + 1.0;
+  [[nodiscard]] inline mopo_float migrateLegacyLfoTempoIndex(mopo_float index) {
+    return std::clamp(index, mopo_float{0.0}, mopo_float{11.0}) + 1.0;
   }
 
   struct ModulationConnection {
@@ -487,20 +438,20 @@ namespace mopo {
   };
 
   /** @brief Return the symmetric modulation-depth limit for a destination range. */
-  [[nodiscard]] inline double modulationAmountLimit(double minimum,
-                                                        double maximum) {
+  [[nodiscard]] inline mopo_float modulationAmountLimit(mopo_float minimum,
+                                                        mopo_float maximum) {
     return maximum - minimum;
   }
 
   /** @brief Return the symmetric modulation-depth limit for a destination. */
-  [[nodiscard]] inline double modulationAmountLimit(const ValueDetails& destination) {
+  [[nodiscard]] inline mopo_float modulationAmountLimit(const ValueDetails& destination) {
     return modulationAmountLimit(destination.min, destination.max);
   }
 
   /** @brief Clamp a finite modulation amount to the destination's symmetric range. */
-  [[nodiscard]] inline double clampModulationAmount(const ValueDetails& destination,
-                                                        double amount) {
-    const double limit = modulationAmountLimit(destination);
+  [[nodiscard]] inline mopo_float clampModulationAmount(const ValueDetails& destination,
+                                                        mopo_float amount) {
+    const mopo_float limit = modulationAmountLimit(destination);
     return std::clamp(amount, -limit, limit);
   }
 } // namespace mopo

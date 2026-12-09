@@ -20,7 +20,7 @@
 
 #include "formant_section.h"
 #include "colors.h"
-#include "fonts.h"
+
 #include "full_interface.h"
 #include "synth_button.h"
 #include "synth_slider.h"
@@ -51,15 +51,6 @@ FormantSection::FormantSection(String name) : SynthSection(name) {
   addButton((on_ = std::make_unique<SynthButton>("formant_on")).get());
   setActivator(on_.get());
   startTimerHz(30);
-
-  addSlider((shift_ = std::make_unique<SynthSlider>("formant_shift")).get());
-  shift_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
-  shift_->setBipolar();
-  shift_->setTooltip(TRANS("Formant frequency shift (-12 to +12 semitones)"));
-
-  addSlider((resonance_ = std::make_unique<SynthSlider>("formant_resonance")).get());
-  resonance_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
-  resonance_->setTooltip(TRANS("Formant resonance / vocal sharpness"));
 }
 
 /**
@@ -73,27 +64,12 @@ FormantSection::~FormantSection() {
   x_ = nullptr;
   y_ = nullptr;
   xy_pad_ = nullptr;
-  shift_ = nullptr;
-  resonance_ = nullptr;
 }
 
 void FormantSection::paintBackground(Graphics& g) {
   static const DropShadow component_shadow(Colour(Colors::Color_88000000), 2, Point<int>(0, 1));
   SynthSection::paintBackground(g);
   component_shadow.drawForRectangle(g, xy_pad_->getBounds());
-
-  g.setColour(Colors::control_label_text);
-  float font_size = size_ratio_ * 7.0f;
-  g.setFont(Fonts::instance()->proportional_regular().withPointHeight(font_size));
-
-  int label_h = static_cast<int>(size_ratio_ * 9.0f);
-  int label_w = static_cast<int>(size_ratio_ * 32.0f);
-  int center_x = shift_->getBounds().getCentreX() - label_w / 2;
-
-  g.drawFittedText(TRANS("SHIFT"), center_x, shift_->getBottom() + static_cast<int>(size_ratio_ * 1.0f),
-                   label_w, label_h, Justification::centred, 1, 0.65f);
-  g.drawFittedText(TRANS("RES"), center_x, resonance_->getBottom() + static_cast<int>(size_ratio_ * 1.0f),
-                   label_w, label_h, Justification::centred, 1, 0.65f);
 }
 
 void FormantSection::resized() {
@@ -101,34 +77,11 @@ void FormantSection::resized() {
   on_->setBounds(size_ratio_ * 2.0f, 0, title_width, title_width);
 
   int slider_width = size_ratio_ * SLIDER_WIDTH;
-  int label_height = static_cast<int>(size_ratio_ * 9.0f);
-  int content_top = title_width + static_cast<int>(size_ratio_ * 2.0f);
-  int bottom_margin = static_cast<int>(size_ratio_ * 2.0f);
-  int usable_height = jmax(1, getHeight() - content_top - bottom_margin);
-  int row_height = usable_height / 2;
-
-  // Calcul dynamique façon FeedbackSection : max 22px (base 1x), borné à la hauteur de ligne
-  int preferred_knob_size = jmax(1, static_cast<int>(size_ratio_ * 22.0f));
-  int knob_size = jmax(1, jmin(preferred_knob_size, row_height - label_height));
-
-  int margin = static_cast<int>(size_ratio_ * 4.0f);
-  int right_col_width = knob_size + 2 * margin;
-  int pad_area_width = jmax(0, getWidth() - right_col_width);
-
-  // Pad X/Y + barres X et Y
-  x_->setBounds(0, getHeight() - slider_width, pad_area_width - slider_width, slider_width);
-  y_->setBounds(pad_area_width - slider_width, title_width, slider_width,
+  x_->setBounds(0, getHeight() - slider_width, getWidth() - slider_width, slider_width);
+  y_->setBounds(getWidth() - slider_width, title_width, slider_width,
                 getHeight() - title_width - slider_width);
-  xy_pad_->setBounds(0, title_width, pad_area_width - slider_width,
+  xy_pad_->setBounds(0, title_width, getWidth() - slider_width,
                      getHeight() - title_width - slider_width);
-
-  // Colonne de droite : SHIFT en haut, RES en bas
-  int knob_x = pad_area_width + margin;
-  int shift_y = content_top + jmax(0, (row_height - knob_size - label_height) / 2);
-  int res_y = content_top + row_height + jmax(0, (row_height - knob_size - label_height) / 2);
-
-  shift_->setBounds(knob_x, shift_y, knob_size, knob_size);
-  resonance_->setBounds(knob_x, res_y, knob_size, knob_size);
 
   SynthSection::resized();
 }

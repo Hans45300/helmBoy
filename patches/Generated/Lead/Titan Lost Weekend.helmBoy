@@ -32,7 +32,7 @@
     "osc_feedback_tune": -0.069,
     "osc_2_feedback_tune": -0.068,
     "sub_noise_feedback_tune": 0.079,
-    "cutoff": 68.780000000000001,
+    "cutoff": 68.78,
     "resonance": 0.2767,
     "filter_on": 1,
     "filter_style": 0,
@@ -47,7 +47,7 @@
     "fil_decay": 0.1764,
     "fil_sustain": 0.5855,
     "fil_release": 0.759,
-    "fil_env_depth": 16.640000000000001,
+    "fil_env_depth": 16.64,
     "chorus_on": 1,
     "chorus_mix": 0.5333,
     "chorus_depth": 0.365,
@@ -143,14 +143,5 @@
         "amount": 0.1626
       }
     ]
-  },
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "titan"
-      ],
-      "comment": ""
-    }
   }
 }

@@ -48,14 +48,5 @@
   "author": "HelmBoy Generated",
   "patch_name": "Hades Bent Glass",
   "folder_name": "Lead",
-  "synth_version": "1.1.1",
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "hades"
-      ],
-      "comment": ""
-    }
-  }
+  "synth_version": "1.1.1"
 }

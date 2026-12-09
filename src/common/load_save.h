@@ -49,10 +49,6 @@ public:
   FileSorterAscending() { }
 
   static int compareElements(File a, File b) {
-    if (a == b)
-      return 0;
-    if (a.getFileName() == b.getFileName())
-      return a.getFullPathName().compareIgnoreCase(b.getFullPathName());
     if (a.getFileName() == "Factory Presets")
       return -1;
     else if (b.getFileName() == "Factory Presets")
@@ -108,19 +104,14 @@ public:
  */
 class LoadSave {
   public:
-    /** Optional shared library data, never synthesis parameters. Invalid versions read as empty. */
-    struct PresetMetadata {
-      StringArray tags;
-      String comment;
-    };
     struct PreparedSynthState {
       struct Modulation {
         std::string source;
         std::string destination;
-        double amount = 0.0;
+        mopo::mopo_float amount = 0.0;
       };
 
-      std::vector<std::pair<std::string, double>> controls;
+      std::vector<std::pair<std::string, mopo::mopo_float>> controls;
       std::vector<Modulation> modulations;
       std::vector<std::pair<std::string, String>> metadata;
       bool valid = false;
@@ -162,28 +153,6 @@ class LoadSave {
                      std::map<std::string, String>& save_info,
                      const PreparedSynthState& prepared);
 
-    [[nodiscard]] static StringArray getPresetTags(var state);
-    [[nodiscard]] static PresetMetadata getPresetMetadata(var state);
-    /** Preserve original settings/license/version when canonical musical values are unchanged. */
-    [[nodiscard]] static var preserveUnchangedMusicalContent(var original, var current);
-    [[nodiscard]] static String getPresetComment(var state);
-    [[nodiscard]] static var createPresetMetadataVar(const StringArray& tags,
-                                                    const String& comment);
-    /** Merge shared metadata only; preserve musical settings and unknown root/metadata properties. */
-    [[nodiscard]] static var withPresetMetadata(var state, const StringArray& tags,
-                           const String& comment);
-    /** Atomic non-audio file edit; rejects malformed, read-only and unsupported metadata versions. */
-    static bool savePresetMetadata(const File& file, const StringArray& tags,
-                     const String& comment, String& error);
-    /** Edit only tags, preserving the latest comment; reject an outdated browser tag snapshot. */
-    static bool savePresetTags(const File& file, const StringArray& tags,
-                  const StringArray& expected_tags, String& error);
-    /** Non-audio JSON read; a positive byte limit bounds catalog reads, not legacy musical loading. */
-    [[nodiscard]] static bool readPresetFile(const File& file, var& state, int maximum_bytes = 0);
-    [[nodiscard]] static bool isFavoritePatch(const File& patch);
-    static void setFavoritePatch(const File& patch, bool favorite);
-    [[nodiscard]] static StringArray getFavoritePatchPaths();
-    static void saveFavoritePatchPaths(const StringArray& paths);
     [[nodiscard]] static String getAuthor(var state);
     [[nodiscard]] static String getLicense(var state);
 

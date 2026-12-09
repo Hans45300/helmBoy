@@ -1535,7 +1535,7 @@
 <polygon fill="#666666" stroke="#666666" points="1925.06,-3410 1925.06,-3410 2008.18,-3410 2008.18,-3410 1925.06,-3410"/>
 <polygon fill="none" stroke="#666666" points="1904.18,-3232 1904.18,-3488 2008.18,-3488 2008.18,-3232 1904.18,-3232"/>
 <text xml:space="preserve" text-anchor="start" x="1908.18" y="-3474.25" font-family="Helvetica,sans-Serif" font-size="10.00">mopo::CircularQueue</text>
-<text xml:space="preserve" text-anchor="start" x="1908.18" y="-3462.25" font-family="Helvetica,sans-Serif" font-size="10.00">&lt; double &gt;</text>
+<text xml:space="preserve" text-anchor="start" x="1908.18" y="-3462.25" font-family="Helvetica,sans-Serif" font-size="10.00">&lt; mopo::mopo_float &gt;</text>
 <text xml:space="preserve" text-anchor="start" x="1914.12" y="-3446.25" font-family="Helvetica,sans-Serif" font-size="10.00">&#45;</text>
 <text xml:space="preserve" text-anchor="start" x="1927.06" y="-3446.25" font-family="Helvetica,sans-Serif" font-size="10.00">capacity_</text>
 <text xml:space="preserve" text-anchor="start" x="1914.12" y="-3430.25" font-family="Helvetica,sans-Serif" font-size="10.00">&#45;</text>
@@ -1661,7 +1661,7 @@
 <polygon fill="#666666" stroke="#666666" points="2193.06,-3410 2193.06,-3410 2274.31,-3410 2274.31,-3410 2193.06,-3410"/>
 <polygon fill="none" stroke="#666666" points="2174.06,-3232 2174.06,-3488 2274.31,-3488 2274.31,-3232 2174.06,-3232"/>
 <text xml:space="preserve" text-anchor="start" x="2178.06" y="-3474.25" font-family="Helvetica,sans-Serif" font-size="10.00">mopo::CircularQueue</text>
-<text xml:space="preserve" text-anchor="start" x="2191.18" y="-3462.25" font-family="Helvetica,sans-Serif" font-size="10.00">&lt; double &gt;</text>
+<text xml:space="preserve" text-anchor="start" x="2191.18" y="-3462.25" font-family="Helvetica,sans-Serif" font-size="10.00">&lt; mopo_float &gt;</text>
 <text xml:space="preserve" text-anchor="start" x="2183.06" y="-3446.25" font-family="Helvetica,sans-Serif" font-size="10.00">&#45;</text>
 <text xml:space="preserve" text-anchor="start" x="2195.06" y="-3446.25" font-family="Helvetica,sans-Serif" font-size="10.00">capacity_</text>
 <text xml:space="preserve" text-anchor="start" x="2183.06" y="-3430.25" font-family="Helvetica,sans-Serif" font-size="10.00">&#45;</text>

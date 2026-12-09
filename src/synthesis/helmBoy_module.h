@@ -63,7 +63,7 @@ namespace mopo {
       output_map& getVisualTelemetrySources();
       virtual output_map& getMonoModulations();
       virtual output_map& getPolyModulations();
-      virtual void correctToTime(double samples);
+      virtual void correctToTime(mopo_float samples);
 
     protected:
       // Creates a basic linear non-scaled control.

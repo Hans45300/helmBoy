@@ -38,11 +38,11 @@ namespace mopo {
   void DcFilter::process() {
     computeCoefficients();
 
-    const double* source = input(kAudio)->source->buffer;
-    double* dest = output()->buffer;
+    const mopo_float* source = input(kAudio)->source->buffer;
+    mopo_float* dest = output()->buffer;
 
     if (inputs_->at(kReset)->source->triggered &&
-        inputs_->at(kReset)->source->trigger_value == static_cast<double>(kVoiceReset)) [[unlikely]] {
+        inputs_->at(kReset)->source->trigger_value == static_cast<mopo_float>(kVoiceReset)) [[unlikely]] {
       int trigger_offset = inputs_->at(kReset)->source->trigger_offset;
       std::ranges::for_each(std::views::iota(0, trigger_offset), [&](int idx) {
         tick(idx, dest, source);

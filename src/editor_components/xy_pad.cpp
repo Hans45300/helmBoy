@@ -41,13 +41,11 @@ XYPad::~XYPad() { }
 void XYPad::paintBackground(Graphics& g) {
   g.fillAll(Colour(Colors::Color_ff424242));
 
-  /*
   g.setColour(Colour(Colors::Color_ff4a4a4a));
   for (int x = 0; x < getWidth(); x += GRID_CELL_WIDTH)
     g.drawLine(x, 0, x, getHeight());
   for (int y = 0; y < getHeight(); y += GRID_CELL_WIDTH)
     g.drawLine(0, y, getWidth(), y);
-  */
 }
 
 void XYPad::paint(Graphics& g) {
@@ -67,7 +65,7 @@ void XYPad::paint(Graphics& g) {
 
   shadow.drawForPath(g, target);
 
-  Colors::setGradient(g, Colors::referenceGradient, getLocalBounds().toFloat(), true);
+  g.setColour(Colors::graph_fill);
   g.fillPath(target);
 
   if (active_)

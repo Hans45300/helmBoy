@@ -37,8 +37,6 @@
 #include "wave_selector.h"
 #include "wave_viewer.h"
 
-class OscillatorShapeControls;
-
 class LfoSection : public SynthSection {
   public:
     /**
@@ -56,9 +54,6 @@ class LfoSection : public SynthSection {
     /** @brief Paint LFO waveform preview and controls. */
     void paintBackground(Graphics& g) override;
 
-    /** @brief Paint the shared Phase, Stretch, Bend and Fold icon labels. */
-    void paint(Graphics& g) override;
-
     /** @brief Layout LFO controls and viewer. */
     void resized() override;
 
@@ -73,7 +68,8 @@ class LfoSection : public SynthSection {
     std::unique_ptr<RetriggerSelector> retrigger_;
     std::unique_ptr<SynthSlider> amplitude_;
     std::unique_ptr<SynthSlider> frequency_;
-    std::unique_ptr<OscillatorShapeControls> shape_controls_;
+    std::unique_ptr<SynthSlider> phase_stretch_;
+    std::unique_ptr<SynthSlider> phase_offset_;
     std::unique_ptr<SynthSlider> tempo_;
     std::unique_ptr<TempoSelector> sync_;
     std::unique_ptr<ModulationButton> modulation_button_;

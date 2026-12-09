@@ -51,7 +51,6 @@
   - [Keyboard](./pages/keyboard.md)
   - [Portamento](./pages/portamento.md)
 - Utilities
-  - [Preset Library, Tags, Comments and Favorites](./pages/preset-library.md)
   - [Main logo](./pages/main-logo.md)
     - [About Window](./pages/about-window.md)
 - [Info Block](./pages/info-block.md)

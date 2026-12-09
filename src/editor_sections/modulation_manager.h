@@ -62,7 +62,7 @@ class ModulationManager : public SynthSection, public Timer,
     ~ModulationManager();
 
     /** @brief Set a modulation amount between source and destination. */
-    void setModulationAmount(std::string source, std::string destination, double amount);
+    void setModulationAmount(std::string source, std::string destination, mopo::mopo_float amount);
 
     /** @brief Change the active modulator. */
     void changeModulator(std::string new_modulator);

@@ -96,14 +96,5 @@
   "author": "HelmBoy Generated",
   "patch_name": "Astra Copper Knuckle",
   "folder_name": "Bass",
-  "synth_version": "1.1.1",
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "astra"
-      ],
-      "comment": ""
-    }
-  }
+  "synth_version": "1.1.1"
 }

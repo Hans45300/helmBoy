@@ -45,7 +45,7 @@ namespace mopo {
       virtual void process();
 
     private:
-      double value_;
+      mopo_float value_;
   };
 } // namespace mopo
 

@@ -73,13 +73,9 @@ void FeedbackSection::paintBackground(Graphics& g) {
   int controls_y = header_y + group_header_height + size_ratio_ * 2.0f;
   int second_row_label_height = size_ratio_ * 8.0f;
   const String group_names[] = {TRANS("Osc1"), TRANS("Osc2"), TRANS("Sub + Noise")};
-  const String tune_label = String::charToString(0x266d) + "/" + String::charToString(0x266f);
-  const String transpose_label = String::charToString(0x266a);
-  static const Path volume_icon = [] {
-    Path ramp;
-    ramp.addTriangle(0.0f, 1.0f, 2.0f, 0.0f, 2.0f, 1.0f);
-    return ramp;
-  }();
+  const String tune_label = TRANS("TUNE");
+  const String transpose_label = TRANS("TRANS");
+  const String amount_label = TRANS("AMT");
 
   g.setFont(Fonts::instance()->proportional_regular().withPointHeight(size_ratio_ * 9.0f));
   for (int group = 0; group < 3; ++group) {
@@ -107,12 +103,10 @@ void FeedbackSection::paintBackground(Graphics& g) {
     g.drawFittedText(transpose_label, group_x, second_row_label_y,
                      second_cell_width, second_row_label_height,
                      Justification::centred, 1, 0.6f);
-    const auto amount_bounds = Rectangle<int>(group_x + second_cell_width, second_row_label_y,
-        current_group_width - second_cell_width, second_row_label_height).toFloat();
-    const float icon_height = jmin(amount_bounds.getHeight() * 0.75f, amount_bounds.getWidth() * 0.5f);
-    const auto icon_bounds = amount_bounds.withSizeKeepingCentre(2.0f * icon_height, icon_height);
-    if (!icon_bounds.isEmpty())
-      g.fillPath(volume_icon, volume_icon.getTransformToScaleToFit(icon_bounds, true));
+    g.drawFittedText(amount_label, group_x + second_cell_width,
+                     second_row_label_y,
+                     current_group_width - second_cell_width,
+                     second_row_label_height, Justification::centred, 1, 0.6f);
     g.setFont(Fonts::instance()->proportional_regular().withPointHeight(size_ratio_ * 9.0f));
   }
 }

@@ -39,8 +39,8 @@
 namespace {
   class PatchSelectorIconButton final : public TextButton {
     public:
-        PatchSelectorIconButton(const String& name, Path icon, bool outline_toggle = false)
-          : TextButton(name), icon_(std::move(icon)), outline_toggle_(outline_toggle) {
+      PatchSelectorIconButton(const String& name, Path icon)
+          : TextButton(name), icon_(std::move(icon)) {
         setButtonText(String());
       }
 
@@ -69,25 +69,12 @@ namespace {
         Colour icon_colour = findColour(TextButton::textColourOffId);
         if (!isEnabled())
           icon_colour = icon_colour.withAlpha(0.35f);
-        Path fitted = icon_;
-        fitted.applyTransform(icon_.getTransformToScaleToFit(target.reduced(1.0f), true));
-        if (outline_toggle_) {
-          if (getToggleState()) {
-            g.setColour(Colour(Colors::Color_ffffd740));
-            g.fillPath(fitted);
-          }
-          g.setColour(icon_colour);
-          g.strokePath(fitted, PathStrokeType(1.2f));
-        }
-        else {
-          g.setColour(icon_colour);
-          g.fillPath(fitted);
-        }
+        g.setColour(icon_colour);
+        g.fillPath(icon_, icon_.getTransformToScaleToFit(target, true));
       }
 
     private:
       Path icon_;
-      bool outline_toggle_;
       std::function<void()> hover_callback_;
   };
 
@@ -179,24 +166,6 @@ PatchSelector::PatchSelector() : SynthSection("patch_selector"),
   redo_->setTooltip(TRANS("Redo the last undone parameter edit; history is not available yet"));
   redo_->setEnabled(false);
 
-    addButton((comments_ = std::make_unique<PatchSelectorIconButton>(
-      "comments", getSelectorIcon(HelmBoyGraphics::Icon::PatchComments))).get());
-    comments_->setTitle(TRANS("Edit patch comments"));
-    comments_->setTooltip(TRANS("Edit shared comments for the current patch"));
-    comments_->setColour(TextButton::buttonColourId, Colour(Colors::Color_ff303030));
-    comments_->setColour(TextButton::textColourOffId, Colours::white);
-    addButton((favorite_ = std::make_unique<PatchSelectorIconButton>(
-      "favorite", getSelectorIcon(HelmBoyGraphics::Icon::PatchFavorite), true)).get());
-    favorite_->setClickingTogglesState(true);
-    favorite_->setTitle(TRANS("Favorite preset"));
-    favorite_->setTooltip(TRANS("Toggle the current preset's local favorite status"));
-    favorite_->setColour(TextButton::buttonColourId, Colour(Colors::Color_ff303030));
-    favorite_->setColour(TextButton::buttonOnColourId, Colour(Colors::Color_ff303030));
-    favorite_->setColour(TextButton::textColourOffId, Colours::white);
-    favorite_->setEnabled(false);
-    PresetCatalog::instance().addChangeListener(this);
-    startTimerHz(4);
-
   const auto set_global_tooltip = [this](TextButton* button) {
     auto* icon_button = static_cast<PatchSelectorIconButton*>(button);
     icon_button->setHoverCallback([this, button] {
@@ -204,10 +173,9 @@ PatchSelector::PatchSelector() : SynthSection("patch_selector"),
         interface->setToolTipText(button->getTitle(), button->getTooltip());
     });
   };
-  const std::array<TextButton*, 12> buttons {
+  const std::array<TextButton*, 10> buttons {
     prev_patch_.get(), next_patch_.get(), init_.get(), ab_comparison_.get(),
-    save_.get(), save_as_.get(), export_.get(), browse_.get(), undo_.get(), redo_.get(),
-    comments_.get(), favorite_.get()
+    save_.get(), save_as_.get(), export_.get(), browse_.get(), undo_.get(), redo_.get()
   };
   for (auto* button : buttons)
     set_global_tooltip(button);
@@ -216,10 +184,6 @@ PatchSelector::PatchSelector() : SynthSection("patch_selector"),
 }
 
 PatchSelector::~PatchSelector() {
-  stopTimer();
-  PresetCatalog::instance().removeChangeListener(this);
-  comment_dialog_.reset();
-  comment_editor_.reset();
   prev_patch_ = nullptr;
   next_patch_ = nullptr;
   init_ = nullptr;
@@ -240,7 +204,7 @@ void PatchSelector::paint(Graphics& g) {
   if (patch_text_ == "")
     patch_text_ = TRANS("init");
 
-  if (modified_ || parent->getSynth()->hasUnsavedPresetMetadata())
+  if (modified_)
     patch_text_ = "*" + patch_text_;
   folder_text_ = parent->getSynth()->getFolderName();
 
@@ -289,8 +253,7 @@ void PatchSelector::resized() {
 
   const int button_height = getHeight() - full_browse_height;
   const std::array action_buttons {
-    comments_.get(), save_.get(), save_as_.get(), export_.get(), browse_.get(),
-    undo_.get(), redo_.get(), favorite_.get()
+    save_.get(), save_as_.get(), export_.get(), browse_.get(), undo_.get(), redo_.get()
   };
   const int button_count = static_cast<int>(action_buttons.size());
   const int button_spacing = getWidth() >= button_count ? 1 : 0;
@@ -321,18 +284,7 @@ void PatchSelector::mouseUp(const MouseEvent& event) {
 }
 
 void PatchSelector::buttonClicked(Button* clicked_button) {
-  if (clicked_button == comments_.get())
-    editComments();
-  else if (clicked_button == favorite_.get()) {
-    if (auto* parent = findParentComponentOfClass<SynthGuiInterface>()) {
-      const auto patch = parent->getSynth()->getActiveFile();
-      if (patch != File() && !PresetCatalog::instance().setFavorite(patch, favorite_->getToggleState()))
-        AlertWindow::showMessageBoxAsync(AlertWindow::WarningIcon, TRANS("Favorite Update Failed"),
-            TRANS("The local favorites file is unavailable or in use. Please retry."));
-      updateFavoriteButton();
-    }
-  }
-  else if (clicked_button == save_.get())
+  if (clicked_button == save_.get())
     confirmSaveCurrentPatch();
   else if (clicked_button == save_as_.get())
     showSaveAs();
@@ -383,95 +335,6 @@ void PatchSelector::setModified(bool modified) {
   repaint();
 }
 
-void PatchSelector::updateFavoriteButton() {
-  if (auto* parent = findParentComponentOfClass<SynthGuiInterface>()) {
-    favorite_file_ = parent->getSynth()->getActiveFile();
-    favorite_->setEnabled(favorite_file_ != File());
-    favorite_->setToggleState(favorite_file_ != File()
-        && PresetCatalog::instance().isFavorite(favorite_file_), dontSendNotification);
-  }
-}
-
-void PatchSelector::refreshPresetState() {
-  if (auto* parent = findParentComponentOfClass<SynthGuiInterface>())
-    preset_revision_ = parent->getSynth()->getPresetStateRevision();
-  updateFavoriteButton();
-  repaint();
-}
-
-void PatchSelector::timerCallback() {
-  if (auto* parent = findParentComponentOfClass<SynthGuiInterface>()) {
-    const auto revision = parent->getSynth()->getPresetStateRevision();
-    if (parent->getSynth()->getActiveFile() != favorite_file_ || preset_revision_ != revision) {
-      preset_revision_ = revision;
-      updateFavoriteButton();
-      if (browser_ != nullptr && browser_->isVisible())
-        browser_->refreshPatchInfo();
-      repaint();
-    }
-  }
-}
-
-void PatchSelector::changeListenerCallback(ChangeBroadcaster*) {
-  updateFavoriteButton();
-}
-
-void PatchSelector::editComments() {
-  auto* parent = findParentComponentOfClass<SynthGuiInterface>();
-  if (parent == nullptr || (comment_dialog_ && comment_dialog_->isCurrentlyModal()))
-    return;
-  if (!parent->getSynth()->canEditPresetMetadata()) {
-    AlertWindow::showMessageBoxAsync(AlertWindow::WarningIcon, TRANS("Comments Unavailable"),
-        TRANS("The current patch uses an unsupported metadata version and cannot be edited safely."));
-    return;
-  }
-  const auto revision = parent->getSynth()->getPresetStateRevision();
-  const auto original = parent->getSynth()->getPresetComment();
-  comment_dialog_.reset();
-  comment_editor_ = std::make_unique<TextEditor>("Patch comments");
-  comment_editor_->setTitle(TRANS("Patch comments"));
-  comment_editor_->setMultiLine(true, true);
-  comment_editor_->setReturnKeyStartsNewLine(true);
-  comment_editor_->setInputRestrictions(512);
-  comment_editor_->setText(original, false);
-  comment_editor_->setSize(420, 160);
-  const auto file = parent->getSynth()->getActiveFile();
-  const bool needs_copy = file != File() && !file.hasWriteAccess();
-  comment_dialog_ = std::make_unique<AlertWindow>(TRANS("Patch Comments"),
-      needs_copy ? TRANS("Read-only preset: use Save As after applying your comments.")
-                 : parent->getSynth()->getPatchName(), AlertWindow::NoIcon, this);
-  comment_dialog_->addCustomComponent(comment_editor_.get());
-  comment_dialog_->addButton(TRANS("Apply"), 1);
-  comment_dialog_->addButton(TRANS("Cancel"), 0, KeyPress(KeyPress::escapeKey));
-  SafePointer<PatchSelector> safe(this);
-  comment_dialog_->enterModalState(true, ModalCallbackFunction::create([safe, revision, original](int result) {
-    auto* selector = safe.getComponent();
-    if (selector == nullptr)
-      return;
-    selector->comment_dialog_->setVisible(false);
-    if (result != 1)
-      return;
-    auto* gui = selector->findParentComponentOfClass<SynthGuiInterface>();
-    if (gui == nullptr)
-      return;
-    if (gui->getSynth()->getPresetStateRevision() != revision
-        || gui->getSynth()->getPresetComment() != original) {
-      AlertWindow::showMessageBoxAsync(AlertWindow::WarningIcon, TRANS("Patch Changed"),
-          TRANS("The patch changed while comments were being edited. Reopen the comment editor."));
-      return;
-    }
-    if (!gui->getSynth()->setPresetCommentForRevision(selector->comment_editor_->getText(), revision)) {
-      AlertWindow::showMessageBoxAsync(AlertWindow::WarningIcon, TRANS("Patch Changed"),
-          TRANS("The current patch changed and the comment edit was not applied."));
-      return;
-    }
-    gui->notifyChange();
-    if (selector->browser_ != nullptr)
-      selector->browser_->refreshPatchInfo();
-    selector->repaint();
-  }), false);
-}
-
 void PatchSelector::setUndoRedoAvailability(bool can_undo, bool can_redo) {
   if (undo_ != nullptr && undo_->isEnabled() != can_undo)
     undo_->setEnabled(can_undo);
@@ -495,28 +358,10 @@ int PatchSelector::getBrowseHeight() {
   return 2 * proportionOfHeight(BROWSE_PERCENT);
 }
 
-void PatchSelector::initPatch(bool discard_metadata) {
+void PatchSelector::initPatch() {
   SynthGuiInterface* parent = findParentComponentOfClass<SynthGuiInterface>();
   if (parent == nullptr)
     return;
-
-  if (!discard_metadata && parent->getSynth()->hasUnsavedPresetMetadata()) {
-    const auto revision = parent->getSynth()->getPresetStateRevision();
-    const auto options = MessageBoxOptions().withIconType(AlertWindow::QuestionIcon)
-        .withTitle(TRANS("Unsaved Metadata"))
-        .withMessage(TRANS("Discard unsaved tags/comments and initialize the patch? Cancel to save first."))
-        .withButton(MessageBoxButtonOptions(TRANS("Discard"), 1).withRole(MessageBoxButtonRole::destroy))
-        .withButton(MessageBoxButtonOptions(TRANS("Cancel"), 0).withRole(MessageBoxButtonRole::cancel));
-    SafePointer<PatchSelector> safe(this);
-    AlertWindow::showAsync(options, [safe, revision](int result) {
-      if (auto* selector = safe.getComponent()) {
-        auto* gui = selector->findParentComponentOfClass<SynthGuiInterface>();
-        if (result == 1 && gui != nullptr && gui->getSynth()->getPresetStateRevision() == revision)
-          selector->initPatch(true);
-      }
-    });
-    return;
-  }
 
   ensureABSnapshots();
   SynthBase* synth = parent->getSynth();
@@ -530,7 +375,6 @@ void PatchSelector::initPatch(bool discard_metadata) {
   synth->setPatchName(TRANS("init"));
   synth->setFolderName("");
   synth->clearActiveFile();
-  synth->resetPresetMetadata();
   if (browser_ != nullptr)
     browser_->externalPatchLoaded(File());
   parent->updateParameterSnapshot(init_snapshot);

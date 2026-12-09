@@ -1,8 +1,8 @@
 #include "stereo_balance.h"
-#include "utils.h"
 
 #include <algorithm>
 #include <cmath>
+#include <span>
 
 namespace mopo {
 
@@ -11,27 +11,27 @@ namespace mopo {
                   static_cast<int>(Outputs::NumOutputs)) { }
 
   void StereoBalance::process() {
-    if (buffer_size_ <= 0)
-      return;
-
     MOPO_ASSERT(inputMatchesBufferSize(static_cast<int>(Inputs::AudioLeft)));
     MOPO_ASSERT(inputMatchesBufferSize(static_cast<int>(Inputs::AudioRight)));
     MOPO_ASSERT(inputMatchesBufferSize(static_cast<int>(Inputs::Pan)));
 
-    const double* left = input(static_cast<int>(Inputs::AudioLeft))->source->buffer;
-    const double* right = input(static_cast<int>(Inputs::AudioRight))->source->buffer;
-    const double* pan = input(static_cast<int>(Inputs::Pan))->source->buffer;
-    double* out_left = output(static_cast<int>(Outputs::Left))->buffer;
-    double* out_right = output(static_cast<int>(Outputs::Right))->buffer;
+    const auto left = std::span<const mopo_float>(
+        input(static_cast<int>(Inputs::AudioLeft))->source->buffer, buffer_size_);
+    const auto right = std::span<const mopo_float>(
+        input(static_cast<int>(Inputs::AudioRight))->source->buffer, buffer_size_);
+    const auto pan = std::span<const mopo_float>(
+        input(static_cast<int>(Inputs::Pan))->source->buffer, buffer_size_);
+    auto out_left = std::span<mopo_float>(
+        output(static_cast<int>(Outputs::Left))->buffer, buffer_size_);
+    auto out_right = std::span<mopo_float>(
+        output(static_cast<int>(Outputs::Right))->buffer, buffer_size_);
 
-    VECTORIZE_LOOP
     for (int sample = 0; sample < buffer_size_; ++sample) {
-      const double raw_pan = pan[sample];
-      const double position = std::isfinite(raw_pan)
-          ? std::clamp(raw_pan, -1.0, 1.0)
+      const mopo_float position = std::isfinite(pan[sample])
+          ? std::clamp(pan[sample], static_cast<mopo_float>(-1.0), static_cast<mopo_float>(1.0))
           : 0.0;
-      const double left_gain = position > 0.0 ? 1.0 - position : 1.0;
-      const double right_gain = position < 0.0 ? 1.0 + position : 1.0;
+      const mopo_float left_gain = position > 0.0 ? 1.0 - position : 1.0;
+      const mopo_float right_gain = position < 0.0 ? 1.0 + position : 1.0;
       out_left[sample] = left[sample] * left_gain;
       out_right[sample] = right[sample] * right_gain;
     }

@@ -35,7 +35,6 @@
 #include "envelope.h"
 #include "feedback.h"
 #include "formant_manager.h"
-#include "haas_widener.h"
 #include "linear_slope.h"
 #include "limiter.h"
 #include "magnitude_lookup.h"
@@ -68,7 +67,7 @@
 
 /**
  * @file mopo.h
- * @brief En-tï¿½te d'agrï¿½gation pour le module de synthï¿½se mopo.
+ * @brief En-tête d'agrégation pour le module de synthèse mopo.
  *
- * Regroupe les en-tï¿½tes publics principaux utilisï¿½s par HelmBoy pour la synthï¿½se.
+ * Regroupe les en-têtes publics principaux utilisés par HelmBoy pour la synthèse.
  */

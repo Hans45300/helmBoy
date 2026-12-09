@@ -30,7 +30,7 @@
 
 namespace mopo {
 
-  SmoothFilter::SmoothFilter(double start_value)
+  SmoothFilter::SmoothFilter(mopo_float start_value)
     : Processor(static_cast<int>(Inputs::NumInputs), 1), last_value_(start_value) { }
 
   /**
@@ -39,14 +39,14 @@ namespace mopo {
   void SmoothFilter::process() {
     MOPO_ASSERT(inputMatchesBufferSize(static_cast<int>(Inputs::Target)));
 
-    double half_life = input(static_cast<int>(Inputs::HalfLife))->at(0);
-    double decay = 0.0;
+    mopo_float half_life = input(static_cast<int>(Inputs::HalfLife))->at(0);
+    mopo_float decay = 0.0;
     if (half_life > 0.0)
       decay = std::pow(0.5, 1.0 / (half_life * sample_rate_));
 
     // Pr�paration SIMD du buffer cible (lecture input)
-    std::vector<double> target_buffer(buffer_size_);
-    using batch = xsimd::batch<double>;
+    std::vector<mopo_float> target_buffer(buffer_size_);
+    using batch = xsimd::batch<mopo_float>;
     constexpr std::size_t simd_size = batch::size;
     int simd_end = buffer_size_ - (buffer_size_ % simd_size);
     int i = 0;
@@ -66,16 +66,16 @@ namespace mopo {
   }
 
   namespace cr {
-    SmoothFilter::SmoothFilter(double start_value)
+    SmoothFilter::SmoothFilter(mopo_float start_value)
       : Processor(static_cast<int>(Inputs::NumInputs), 1, true), last_value_(start_value) { }
 
     void SmoothFilter::process() {
-      double half_life = input(static_cast<int>(Inputs::HalfLife))->at(0);
-      double decay = 0.0;
+      mopo_float half_life = input(static_cast<int>(Inputs::HalfLife))->at(0);
+      mopo_float decay = 0.0;
       if (half_life > 0.0)
         decay = std::pow(0.5, samples_to_process_ / (half_life * sample_rate_));
 
-      double target = input(static_cast<int>(Inputs::Target))->at(0);
+      mopo_float target = input(static_cast<int>(Inputs::Target))->at(0);
       last_value_ = utils::interpolate(target, last_value_, decay);
       output(0)->buffer[0] = last_value_;
     }

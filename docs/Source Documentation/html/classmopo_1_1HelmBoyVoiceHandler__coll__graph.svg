@@ -925,7 +925,7 @@
 <polygon fill="#666666" stroke="#666666" points="250,-1608 250,-1608 333.12,-1608 333.12,-1608 250,-1608"/>
 <polygon fill="none" stroke="#666666" points="229.12,-1430 229.12,-1686 333.12,-1686 333.12,-1430 229.12,-1430"/>
 <text xml:space="preserve" text-anchor="start" x="233.12" y="-1672.25" font-family="Helvetica,sans-Serif" font-size="10.00">mopo::CircularQueue</text>
-<text xml:space="preserve" text-anchor="start" x="233.12" y="-1660.25" font-family="Helvetica,sans-Serif" font-size="10.00">&lt; double &gt;</text>
+<text xml:space="preserve" text-anchor="start" x="233.12" y="-1660.25" font-family="Helvetica,sans-Serif" font-size="10.00">&lt; mopo::mopo_float &gt;</text>
 <text xml:space="preserve" text-anchor="start" x="239.06" y="-1644.25" font-family="Helvetica,sans-Serif" font-size="10.00">&#45;</text>
 <text xml:space="preserve" text-anchor="start" x="252" y="-1644.25" font-family="Helvetica,sans-Serif" font-size="10.00">capacity_</text>
 <text xml:space="preserve" text-anchor="start" x="239.06" y="-1628.25" font-family="Helvetica,sans-Serif" font-size="10.00">&#45;</text>

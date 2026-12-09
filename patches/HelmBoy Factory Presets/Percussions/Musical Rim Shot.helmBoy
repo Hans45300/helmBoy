@@ -342,14 +342,5 @@
         "amount": 7.0
       }
     ]
-  },
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "rim shot"
-      ],
-      "comment": ""
-    }
   }
 }

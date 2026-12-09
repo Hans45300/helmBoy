@@ -100,11 +100,7 @@ void DeleteSection::mouseUp(const MouseEvent &e) {
 
 void DeleteSection::buttonClicked(Button* clicked_button) {
   if (clicked_button == delete_button_.get()) {
-    if (!file_.deleteRecursively()) {
-      AlertWindow::showMessageBoxAsync(AlertWindow::WarningIcon, TRANS("Delete Failed"),
-          TRANS("The selected file or folder could not be completely deleted. Refresh the library before retrying."));
-      return;
-    }
+    file_.deleteRecursively();
     setVisible(false);
     for (int i = 0; i < listeners_.size(); ++i)
       listeners_[i]->fileDeleted(file_);

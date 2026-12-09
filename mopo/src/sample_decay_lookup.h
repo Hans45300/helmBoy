@@ -35,7 +35,7 @@ namespace mopo {
 
   namespace {
     const int SAMPLE_DECAY_LOOKUP_RESOLUTION = 2046;
-    const double CLOSE_ENOUGH = 1.0 / 256.0;
+    const mopo_float CLOSE_ENOUGH = 1.0 / 256.0;
   } // namespace
 
   /**
@@ -45,7 +45,7 @@ namespace mopo {
     public:
       SampleDecayLookupSingleton() {
         for (int i = 0; i < SAMPLE_DECAY_LOOKUP_RESOLUTION + 3; ++i) {
-          double percent = (1.0 * i) / SAMPLE_DECAY_LOOKUP_RESOLUTION;
+          mopo_float percent = (1.0 * i) / SAMPLE_DECAY_LOOKUP_RESOLUTION;
           sample_decay_lookup_[i] = std::pow(CLOSE_ENOUGH, percent);
         }
       }
@@ -55,21 +55,21 @@ namespace mopo {
        * @param sample_length Longueur d'�chantillon.
         * @return Valeur de décroissance interpolée.
        */
-      [[nodiscard]] double sampleDecayLookup(double sample_length) const {
+      [[nodiscard]] mopo_float sampleDecayLookup(mopo_float sample_length) const {
         if (sample_length <= 1.0)
           return 0.0;
 
-        double percent = 1.0 / sample_length;
-        double index = SAMPLE_DECAY_LOOKUP_RESOLUTION * percent;
+        mopo_float percent = 1.0 / sample_length;
+        mopo_float index = SAMPLE_DECAY_LOOKUP_RESOLUTION * percent;
         int int_index = static_cast<int>(index);
-        double fraction = index - int_index;
+        mopo_float fraction = index - int_index;
 
         return utils::interpolate(sample_decay_lookup_[int_index],
                                   sample_decay_lookup_[int_index + 1], fraction);
       }
 
     private:
-      double sample_decay_lookup_[SAMPLE_DECAY_LOOKUP_RESOLUTION + 3] = {};
+      mopo_float sample_decay_lookup_[SAMPLE_DECAY_LOOKUP_RESOLUTION + 3] = {};
   };
 
   /**
@@ -82,7 +82,7 @@ namespace mopo {
        * @param sample_length Longueur d'�chantillon.
        * @return Valeur de décroissance interpolée.
        */
-      [[nodiscard]] static double sampleDecayLookup(double sample_length) {
+      [[nodiscard]] static mopo_float sampleDecayLookup(mopo_float sample_length) {
         return lookup_.sampleDecayLookup(sample_length);
       }
 

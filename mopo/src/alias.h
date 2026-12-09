@@ -9,6 +9,7 @@
  * itself based on Matt Tytel's Helm <https://tytel.org/helm/>
  *
  * mopo is distributed in the hope that it will be useful,
+
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -17,23 +18,21 @@
  * along with mopo.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-/**
- * @file alias.h
- * @brief Simple aliasing processor (sample-rate reducer / sample & hold).
- */
-
 #pragma once
+#/**
+ * @file alias.h
+ * @brief Processeur de delay simple avec interpolation (aliasing control).
+ */
+#ifndef ALIAS_H
+#define ALIAS_H
 
 #include "processor.h"
+#include "utils.h"
 
 namespace mopo {
 
-  /**
-   * @brief A signal aliasing processor with wet/dry and target frequency controls.
-   *
-   * Reduces the effective sample rate using a sample-and-hold algorithm to
-   * introduce digital aliasing artefacts.
-   */
+  // A signal delay processor with wet/dry, delay time and feedback controls.
+  // Handles fractional delay amounts through interpolation.
   class Alias : public Processor {
     public:
       enum class Inputs {
@@ -46,11 +45,31 @@ namespace mopo {
       /** @brief Constructeur par défaut du processeur Alias. */
       Alias();
 
-      Processor* clone() const override { return new Alias(*this); }
-      void process() override;
+      virtual Processor* clone() const override { return new Alias(*this); }
+      virtual void process() override;
+
+      /**
+       * @brief Calcule la sortie pour l'échantillon `i`.
+       * @param i Indice de l'échantillon à traiter.
+       */
+      void tick(int i) {
+        mopo_float audio = input(static_cast<int>(Inputs::Audio))->at(i);
+        mopo_float wet = input(static_cast<int>(Inputs::Wet))->at(i);
+        mopo_float period = sample_rate_ / input(static_cast<int>(Inputs::Frequency))->at(i);
+
+        static_samples_ += 1.0;
+        if (static_samples_ >= period) {
+          static_samples_ -= period;
+          current_sample_ = audio;
+        }
+
+        output(0)->buffer[i] = utils::interpolate(audio, current_sample_, wet);
+      }
 
     protected:
-      double current_sample_;
-      double static_samples_;
+      mopo_float current_sample_;
+      mopo_float static_samples_;
   };
 } // namespace mopo
+
+#endif // ALIAS_H

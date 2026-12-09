@@ -342,14 +342,5 @@
         "amount": 0.263157894736842
       }
     ]
-  },
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "flute"
-      ],
-      "comment": ""
-    }
   }
 }

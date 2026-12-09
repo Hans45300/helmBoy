@@ -136,7 +136,7 @@ Public Types</h2></td></tr>
 &#160;&#160;<a class="el" href="#a9972f23f831c3327efc1dd5be366e0caa8514c39a0eb0ec1ba91a188063f44857">kNumFixedPointWaveforms</a>
 <br />
  }</td></tr>
-<tr class="memitem:a39e7e418971070e1c6367ca2444dd3d3" id="r_a39e7e418971070e1c6367ca2444dd3d3"><td class="memItemLeft">typedef <a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a>(*&#160;</td><td class="memItemRight"><a class="el" href="#a39e7e418971070e1c6367ca2444dd3d3">wave_type</a>)[2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
+<tr class="memitem:a39e7e418971070e1c6367ca2444dd3d3" id="r_a39e7e418971070e1c6367ca2444dd3d3"><td class="memItemLeft">typedef <a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a>(*&#160;</td><td class="memItemRight"><a class="el" href="#a39e7e418971070e1c6367ca2444dd3d3">wave_type</a>)[2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -156,17 +156,17 @@ requires (steps &gt; 1)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:a811574358e6bf0fb69dc80c3b8105273" id="r_a811574358e6bf0fb69dc80c3b8105273"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a>&#160;</td><td class="memItemRight"><a class="el" href="#a811574358e6bf0fb69dc80c3b8105273">sin_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
-<tr class="memitem:aff296e240f81b94ee585f803c295d4ec" id="r_aff296e240f81b94ee585f803c295d4ec"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a>&#160;</td><td class="memItemRight"><a class="el" href="#aff296e240f81b94ee585f803c295d4ec">triangle_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
-<tr class="memitem:ad8d1508e361a65fe6166de238f2ee2c7" id="r_ad8d1508e361a65fe6166de238f2ee2c7"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad8d1508e361a65fe6166de238f2ee2c7">square_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
-<tr class="memitem:a3d48801d9241a28bf7dca2ecda10f05e" id="r_a3d48801d9241a28bf7dca2ecda10f05e"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a>&#160;</td><td class="memItemRight"><a class="el" href="#a3d48801d9241a28bf7dca2ecda10f05e">down_saw_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
-<tr class="memitem:a931da3d9aab200b436a721c3eb27b5fc" id="r_a931da3d9aab200b436a721c3eb27b5fc"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a>&#160;</td><td class="memItemRight"><a class="el" href="#a931da3d9aab200b436a721c3eb27b5fc">up_saw_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
-<tr class="memitem:a2e68d5036a1f3ce809890a3f4f47514a" id="r_a2e68d5036a1f3ce809890a3f4f47514a"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2e68d5036a1f3ce809890a3f4f47514a">three_step_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
-<tr class="memitem:a203f2edde6d3cc9f1ee2096a33b6e33b" id="r_a203f2edde6d3cc9f1ee2096a33b6e33b"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a>&#160;</td><td class="memItemRight"><a class="el" href="#a203f2edde6d3cc9f1ee2096a33b6e33b">four_step_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
-<tr class="memitem:a8c58239531590ae750a276a1013e0deb" id="r_a8c58239531590ae750a276a1013e0deb"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a>&#160;</td><td class="memItemRight"><a class="el" href="#a8c58239531590ae750a276a1013e0deb">eight_step_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
-<tr class="memitem:a10403d7b103f472c880794e343a2361c" id="r_a10403d7b103f472c880794e343a2361c"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a>&#160;</td><td class="memItemRight"><a class="el" href="#a10403d7b103f472c880794e343a2361c">three_pyramid_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
-<tr class="memitem:a8ca466420d57e6fc81b24d527229a6d2" id="r_a8ca466420d57e6fc81b24d527229a6d2"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a>&#160;</td><td class="memItemRight"><a class="el" href="#a8ca466420d57e6fc81b24d527229a6d2">five_pyramid_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
-<tr class="memitem:a9adf431a1778832731896ff907bdadfd" id="r_a9adf431a1778832731896ff907bdadfd"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9adf431a1778832731896ff907bdadfd">nine_pyramid_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
+<tr class="memitem:a811574358e6bf0fb69dc80c3b8105273" id="r_a811574358e6bf0fb69dc80c3b8105273"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a>&#160;</td><td class="memItemRight"><a class="el" href="#a811574358e6bf0fb69dc80c3b8105273">sin_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
+<tr class="memitem:aff296e240f81b94ee585f803c295d4ec" id="r_aff296e240f81b94ee585f803c295d4ec"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a>&#160;</td><td class="memItemRight"><a class="el" href="#aff296e240f81b94ee585f803c295d4ec">triangle_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
+<tr class="memitem:ad8d1508e361a65fe6166de238f2ee2c7" id="r_ad8d1508e361a65fe6166de238f2ee2c7"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad8d1508e361a65fe6166de238f2ee2c7">square_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
+<tr class="memitem:a3d48801d9241a28bf7dca2ecda10f05e" id="r_a3d48801d9241a28bf7dca2ecda10f05e"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a>&#160;</td><td class="memItemRight"><a class="el" href="#a3d48801d9241a28bf7dca2ecda10f05e">down_saw_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
+<tr class="memitem:a931da3d9aab200b436a721c3eb27b5fc" id="r_a931da3d9aab200b436a721c3eb27b5fc"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a>&#160;</td><td class="memItemRight"><a class="el" href="#a931da3d9aab200b436a721c3eb27b5fc">up_saw_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
+<tr class="memitem:a2e68d5036a1f3ce809890a3f4f47514a" id="r_a2e68d5036a1f3ce809890a3f4f47514a"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2e68d5036a1f3ce809890a3f4f47514a">three_step_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
+<tr class="memitem:a203f2edde6d3cc9f1ee2096a33b6e33b" id="r_a203f2edde6d3cc9f1ee2096a33b6e33b"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a>&#160;</td><td class="memItemRight"><a class="el" href="#a203f2edde6d3cc9f1ee2096a33b6e33b">four_step_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
+<tr class="memitem:a8c58239531590ae750a276a1013e0deb" id="r_a8c58239531590ae750a276a1013e0deb"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a>&#160;</td><td class="memItemRight"><a class="el" href="#a8c58239531590ae750a276a1013e0deb">eight_step_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
+<tr class="memitem:a10403d7b103f472c880794e343a2361c" id="r_a10403d7b103f472c880794e343a2361c"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a>&#160;</td><td class="memItemRight"><a class="el" href="#a10403d7b103f472c880794e343a2361c">three_pyramid_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
+<tr class="memitem:a8ca466420d57e6fc81b24d527229a6d2" id="r_a8ca466420d57e6fc81b24d527229a6d2"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a>&#160;</td><td class="memItemRight"><a class="el" href="#a8ca466420d57e6fc81b24d527229a6d2">five_pyramid_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
+<tr class="memitem:a9adf431a1778832731896ff907bdadfd" id="r_a9adf431a1778832731896ff907bdadfd"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9adf431a1778832731896ff907bdadfd">nine_pyramid_</a> [<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td></tr>
 <tr class="memitem:ae8f52d447a0c42b8848c8e1e9e7e44ef" id="r_ae8f52d447a0c42b8848c8e1e9e7e44ef"><td class="memItemLeft"><a class="el" href="#a39e7e418971070e1c6367ca2444dd3d3">wave_type</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae8f52d447a0c42b8848c8e1e9e7e44ef">waves_</a> [<a class="el" href="#a9972f23f831c3327efc1dd5be366e0caa8514c39a0eb0ec1ba91a188063f44857">kNumFixedPointWaveforms</a>]</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
@@ -176,7 +176,7 @@ Static Public Attributes</h2></td></tr>
 <tr class="memitem:abbe8fc2ad74ed815849371eb630ce331" id="r_abbe8fc2ad74ed815849371eb630ce331"><td class="memItemLeft">static const int&#160;</td><td class="memItemRight"><a class="el" href="#abbe8fc2ad74ed815849371eb630ce331">FRACTIONAL_BITS</a> = 22</td></tr>
 <tr class="memitem:afcd531d390d000b6405803cb3dc7e767" id="r_afcd531d390d000b6405803cb3dc7e767"><td class="memItemLeft">static const int&#160;</td><td class="memItemRight"><a class="el" href="#afcd531d390d000b6405803cb3dc7e767">FRACTIONAL_SIZE</a> = 4194304</td></tr>
 <tr class="memitem:a7d5b733e36db135bb5655fd29f773f69" id="r_a7d5b733e36db135bb5655fd29f773f69"><td class="memItemLeft">static constexpr const int&#160;</td><td class="memItemRight"><a class="el" href="#a7d5b733e36db135bb5655fd29f773f69">FRACTIONAL_MASK</a> = <a class="el" href="#afcd531d390d000b6405803cb3dc7e767">FRACTIONAL_SIZE</a> - 1</td></tr>
-<tr class="memitem:ac853ecd75f8d56a8a62a737294f06c2e" id="r_ac853ecd75f8d56a8a62a737294f06c2e"><td class="memItemLeft">static constexpr const <a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac853ecd75f8d56a8a62a737294f06c2e">FRACTIONAL_MULT</a> = 1.0 / <a class="el" href="#afcd531d390d000b6405803cb3dc7e767">FRACTIONAL_SIZE</a></td></tr>
+<tr class="memitem:ac853ecd75f8d56a8a62a737294f06c2e" id="r_ac853ecd75f8d56a8a62a737294f06c2e"><td class="memItemLeft">static constexpr const <a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac853ecd75f8d56a8a62a737294f06c2e">FRACTIONAL_MULT</a> = 1.0 / <a class="el" href="#afcd531d390d000b6405803cb3dc7e767">FRACTIONAL_SIZE</a></td></tr>
 <tr class="memitem:a08cbcd26c15fcaed8f7c5544993b6163" id="r_a08cbcd26c15fcaed8f7c5544993b6163"><td class="memItemLeft">static const int&#160;</td><td class="memItemRight"><a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a> = 63</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
@@ -190,7 +190,7 @@ Static Public Attributes</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">typedef <a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a>(* mopo::FixedPointWaveLookup::wave_type)[2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
+          <td class="memname">typedef <a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a>(* mopo::FixedPointWaveLookup::wave_type)[2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -418,7 +418,7 @@ requires (steps &gt; 1)</div>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a> mopo::FixedPointWaveLookup::down_saw_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
+          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a> mopo::FixedPointWaveLookup::down_saw_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -434,7 +434,7 @@ requires (steps &gt; 1)</div>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a> mopo::FixedPointWaveLookup::eight_step_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
+          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a> mopo::FixedPointWaveLookup::eight_step_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -450,7 +450,7 @@ requires (steps &gt; 1)</div>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a> mopo::FixedPointWaveLookup::five_pyramid_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
+          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a> mopo::FixedPointWaveLookup::five_pyramid_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -514,7 +514,7 @@ requires (steps &gt; 1)</div>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a> mopo::FixedPointWaveLookup::four_step_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
+          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a> mopo::FixedPointWaveLookup::four_step_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -581,7 +581,7 @@ requires (steps &gt; 1)</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">const <a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a> mopo::FixedPointWaveLookup::FRACTIONAL_MULT = 1.0 / <a class="el" href="#afcd531d390d000b6405803cb3dc7e767">FRACTIONAL_SIZE</a></td>
+          <td class="memname">const <a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a> mopo::FixedPointWaveLookup::FRACTIONAL_MULT = 1.0 / <a class="el" href="#afcd531d390d000b6405803cb3dc7e767">FRACTIONAL_SIZE</a></td>
         </tr>
       </table>
   </td>
@@ -650,7 +650,7 @@ requires (steps &gt; 1)</div>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a> mopo::FixedPointWaveLookup::nine_pyramid_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
+          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a> mopo::FixedPointWaveLookup::nine_pyramid_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -666,7 +666,7 @@ requires (steps &gt; 1)</div>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a> mopo::FixedPointWaveLookup::sin_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
+          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a> mopo::FixedPointWaveLookup::sin_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -682,7 +682,7 @@ requires (steps &gt; 1)</div>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a> mopo::FixedPointWaveLookup::square_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
+          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a> mopo::FixedPointWaveLookup::square_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -698,7 +698,7 @@ requires (steps &gt; 1)</div>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a> mopo::FixedPointWaveLookup::three_pyramid_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
+          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a> mopo::FixedPointWaveLookup::three_pyramid_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -714,7 +714,7 @@ requires (steps &gt; 1)</div>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a> mopo::FixedPointWaveLookup::three_step_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
+          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a> mopo::FixedPointWaveLookup::three_step_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -730,7 +730,7 @@ requires (steps &gt; 1)</div>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a> mopo::FixedPointWaveLookup::triangle_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
+          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a> mopo::FixedPointWaveLookup::triangle_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -746,7 +746,7 @@ requires (steps &gt; 1)</div>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a> mopo::FixedPointWaveLookup::up_saw_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
+          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a> mopo::FixedPointWaveLookup::up_saw_[<a class="el" href="#a08cbcd26c15fcaed8f7c5544993b6163">HARMONICS</a>+1][2 *<a class="el" href="#a107b92226d47bd49b50de0d22062ef60">FIXED_LOOKUP_SIZE</a>]</td>
         </tr>
       </table>
 </div><div class="memdoc">

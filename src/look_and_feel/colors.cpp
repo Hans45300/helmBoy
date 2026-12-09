@@ -21,13 +21,13 @@
 #include "colors.h"
 
 // Couleurs du gradient
-const Colour Colors::amethyst(0xff9966cc); // 0% - Amï¿½thyste
+const Colour Colors::amethyst(0xff9966cc); // 0% - Améthyste
 const Colour Colors::sapphire(0xff0f52ba); // 20% - Saphir
-const Colour Colors::emerald(0xff50c878);  // 40% - ï¿½meraude
+const Colour Colors::emerald(0xff50c878);  // 40% - Émeraude
 const Colour Colors::topaze(0xffffc87c);   // 60% - Topaze
 const Colour Colors::orange(0xffff8c00);   // 80% - Orange chaleureux
 const Colour Colors::ruby(0xffe0115f);     // 100% - Rubis
-const Colour Colors::darkRed(0xff8B0000);  // Rouge fonce
+
 Colour Colors::getSliderGradientColour(float position) {
 	position = jlimit(0.0f, 1.0f, position);
 
@@ -43,92 +43,80 @@ Colour Colors::getSliderGradientColour(float position) {
 }
 
 // === Couleurs de base de l'interface ===
-// Couleur de rï¿½fï¿½rence pour les gris : arriï¿½re-plan principal RGB(24, 24, 24)
-const Colour Colors::background = Colour::fromRGB(24, 24, 24);     // Gris trï¿½s foncï¿½
-const Colour Colors::tab_heading = background.brighter(0.8f);      // Gris plus clair - calculï¿½ depuis background
-const Colour Colors::tab_body = background.brighter(0.8f);         // Gris plus clair - calculï¿½ depuis background
-const Colour Colors::tab_heading_text = background.brighter(2.5f); // Gris trï¿½s clair - calculï¿½ depuis background
-const Colour Colors::control_label_text = background.brighter(2.5f); // Gris trï¿½s clair - calculï¿½ depuis background
-const Colour Colors::info_background = background.brighter(0.8f);  // Gris plus clair - calculï¿½ depuis background
-const Colour Colors::overlay_screen = background.brighter(0.2f).withAlpha(0.73f); // Gris lï¿½gï¿½rement plus clair avec alpha
+// Couleur de référence pour les gris : arrière-plan principal RGB(24, 24, 24)
+const Colour Colors::background = Colour::fromRGB(24, 24, 24);     // Gris très foncé
+const Colour Colors::tab_heading = background.brighter(0.8f);      // Gris plus clair - calculé depuis background
+const Colour Colors::tab_body = background.brighter(0.8f);         // Gris plus clair - calculé depuis background
+const Colour Colors::tab_heading_text = background.brighter(2.5f); // Gris très clair - calculé depuis background
+const Colour Colors::control_label_text = background.brighter(2.5f); // Gris très clair - calculé depuis background
+const Colour Colors::info_background = background.brighter(0.8f);  // Gris plus clair - calculé depuis background
+const Colour Colors::overlay_screen = background.brighter(0.2f).withAlpha(0.73f); // Gris légèrement plus clair avec alpha
 
 // === Couleurs des signaux audio et modulation ===
-const Colour Colors::audio = Colors::darkRed;
-const Colour Colors::audio_highlight = Colors::darkRed.brighter(0.5f);
-
-/*
-const Colour Colors::modulation = Colors::orange;     // Vert - modulation (variation froide)
-const Colour Colors::modulation_highlight = Colors::orange.brighter(0.5f);
-const Colour Colors::sliderModulation = Colors::orange.withAlpha(0.25f);
-*/
-
-const juce::Colour Colors::modulation = juce::Colour(0xff00796B);			// Sarcelle profond (complÃ©mentaire du darkRed)
-const juce::Colour Colors::modulation_highlight = juce::Colour(0xff26C6DA); // Cyan lumineux pour les crÃªtes et tracÃ©s fins
-const juce::Colour Colors::sliderModulation = Colors::modulation_highlight.withAlpha(0.25f);
-
-const Colour Colors::graph_disable = background.brighter(1.8f);		 // Gris neutre - calcul depuis background
-const Colour Colors::graph_fill = background.brighter(1.5f);         // Gris neutre - calcul depuis background
-const Colour Colors::sliderBase = Colors::darkRed.darker(0.5f); // Couleur de base du slider (curseur) - calculï¿½ depuis ruby
-const Colour Colors::sliderMax = Colors::orange;
+// Couleur de référence : bleu primaire RGB(3, 169, 244)
+const Colour Colors::audio = Colors::sapphire;         // Bleu principal - signaux audio
+const Colour Colors::modulation = Colors::emerald; // Cyan - calculé depuis audio (hue vers cyan)
+const Colour Colors::graph_disable = background.brighter(1.8f);      // Gris neutre - calculé depuis background
+const Colour Colors::graph_fill = background.brighter(1.5f);         // Gris neutre - calculé depuis background
 
 // === PopupMenu couleurs ===
-const Colour Colors::popup_background = background.brighter(1.2f);           // Gris moyen - calculï¿½ depuis background
-const Colour Colors::popup_text = background.brighter(3.5f);                 // Gris trï¿½s clair - calculï¿½ depuis background
-const Colour Colors::popup_header_text = background.brighter(1.2f);          // Gris moyen - calculï¿½ depuis background
-const Colour Colors::popup_highlighted_background = background.darker(0.3f); // Gris plus foncï¿½ - calculï¿½ depuis background
-const Colour Colors::popup_highlighted_text = background.brighter(3.5f);     // Gris trï¿½s clair - calculï¿½ depuis background
-const Colour Colors::bubble_background = background.brighter(0.4f);          // Gris lï¿½gï¿½rement plus clair - calculï¿½ depuis background
-const Colour Colors::tooltip_text = background.brighter(4.0f);               // Gris trï¿½s clair - calculï¿½ depuis background
+const Colour Colors::popup_background = background.brighter(1.2f);           // Gris moyen - calculé depuis background
+const Colour Colors::popup_text = background.brighter(3.5f);                 // Gris très clair - calculé depuis background
+const Colour Colors::popup_header_text = background.brighter(1.2f);          // Gris moyen - calculé depuis background
+const Colour Colors::popup_highlighted_background = background.darker(0.3f); // Gris plus foncé - calculé depuis background
+const Colour Colors::popup_highlighted_text = background.brighter(3.5f);     // Gris très clair - calculé depuis background
+const Colour Colors::bubble_background = background.brighter(0.4f);          // Gris légèrement plus clair - calculé depuis background
+const Colour Colors::tooltip_text = background.brighter(4.0f);               // Gris très clair - calculé depuis background
 
 // === Sliders couleurs ===
-const Colour Colors::slider_active = background.brighter(2.0f);              // Gris clair actif - calculï¿½ depuis background
-const Colour Colors::slider_inactive = background.brighter(1.0f);            // Gris moyen inactif - calculï¿½ depuis background
+const Colour Colors::slider_active = background.brighter(2.0f);              // Gris clair actif - calculé depuis background
+const Colour Colors::slider_inactive = background.brighter(1.0f);            // Gris moyen inactif - calculé depuis background
 const Colour Colors::slider_thumb_active = Colours::white;                   // Blanc pur
-const Colour Colors::slider_thumb_inactive = background.brighter(2.0f);      // Gris clair - calculï¿½ depuis background
+const Colour Colors::slider_thumb_inactive = background.brighter(2.0f);      // Gris clair - calculé depuis background
 const Colour Colors::slider_lighten_active = Colours::white.withAlpha(0.33f);  // Blanc semi-transparent (33%)
 const Colour Colors::slider_lighten_inactive = Colours::white.withAlpha(0.13f); // Blanc semi-transparent (13%)
-const Colour Colors::slider_track_background = background.brighter(0.5f);    // Gris lï¿½gï¿½rement plus clair - calculï¿½ depuis background
-const Colour Colors::slider_track_fill = background.brighter(1.3f);          // Gris moyen - calculï¿½ depuis background
+const Colour Colors::slider_track_background = background.brighter(0.5f);    // Gris légèrement plus clair - calculé depuis background
+const Colour Colors::slider_track_fill = background.brighter(1.3f);          // Gris moyen - calculé depuis background
 
 // === Couleurs de texte et composants texte ===
-const Colour Colors::combo_arrow = background.brighter(2.0f);                // Gris clair - calculï¿½ depuis background
-const Colour Colors::combo_outline = background.brighter(2.0f);              // Gris clair - calculï¿½ depuis background
-const Colour Colors::label_text = background.brighter(2.3f);                 // Gris clair - calculï¿½ depuis background
-const Colour Colors::list_text = background.brighter(2.3f);                  // Gris clair - calculï¿½ depuis background
-const Colour Colors::text_background = background.brighter(1.2f);            // Gris moyen - calculï¿½ depuis background
-const Colour Colors::text_background_highlighted = background.brighter(1.6f); // Gris moyen-clair - calculï¿½ depuis background
-const Colour Colors::text_selection = audio.darker(0.15f);     // Bleu plus foncï¿½ - calculï¿½ depuis audio
-const Colour Colors::text_selection_browser = audio.darker(0.1f); // Bleu intermï¿½diaire - calculï¿½ depuis audio
+const Colour Colors::combo_arrow = background.brighter(2.0f);                // Gris clair - calculé depuis background
+const Colour Colors::combo_outline = background.brighter(2.0f);              // Gris clair - calculé depuis background
+const Colour Colors::label_text = background.brighter(2.3f);                 // Gris clair - calculé depuis background
+const Colour Colors::list_text = background.brighter(2.3f);                  // Gris clair - calculé depuis background
+const Colour Colors::text_background = background.brighter(1.2f);            // Gris moyen - calculé depuis background
+const Colour Colors::text_background_highlighted = background.brighter(1.6f); // Gris moyen-clair - calculé depuis background
+const Colour Colors::text_selection = audio.darker(0.15f);     // Bleu plus foncé - calculé depuis audio
+const Colour Colors::text_selection_browser = audio.darker(0.1f); // Bleu intermédiaire - calculé depuis audio
 
 // === HelmBoyGraphics couleurs ===
-// Palette d'accents calculï¿½e ï¿½ partir de la couleur de rï¿½fï¿½rence audio (bleu #03a9f4)
-// Harmonie de couleurs froides utilisant des opï¿½rations HSL
-const Colour Colors::helm_primary_accent = audio.darker(0.2f);              // Bleu plus foncï¿½ - accent principal
+// Palette d'accents calculée à partir de la couleur de référence audio (bleu #03a9f4)
+// Harmonie de couleurs froides utilisant des opérations HSL
+const Colour Colors::helm_primary_accent = audio.darker(0.2f);              // Bleu plus foncé - accent principal
 const Colour Colors::helm_secondary_accent = audio.withHue(0.52f);         // Cyan (hue vers 0.52) - accent secondaire
 const Colour Colors::helm_tertiary_accent = audio.withHue(0.33f);          // Vert-bleu (hue vers 0.33) - accent tertiaire
 
 // === Couleurs d'ombres et effets ===
-const Colour Colors::shadow_dark = Colours::black.withAlpha(0.8f);           // Ombre foncï¿½e - noir ï¿½ 80%
-const Colour Colors::shadow_light = Colours::black.withAlpha(0.13f);         // Ombre claire - noir ï¿½ 13%
-const Colour Colors::shadow_thumb = Colours::black.withAlpha(0.53f);         // Ombre bouton - noir ï¿½ 53%
+const Colour Colors::shadow_dark = Colours::black.withAlpha(0.8f);           // Ombre foncée - noir à 80%
+const Colour Colors::shadow_light = Colours::black.withAlpha(0.13f);         // Ombre claire - noir à 13%
+const Colour Colors::shadow_thumb = Colours::black.withAlpha(0.53f);         // Ombre bouton - noir à 53%
 
 // === Couleurs de bordures et contours ===
-const Colour Colors::border_light = Colours::white.withAlpha(0.067f);        // Bordure claire - blanc ï¿½ 6.7%
-const Colour Colors::border_dark = Colours::black.withAlpha(0.067f);         // Bordure foncï¿½e - noir ï¿½ 6.7%
-const Colour Colors::highlight_overlay = Colours::white.withAlpha(0.067f);   // Surbrillance - blanc ï¿½ 6.7%
-const Colour Colors::lowlight_overlay = Colours::black.withAlpha(0.067f);    // Sous-ï¿½clairage - noir ï¿½ 6.7%
+const Colour Colors::border_light = Colours::white.withAlpha(0.067f);        // Bordure claire - blanc à 6.7%
+const Colour Colors::border_dark = Colours::black.withAlpha(0.067f);         // Bordure foncée - noir à 6.7%
+const Colour Colors::highlight_overlay = Colours::white.withAlpha(0.067f);   // Surbrillance - blanc à 6.7%
+const Colour Colors::lowlight_overlay = Colours::black.withAlpha(0.067f);    // Sous-éclairage - noir à 6.7%
 
-// === Couleurs supplï¿½mentaires pour sliders et composants ===
-const Colour Colors::button_background_light = background.brighter(1.4f);    // Gris clair - calculï¿½ depuis background
-const Colour Colors::button_background_dark = background.brighter(0.9f);     // Gris moyen-foncï¿½ - calculï¿½ depuis background
-const Colour Colors::button_border = background.brighter(1.5f);              // Gris clair - calculï¿½ depuis background
-const Colour Colors::knob_arc_background = background.brighter(1.45f);       // Gris clair - calculï¿½ depuis background
-const Colour Colors::knob_arc_fill = background.brighter(2.2f);              // Gris plus clair - calculï¿½ depuis background
-const Colour Colors::text_button_normal = background.brighter(1.6f);         // Gris moyen - calculï¿½ depuis background
-const Colour Colors::text_button_down = background.brighter(1.8f);           // Gris plus clair - calculï¿½ depuis background
+// === Couleurs supplémentaires pour sliders et composants ===
+const Colour Colors::button_background_light = background.brighter(1.4f);    // Gris clair - calculé depuis background
+const Colour Colors::button_background_dark = background.brighter(0.9f);     // Gris moyen-foncé - calculé depuis background
+const Colour Colors::button_border = background.brighter(1.5f);              // Gris clair - calculé depuis background
+const Colour Colors::knob_arc_background = background.brighter(1.45f);       // Gris clair - calculé depuis background
+const Colour Colors::knob_arc_fill = background.brighter(2.2f);              // Gris plus clair - calculé depuis background
+const Colour Colors::text_button_normal = background.brighter(1.6f);         // Gris moyen - calculé depuis background
+const Colour Colors::text_button_down = background.brighter(1.8f);           // Gris plus clair - calculé depuis background
 const Colour Colors::grid_full_white = Colour::fromRGB(255,255,255);         // Blanc franc
 
-// === Couleurs supplï¿½mentaires rï¿½siduelles, regroupï¿½es d'aprï¿½s leurs valeurs ===
+// === Couleurs supplémentaires résiduelles, regroupées d'après leurs valeurs ===
 const Colour Colors::Color_00000000 = Colour::fromRGBA(0, 0, 0, 0);
 const Colour Colors::Color_08ffffff = Colour::fromRGBA(255, 255, 255, 8);
 const Colour Colors::Color_11ffffff = Colour::fromRGBA(255, 255, 255, 17);
@@ -171,64 +159,3 @@ const Colour Colors::Color_ffbbbbbb = Colour::fromRGBA(187, 187, 187, 255);
 const Colour Colors::Color_ffcccccc = Colour::fromRGBA(204, 204, 204, 255);
 const Colour Colors::Color_ffffd740 = Colour::fromRGBA(255, 215, 64, 255);
 const Colour Colors::Color_ffffffff = Colour::fromRGBA(255, 255, 255, 255);
-
-// 1. CrÃ©ation d'un dÃ©gradÃ© rÃ©utilisable (sans bounds, points Ã  0 par dÃ©faut)
-juce::ColourGradient Colors::createBaseGradient(
-	juce::Colour maxColour,
-	juce::Colour baseColour,
-	bool addVibrantMidpoint)
-{
-	juce::ColourGradient gradient(maxColour, 0.0f, 0.0f, baseColour, 0.0f, 0.0f, false);
-
-	if (addVibrantMidpoint)
-	{
-		juce::Colour midColour = baseColour.interpolatedWith(maxColour, 0.5f).brighter(0.25f);
-		gradient.addColour(0.55, midColour);
-	}
-
-	return gradient;
-}
-
-void Colors::setGradient(juce::Graphics &g,
-						 const juce::ColourGradient &baseGradient,
-						 juce::Rectangle<float> bounds,
-						 bool isVertical)
-{
-	juce::ColourGradient grad = baseGradient; // Copie lÃ©gÃ¨re
-	grad.point1 = isVertical ? bounds.getTopLeft() : bounds.getTopRight();
-	grad.point2 = isVertical ? bounds.getBottomLeft() : bounds.getTopLeft();
-	g.setGradientFill(grad);
-}
-
-// Initialisation des 4 gradients (points Ã  0 par dÃ©faut)
-const juce::ColourGradient Colors::audioGradient =
-	Colors::createBaseGradient(Colors::sliderMax, Colors::sliderBase, false);
-
-const juce::ColourGradient Colors::vibrantAudioGradient =
-	Colors::createBaseGradient(Colors::sliderMax, Colors::darkRed, true);
-
-const juce::ColourGradient Colors::modulationGradient =
-	Colors::createBaseGradient(Colors::modulation_highlight, Colors::modulation, false);
-
-const juce::ColourGradient Colors::vibrantModulationGradient =
-	Colors::createBaseGradient(Colors::modulation_highlight, Colors::modulation, true);
-
-// DÃ©fini juste aprÃ¨s Colors::background et Colors::graph_fill
-const juce::ColourGradient Colors::referenceGradient = Colors::createBaseGradient(
-	Colors::background.brighter(3.2f), // Haut : gris perle lumineux (#B4B4B4)
-	Colors::Color_ff545454,			   // Bas  : gris moyen profond (#545454), bien ancrÃ© sur #424242
-	false							   // Pas de boost central pour rester sobre
-);
-
-// Fonction d'initialisation ou directement dans Colors.cpp :
-const juce::ColourGradient Colors::bipolarReferenceGradient = []()
-{
-	auto grad = Colors::createBaseGradient(
-		Colors::background.brighter(3.2f), // Haut : gris perle lumineux (#B4B4B4)
-		Colors::background.brighter(3.2f), // Bas  : gris perle lumineux (#B4B4B4)
-		false);
-	grad.addColour(0.5, juce::Colour(0xff545454)); // Centre (0) : gris moyen profond
-	return grad;
-}();
-
-// Fonction d'application ultra-lÃ©gÃ¨re pour paint()

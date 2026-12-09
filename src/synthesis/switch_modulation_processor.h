@@ -42,7 +42,7 @@ namespace mopo {
       void process() override;
 
     private:
-      bool updateToggleState(int toggle_index, double source_value, double signed_threshold);
+      bool updateToggleState(int toggle_index, mopo_float source_value, mopo_float signed_threshold);
       void ensureToggleStorageSize(int toggle_count);
 
       std::vector<uint8_t> toggle_states_;

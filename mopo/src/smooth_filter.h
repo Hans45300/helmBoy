@@ -49,7 +49,7 @@ namespace mopo {
        * @brief Constructeur.
        * @param start_value Valeur initiale du filtre.
        */
-      explicit SmoothFilter(double start_value = 0.0);
+      explicit SmoothFilter(mopo_float start_value = 0.0);
 
       /**
        * @brief Clone le filtre.
@@ -65,7 +65,7 @@ namespace mopo {
       void process() override;
 
     private:
-      double last_value_ = 0.0f;
+      mopo_float last_value_ = 0.0f;
   };
 
   namespace cr {
@@ -80,7 +80,7 @@ namespace mopo {
           NumInputs
         };
 
-        explicit SmoothFilter(double start_value = 0.0);
+        explicit SmoothFilter(mopo_float start_value = 0.0);
 
         [[nodiscard]] Processor* clone() const override {
           return new SmoothFilter(*this);
@@ -89,7 +89,7 @@ namespace mopo {
         void process() override;
 
       private:
-        double last_value_ = 0.0f;
+        mopo_float last_value_ = 0.0f;
     };
   } // namespace cr
 } // namespace mopo

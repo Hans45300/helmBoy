@@ -67,7 +67,7 @@ void GraphicalStepSequencer::paintBackground(Graphics& g) {
   for (int i = 0; i < num_steps_; ++i) {
     float val = sequence_[i]->getValue();
     float bar_position = (getHeight() - 1.0f) * ((1.0f - val) / 2.0f);
-    Colors::setGradient(g, Colors::referenceGradient, getLocalBounds().toFloat(), true);
+    g.setColour(Colors::graph_fill);
 
     if (val >= 0)
       g.fillRect(x, bar_position, x_inc, proportionOfHeight(0.5f) - bar_position);
@@ -92,10 +92,6 @@ void GraphicalStepSequencer::paintBackground(Graphics& g) {
 }
 
 void GraphicalStepSequencer::paint(Graphics& g) {
-  if (needs_background_reset_) {
-    updateBackground();
-    needs_background_reset_ = false;
-  }
   if (sequence_.size() == 0 || num_steps_slider_ == nullptr)
     return;
 
@@ -140,11 +136,9 @@ void GraphicalStepSequencer::mouseExit(const MouseEvent& e) {
 }
 
 void GraphicalStepSequencer::mouseDown(const MouseEvent& e) {
-  dragging_ = true;
   last_edit_position_ = e.getPosition();
-  int hovered = getHoveredStep(last_edit_position_);
-  updateHover(hovered);
-  selected_step_ = hovered;
+  updateHover(getHoveredStep(e.getPosition()));
+  selected_step_ = getHoveredStep(e.getPosition());
   changeStep(e);
   grabKeyboardFocus();
 }
@@ -156,12 +150,11 @@ void GraphicalStepSequencer::mouseDrag(const MouseEvent& e) {
 }
 
 void GraphicalStepSequencer::mouseUp(const MouseEvent& e) {
-  dragging_ = false;
-  for (int i = 0; i < num_steps_; ++i) {
-    if (sequence_[i] != nullptr)
-      sequence_[i]->endParameterEditHistoryGesture();
-  }
+  for (auto* slider : sequence_)
+    if (slider != nullptr)
+      slider->endParameterEditHistoryGesture();
 }
+
 void GraphicalStepSequencer::timerCallback() {
   if (step_generator_output_) {
     int new_step = step_generator_output_->buffer[0];
@@ -181,14 +174,11 @@ void GraphicalStepSequencer::setStepSliders(std::vector<SynthSlider*> sliders) {
 }
 
 void GraphicalStepSequencer::sliderValueChanged(Slider* moved_slider) {
-  if (dragging_)
-    return;
   ensureMinSize();
+  resetBackground();
 }
 
 void GraphicalStepSequencer::guiChanged(SynthSlider* moved_slider) {
-  if (dragging_)
-    return;
   ensureMinSize();
   resetBackground();
 }
@@ -216,20 +206,19 @@ void GraphicalStepSequencer::ensureMinSize() {
 }
 
 void GraphicalStepSequencer::resetBackground() {
-  needs_background_reset_ = true;
-  repaint();
-}
-
-void GraphicalStepSequencer::updateBackground() {
   if (!background_.isValid())
     return;
+
+  ensureMinSize();
 
   auto *display = Desktop::getInstance().getDisplays().getPrimaryDisplay();
   float scale = display != nullptr ? static_cast<float>(display->scale) : 1.0f;
   Graphics g(background_);
   g.addTransform(AffineTransform::scale(scale, scale));
   paintBackground(g);
+  repaint();
 }
+
 // Sets the height of the steps based on mouse positions.
 // If the mouse skipped over some steps between last mouseDrag event, we'll interpolate
 // and set all the steps between to appropriate values.
@@ -238,47 +227,32 @@ void GraphicalStepSequencer::changeStep(const MouseEvent& e) {
   int from_step = getHoveredStep(last_edit_position_);
   int selected_step = getHoveredStep(mouse_position);
 
-  float x = static_cast<float>(mouse_position.x);
-  float y = static_cast<float>(mouse_position.y);
-  float x_delta = static_cast<float>(last_edit_position_.x) - x;
-  float y_delta = static_cast<float>(last_edit_position_.y) - y;
-  
-  // Protection contre la division par zéro (mouvement purement vertical)
-  float slope = (std::abs(x_delta) < 0.0001f) ? 0.0f : (y_delta / x_delta);
-  
-  float step_width = static_cast<float>(getWidth()) / static_cast<float>(num_steps_);
-  float next_x = step_width * selected_step;
+  float x = mouse_position.x;
+  float y = mouse_position.y;
+  float x_delta = last_edit_position_.x - x;
+  float y_delta = last_edit_position_.y - y;
+  float slope = y_delta == 0 ? 0 : y_delta / x_delta;
+  float next_x = getWidth() * (1.0f * selected_step) / num_steps_;
   int direction = -1;
 
   if (selected_step < from_step) {
     direction = 1;
-    next_x += step_width;
+    next_x += getWidth() * 1.0f / num_steps_;
   }
   float inc_x = next_x - x;
-  bool value_changed = false;
 
   for (int step = selected_step; step != from_step + direction; step += direction) {
-    if (step >= 0 && step < num_steps_ && sequence_[step] != nullptr) {
-      float new_value = -2.0f * y / static_cast<float>(getHeight()) + 1.0f;
+    if (step >= 0 && step < num_steps_) {
+      float new_value = -2.0f * y / getHeight() + 1.0f;
       new_value = std::max(std::min(new_value, 1.0f), -1.0f);
       new_value = sequence_[step]->snapValue(new_value, Slider::DragMode::absoluteDrag);
-
-      // Ne mettre à jour que si la valeur a réellement changé
-      if (std::abs(sequence_[step]->getValue() - new_value) > 1e-5f) {
-        sequence_[step]->beginParameterEditHistoryGesture();
-        // Notification asynchrone pour ne pas bloquer le thread UI / OpenGL
-        sequence_[step]->setValue(new_value, sendNotificationAsync);
-        value_changed = true;
-      }
+      sequence_[step]->beginParameterEditHistoryGesture();
+      sequence_[step]->setValue(new_value);
     }
     y += inc_x * slope;
-    inc_x = direction * step_width;
+    inc_x = direction * getWidth() * 1.0f / num_steps_;
   }
-
-  // Ne redessiner le fond que si au moins un pas a changé de valeur
-  if (value_changed) {
-    resetBackground();
-  }
+  resetBackground();
 }
 
 int GraphicalStepSequencer::getHoveredStep(Point<int> position) {

@@ -131,7 +131,7 @@ namespace mopo {
        * @brief Gets the queue of currently pressed notes
        * @return Reference to CircularQueue containing pressed note values
        */
-      [[nodiscard]] CircularQueue<double>& getPressedNotes();
+      [[nodiscard]] CircularQueue<mopo::mopo_float>& getPressedNotes();
 
       /**
        * @brief Connects a modulation source to destination
@@ -155,7 +155,7 @@ namespace mopo {
        * @brief Gets the last active note value
        * @return Note value of the most recently triggered note
        */
-      double getLastActiveNote() const;
+      mopo_float getLastActiveNote() const;
 
       // Keyboard events.
       /**
@@ -171,7 +171,7 @@ namespace mopo {
        * @param sample Sample offset within buffer for note timing
        * @param channel MIDI channel (0-15)
        */
-      void noteOn(double note, double velocity = 1.0,
+      void noteOn(mopo_float note, mopo_float velocity = 1.0,
                   int sample = 0, int channel = 0) override;
 
       /**
@@ -180,14 +180,14 @@ namespace mopo {
        * @param sample Sample offset within buffer for note timing
        * @return VoiceEvent containing information about the released voice
        */
-      VoiceEvent noteOff(double note, int sample = 0) override;
-      void setModWheel(double value, int channel = 0);
-      void setPitchWheel(double value, int channel = 0);
-      void setBpm(double bpm);
-      void correctToTime(double samples) override;
-      void setAftertouch(double note, double value, int sample = 0,
+      VoiceEvent noteOff(mopo_float note, int sample = 0) override;
+      void setModWheel(mopo_float value, int channel = 0);
+      void setPitchWheel(mopo_float value, int channel = 0);
+      void setBpm(mopo_float bpm);
+      void correctToTime(mopo_float samples) override;
+      void setAftertouch(mopo_float note, mopo_float value, int sample = 0,
              int channel = -1);
-      void setChannelAftertouch(int channel, double value, int sample = 0);
+      void setChannelAftertouch(int channel, mopo_float value, int sample = 0);
 
       // Sustain pedal events.
       void sustainOn();

@@ -26,7 +26,7 @@
 
 #/**
  * @file modulation_slider.h
- * @brief Slider utilisï¿½ pour configurer une source de modulation vers une destination.
+ * @brief Slider utilisé pour configurer une source de modulation vers une destination.
  */
 
 class ModulationSlider : public SynthSlider, public Slider::Listener {
@@ -40,9 +40,9 @@ class ModulationSlider : public SynthSlider, public Slider::Listener {
 
     /** @brief Gestion de l'appui souris. */
     virtual void mouseDown(const MouseEvent& e) override;
-    /** @brief Gestion du relï¿½chement souris. */
+    /** @brief Gestion du relâchement souris. */
     virtual void mouseUp(const MouseEvent& e) override;
-    /** @brief Callback lorsque le slider liï¿½ change. */
+    /** @brief Callback lorsque le slider lié change. */
     void sliderValueChanged(Slider* moved_slider) override;
 
     void handlePopupResult(int result);

@@ -59,9 +59,9 @@ class SynthGuiInterface {
     /** @brief Apply a parameter snapshot to the GUI and mark it modified. */
     void updateParameterSnapshot(const SynthGuiStateSnapshot& snapshot);
     /** @brief Update a single GUI control with a new value. */
-    virtual void updateGuiControl(const std::string& name, double value);
+    virtual void updateGuiControl(const std::string& name, mopo::mopo_float value);
     /** @brief Query a control value from the GUI. */
-    double getControlValue(const std::string& name);
+    mopo::mopo_float getControlValue(const std::string& name);
     /** @brief Give focus to the GUI. */
     void setFocus();
     /** @brief Notify that a change has occurred (debounced). */

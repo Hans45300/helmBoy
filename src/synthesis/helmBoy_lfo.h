@@ -24,7 +24,6 @@
 
 #include "processor.h"
 #include "wave.h"
-#include "oscillator_shaper.h"
 #include <array>
 #include <cstdint>
 
@@ -42,9 +41,6 @@ namespace mopo {
         kWaveform,
         kReset,
         kPhaseStretch,
-        kBend,
-        kFoldAmount,
-        kFoldThreshold,
         kNumInputs
       };
 
@@ -64,27 +60,19 @@ namespace mopo {
 
       virtual Processor* clone() const override { return new HelmBoyLfo(*this); }
       void process() override;
-      void correctToTime(double samples);
-      /** @brief Evaluate a warped LFO cycle for DSP and UI, without audio DC filtering.
-       * @p waveform is a valid Wave::Type, excluding NumWaveforms.
-       * @p phase is in [0,1]; @p random_points holds five current cycle points.
-       */
-      static double evaluateWaveform(Wave::Type waveform, double phase,
-                                    const OscillatorShaper::Frame& shape,
-                                    const std::array<double, 5>& random_points);
+      void correctToTime(mopo_float samples);
 
     protected:
-      double nextRandomValue();
+      mopo_float nextRandomValue();
       void advanceRandomCycle(Wave::Type waveform);
 
-      double offset_;
-      double previous_phase_offset_;
-      double last_random_value_;
-      double current_random_value_;
-      double next_random_value_;
+      mopo_float offset_;
+      mopo_float previous_phase_offset_;
+      mopo_float last_random_value_;
+      mopo_float current_random_value_;
+      mopo_float next_random_value_;
       std::uint32_t random_state_;
-      std::array<double, 5> smooth_random_values_;
-      OscillatorShaper shaper_;
+      std::array<mopo_float, 5> smooth_random_values_;
   };
 } // namespace mopo
 

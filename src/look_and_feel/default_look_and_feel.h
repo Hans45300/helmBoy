@@ -9,7 +9,7 @@
  * This work is based on bepzi's Helm project, <https://github.com/bepzi/helm>,
  * itself based on Matt Tytel's Helm <https://tytel.org/helm/>
  *
- * helmBoy is distributed in the hope that it will be useful,
+ * helmBoy is distributedin the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -21,7 +21,7 @@
 #ifndef DEFAULT_LOOK_AND_FEEL_H
 #define DEFAULT_LOOK_AND_FEEL_H
 
-#include "text_button_look_and_feel.h"
+#include <JuceHeader.h>
 
 /**
  * @brief Default visual styling for HelmBoy synthesizer interface
@@ -76,15 +76,48 @@
  * @see Colors
  * @see Fonts
  */
-class DefaultLookAndFeel : public TextButtonLookAndFeel {
+class DefaultLookAndFeel : public juce::LookAndFeel_V3 {
   public:
+    void drawLinearSlider(Graphics& g, int x, int y, int width, int height,
+                          float slider_pos, float min, float max,
+                          const Slider::SliderStyle style, Slider& slider) override;
+
+    void drawLinearSliderThumb(Graphics& g, int x, int y, int width, int height,
+                               float slider_pos, float min, float max,
+                               const Slider::SliderStyle style, Slider& slider) override;
+
+    virtual void drawRotarySlider(Graphics& g, int x, int y, int width, int height,
+                                  float slider_t, float start_angle, float end_angle,
+                                  Slider& slider) override;
+
+    virtual void drawToggleButton(Graphics& g, ToggleButton& button,
+                                  bool hover, bool is_down) override;
+
+    void drawButtonBackground(Graphics& g, Button& button,
+                              const Colour &backgroundColour,
+                              bool hover,
+                              bool is_down) override;
+
+    void drawButtonText(Graphics& g, TextButton& button,
+                        bool hover, bool is_down) override;
+
+    void fillHorizontalRect(Graphics& g, float x1, float x2, float height);
+    void fillVerticalRect(Graphics& g, float y1, float y2, float width);
+    void fillSplitHorizontalRect(Graphics& g, float x1, float x2, float height, Colour fill_color);
+    void fillSplitVerticalRect(Graphics& g, float y1, float y2, float width, Colour fill_color);
+
+    int getSliderPopupPlacement(Slider& slider) override;
+
+    Font getPopupMenuFont() override;
+    Font getSliderPopupFont(Slider& slider) override;
+
     static DefaultLookAndFeel* instance() {
       static DefaultLookAndFeel instance;
       return &instance;
     }
 
   protected:
-    DefaultLookAndFeel() = default;
+    DefaultLookAndFeel();
 };
 
 #endif // DEFAULT_LOOK_AND_FEEL_H

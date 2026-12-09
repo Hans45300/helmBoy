@@ -44,7 +44,6 @@ class VolumeSection : public SynthSection {
 
   private:
     std::unique_ptr<SynthSlider> volume_;
-    std::unique_ptr<SynthSlider> stereo_width_;
     std::unique_ptr<SynthSlider> pan_;
     std::unique_ptr<Component> peak_meter_left_;
     std::unique_ptr<Component> peak_meter_right_;

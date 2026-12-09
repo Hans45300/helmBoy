@@ -60,14 +60,5 @@
     ],
     "osc_feedback_amount": 0.1,
     "osc_2_feedback_amount": 0.04
-  },
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "ceres"
-      ],
-      "comment": ""
-    }
   }
 }

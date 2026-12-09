@@ -37,25 +37,25 @@ namespace mopo {
         // Avant :
         // kValue = Value::Inputs::Set,
 
-        // Aprï¿½s : Propre, standard et portable sur tous les compilateurs
+        // Après : Propre, standard et portable sur tous les compilateurs
         kValue = static_cast<int>(Value::Inputs::Set),
         kSwitch,
         kNumOutputs
       };
 
-      ValueSwitch(double value = 0.0);
+      ValueSwitch(mopo_float value = 0.0);
       virtual void destroy() override;
 
       virtual Processor* clone() const override { return new ValueSwitch(*this); }
       virtual void process() override { }
-      virtual void set(double value) override;
+      virtual void set(mopo_float value) override;
 
       void addProcessor(Processor* processor) { processors_.push_back(processor); }
 
     private:
       void setSource(int source);
 
-      double* original_buffer_;
+      mopo_float* original_buffer_;
       std::vector<Processor*> processors_;
   };
 } // namespace mopo

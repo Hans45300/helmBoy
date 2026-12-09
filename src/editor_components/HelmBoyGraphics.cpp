@@ -114,6 +114,8 @@ void HelmBoyGraphics::paint(juce::Graphics& g)
 
     if (identity == Identity::logo)
     {
+        currentContourColour = Colors::amethyst;
+
         auto logoPathBounds = logoPath.getBounds();
         scaleX = faceArea.getWidth() / logoPathBounds.getWidth();
         scaleY = faceArea.getHeight() / logoPathBounds.getHeight();
@@ -123,17 +125,15 @@ void HelmBoyGraphics::paint(juce::Graphics& g)
         float centeredY = faceY + (faceArea.getHeight() - logoPathBounds.getHeight() * scaleY) / 2.0f - logoPathBounds.getY() * scaleY;
 
         juce::AffineTransform transform = juce::AffineTransform::scale(scaleX, scaleY)
-                                              .translated(centeredX, centeredY);
+            .translated(centeredX, centeredY);
 
         logoPath.applyTransform(transform);
-
-        // Appliquer directement votre gradient centralisé sur les limites finales du logo
-        Colors::setGradient(g, Colors::vibrantAudioGradient, logoPath.getBounds(), true);
+        g.setColour(currentContourColour);
         g.strokePath(logoPath, juce::PathStrokeType(1.0f));
     }
     else if (identity == Identity::ModulationLegacy) {
         if (active) {
-            currentContourColour = Colors::orange;
+            currentContourColour = Colors::topaze;
         }
         else {
             currentContourColour = inactiveContourColour;
@@ -170,7 +170,7 @@ void HelmBoyGraphics::paint(juce::Graphics& g)
                                                                                  cnxTransformedBounds.getCentreY());
             innerCnxPath.applyTransform(innerTransform);
 
-            g.setColour(Colors::modulation);
+            g.setColour(Colors::emerald);
             g.strokePath(innerCnxPath, juce::PathStrokeType(1.0f));
         }
     }
@@ -215,7 +215,7 @@ void HelmBoyGraphics::paintModulationControl(Graphics& g,
     symbol.applyTransform(AffineTransform::translation(
         circle_centre.x - symbol_centre.x, circle_centre.y - symbol_centre.y));
     symbol.applyTransform(transform);
-    g.setColour(selected ? Colors::modulation : inactiveContourColour);
+    g.setColour(selected ? Colors::emerald : inactiveContourColour);
     g.fillPath(symbol);
     g.strokePath(symbol, PathStrokeType(1.0f));
 }
@@ -289,8 +289,6 @@ juce::Path HelmBoyGraphics::getIconPath(Icon icon) const
             return undoPath;
         }
         case Icon::PatchRedo: return getBundledSvgPath("patch_redo_svg");
-        case Icon::PatchFavorite: return getBundledSvgPath("patch_favorite_svg");
-        case Icon::PatchComments: return getBundledSvgPath("patch_comments_svg");
     }
     return {};
 }

@@ -21,14 +21,11 @@ add_library(mopo STATIC
   src/bit_crush.cpp
   src/bypass_router.cpp
   src/chorus.cpp
-  src/dattoro_reverb.cpp
   src/delay.cpp
   src/distortion.cpp
   src/envelope.cpp
   src/feedback.cpp
-  src/fdn_reverb.cpp
   src/formant_manager.cpp
-  src/haas_widener.cpp
   src/ladder_filter.cpp
   src/linear_slope.cpp
   src/limiter.cpp
@@ -44,7 +41,6 @@ add_library(mopo STATIC
   src/resonance_lookup.cpp
   src/reverb.cpp
   src/sample_decay_lookup.cpp
-  src/shimmer_reverb.cpp
   src/simple_delay.cpp
   src/smooth_filter.cpp
   src/smooth_value.cpp
@@ -105,7 +101,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebI
         "$<$<CONFIG:Release>:-mfma>")
     endif()
     target_compile_options(mopo PRIVATE
-      -O3 -ffast-math -ftree-vectorize -funroll-loops -fno-finite-math-only
+      -O3 -ffast-math -ftree-vectorize -funroll-loops
       ${MOPO_ARCH_FLAGS}
     )
   endif()

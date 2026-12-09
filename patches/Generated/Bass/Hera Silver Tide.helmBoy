@@ -17,7 +17,7 @@
     "sub_volume": 0.8716,
     "osc_1_unison_voices": 1,
     "osc_2_unison_voices": 3,
-    "osc_1_unison_detune": 19.210000000000001,
+    "osc_1_unison_detune": 19.21,
     "osc_2_unison_detune": 11.09,
     "osc_1_transpose": 0,
     "osc_2_transpose": 0,
@@ -130,14 +130,5 @@
         "amount": -6.7797
       }
     ]
-  },
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "hera"
-      ],
-      "comment": ""
-    }
   }
 }

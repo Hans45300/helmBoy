@@ -32,7 +32,7 @@
     "osc_feedback_tune": -0.108,
     "osc_2_feedback_tune": 0.056,
     "sub_noise_feedback_tune": -0.072,
-    "cutoff": 83.349999999999994,
+    "cutoff": 83.35,
     "resonance": 0.5718,
     "filter_on": 1,
     "filter_style": 3,
@@ -47,7 +47,7 @@
     "fil_decay": 1.2755,
     "fil_sustain": 0.1959,
     "fil_release": 1.226,
-    "fil_env_depth": 23.210000000000001,
+    "fil_env_depth": 23.21,
     "chorus_on": 1,
     "chorus_mix": 0.2882,
     "chorus_depth": 0.477,
@@ -148,14 +148,5 @@
         "amount": -0.0382
       }
     ]
-  },
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "kronos"
-      ],
-      "comment": ""
-    }
   }
 }

@@ -39,18 +39,15 @@ VoiceSection::VoiceSection(String name) : SynthSection(name) {
   polyphony_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
   polyphony_->setMouseDragSensitivity(KNOB_SENSITIVITY);
   polyphony_->setPopupPlacement(BubbleComponent::above, 0);
-  polyphony_->setTooltip(TRANS("Polyphony"));
 
   addSlider((velocity_track_ = std::make_unique<SynthSlider>("velocity_track")).get());
   velocity_track_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
   velocity_track_->setPopupPlacement(BubbleComponent::above, 0);
-  velocity_track_->setTooltip(TRANS("Velocity Track"));
 
   addSlider((pitch_bend_ = std::make_unique<SynthSlider>("pitch_bend_range")).get());
   pitch_bend_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
   pitch_bend_->setMouseDragSensitivity(KNOB_SENSITIVITY);
   pitch_bend_->setPopupPlacement(BubbleComponent::above, 0);
-  pitch_bend_->setTooltip(TRANS("Pitch Bend Range"));
 }
 
 VoiceSection::~VoiceSection() {

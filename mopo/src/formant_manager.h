@@ -71,15 +71,15 @@ namespace mopo {
        * @param frequency Fréquence en Hz.
         * @return Réponse complexe (magnitude + phase) du filtre de formants.
        */
-      [[nodiscard]] std::complex<double> getResponse(double frequency);
+      [[nodiscard]] std::complex<mopo_float> getResponse(mopo_float frequency);
 
       /// Calcule l'amplitude de la r�ponse
-      [[nodiscard]] double getAmplitudeResponse(double frequency) {
+      [[nodiscard]] mopo_float getAmplitudeResponse(mopo_float frequency) {
         return std::abs(getResponse(frequency));
       }
 
       /// Calcule la phase de la r�ponse
-      [[nodiscard]] double getPhaseResponse(double frequency) {
+      [[nodiscard]] mopo_float getPhaseResponse(mopo_float frequency) {
         return std::arg(getResponse(frequency));
       }
 

@@ -46,12 +46,12 @@
     "fil_decay": 0.9059,
     "fil_sustain": 0.5747,
     "fil_release": 0.1693,
-    "fil_env_depth": 27.859999999999999,
+    "fil_env_depth": 27.86,
     "chorus_on": 1,
     "chorus_mix": 0.5318,
     "chorus_depth": 0.6685,
     "chorus_rate": 0.663,
-    "chorus_delay": 19.350000000000001,
+    "chorus_delay": 19.35,
     "chorus_feedback": -0.3167,
     "chorus_stereo_width": 0.9551,
     "delay_on": 1,
@@ -176,14 +176,5 @@
         "amount": -0.12
       }
     ]
-  },
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "hermes"
-      ],
-      "comment": ""
-    }
   }
 }

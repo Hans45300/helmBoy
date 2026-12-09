@@ -90,11 +90,11 @@ namespace mopo {
        * @brief Corrige l'état interne pour correspondre à un temps donné.
        * @param samples Nombre d'échantillons à corriger.
        */
-      void correctToTime(double samples);
+      void correctToTime(mopo_float samples);
 
     protected:
       unsigned int max_steps_ = DEFAULT_MAX_STEPS;
-      double offset_ = 0.0f;
+      mopo_float offset_ = 0.0f;
       unsigned int current_step_ = 0;
   };
 } // namespace mopo

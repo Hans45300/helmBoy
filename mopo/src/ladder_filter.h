@@ -74,7 +74,7 @@ namespace mopo {
        * @brief Calcule et met à jour les coefficients internes selon la coupure.
        * @param cutoff Fréquence de coupure en Hz.
        */
-      void computeCoefficients(double cutoff);
+      void computeCoefficients(mopo_float cutoff);
 
       /**
        * @brief Tick de traitement pour un échantillon du filtre Ladder.
@@ -85,19 +85,19 @@ namespace mopo {
        * @param resonance Valeur de résonance actuelle.
        * @param two_sr 2 * sample_rate (pré-calculé pour optimisation).
        */
-      inline void tick(int i, double* dest, const double* audio_buffer,
-           double g, double resonance, double two_sr);
+      inline void tick(int i, mopo_float* dest, const mopo_float* audio_buffer,
+           mopo_float g, mopo_float resonance, mopo_float two_sr);
 
     private:
       void reset();
 
-      double current_resonance_, current_drive_;
+      mopo_float current_resonance_, current_drive_;
 
       double v_[4];
       double delta_v_[4];
       double tanh_v_[4];
-      double g_;
-      double resonance_multiple_;
+      mopo_float g_;
+      mopo_float resonance_multiple_;
   };
 } // namespace mopo
 

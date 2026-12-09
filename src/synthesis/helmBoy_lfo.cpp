@@ -21,7 +21,6 @@
 #include "helmBoy_lfo.h"
 #include "common.h"
 #include "utils.h"
-#include "fixed_point_wave.h"
 
 #include <cmath>
 
@@ -42,11 +41,11 @@ namespace mopo {
     last_random_value_ = nextRandomValue();
     current_random_value_ = nextRandomValue();
     next_random_value_ = nextRandomValue();
-    for (double& value : smooth_random_values_)
+    for (mopo_float& value : smooth_random_values_)
       value = nextRandomValue();
   }
 
-  double HelmBoyLfo::nextRandomValue() {
+  mopo_float HelmBoyLfo::nextRandomValue() {
     return Wave::nextRandomValue(random_state_);
   }
 
@@ -78,7 +77,7 @@ namespace mopo {
     int waveform_index = utils::truncateAndClampWaveformIndex(
       input(kWaveform)->at(0), 0, static_cast<int>(Wave::Type::NumWaveforms) - 1);
     const Wave::Type waveform = static_cast<Wave::Type>(waveform_index);
-    double phase = input(kPhase)->at(0) / 360.0;
+    mopo_float phase = input(kPhase)->at(0) / 360.0;
     if (!std::isfinite(phase))
       phase = 0.0;
 
@@ -94,25 +93,22 @@ namespace mopo {
         smooth_random_values_[index] = nextRandomValue();
     }
 
-    double frequency = input(kFrequency)->at(0);
-    double stretch = input(kPhaseStretch)->at(0);
+    mopo_float frequency = input(kFrequency)->at(0);
+    mopo_float stretch = input(kPhaseStretch)->at(0);
     if (!std::isfinite(frequency))
       frequency = 0.0;
     if (!std::isfinite(stretch))
       stretch = 0.5;
     stretch = utils::clamp(stretch, 0.01, 0.99);
-    shaper_.setTargets(input(kBend)->at(0), input(kFoldAmount)->at(0),
-                      input(kFoldThreshold)->at(0));
-    const auto shape = shaper_.next(true);
 
-    const double requested_phase_advance = num_samples * frequency / sample_rate_;
-    const double phase_advance = std::isfinite(requested_phase_advance)
+    const mopo_float requested_phase_advance = num_samples * frequency / sample_rate_;
+    const mopo_float phase_advance = std::isfinite(requested_phase_advance)
         ? requested_phase_advance : 0.0;
-    const double unwrapped_offset = offset_ + phase_advance;
-    const double whole_cycles = std::floor(unwrapped_offset);
-    const double previous_effective_phase = offset_ + previous_phase_offset_;
-    const double current_effective_phase = unwrapped_offset + phase;
-    const double crossed_phase_cycles = std::floor(current_effective_phase) -
+    const mopo_float unwrapped_offset = offset_ + phase_advance;
+    const mopo_float whole_cycles = std::floor(unwrapped_offset);
+    const mopo_float previous_effective_phase = offset_ + previous_phase_offset_;
+    const mopo_float current_effective_phase = unwrapped_offset + phase;
+    const mopo_float crossed_phase_cycles = std::floor(current_effective_phase) -
                                              std::floor(previous_effective_phase);
     offset_ = unwrapped_offset - whole_cycles;
     previous_phase_offset_ = phase;
@@ -122,23 +118,26 @@ namespace mopo {
         advanceRandomCycle(waveform);
     }
 
-    double phase_position = offset_ + phase;
-    double phased_offset = phase_position - std::floor(phase_position);
-    double warped_offset = utils::remapPhase(phased_offset, stretch);
+    mopo_float phase_position = offset_ + phase;
+    mopo_float phased_offset = phase_position - std::floor(phase_position);
+    mopo_float warped_offset = utils::remapPhase(phased_offset, stretch);
 
     output(kOscPhase)->buffer[0] = phased_offset;
     output(kVisualPhase)->buffer[0] = offset_;
 
-    auto random_points = smooth_random_values_;
-    if (waveform == Wave::Type::WhiteNoise) {
-      random_points[0] = current_random_value_;
-      random_points[1] = next_random_value_;
-    }
+    if (waveform < Wave::Type::WhiteNoise)
+      output(kValue)->buffer[0] = Wave::wave(waveform, warped_offset);
+    else if (waveform == Wave::Type::WhiteNoise)
+      output(kValue)->buffer[0] = Wave::sampleAndHoldValue(
+          current_random_value_, next_random_value_, warped_offset);
     else if (waveform == Wave::Type::SampleAndGlide) {
-      random_points[0] = last_random_value_;
-      random_points[1] = current_random_value_;
+      output(kValue)->buffer[0] = Wave::sampleAndGlideValue(
+          last_random_value_, current_random_value_, warped_offset);
     }
-    output(kValue)->buffer[0] = evaluateWaveform(waveform, warped_offset, shape, random_points);
+    else if (waveform == Wave::Type::SmoothRandom) {
+      output(kValue)->buffer[0] = Wave::smoothRandomValue(
+          smooth_random_values_.data(), warped_offset);
+    }
 
     if (waveform == Wave::Type::WhiteNoise) {
       output(kRandomPoint0)->buffer[0] = current_random_value_;
@@ -154,34 +153,11 @@ namespace mopo {
     }
   }
 
-  double HelmBoyLfo::evaluateWaveform(Wave::Type waveform, double phase,
-                                     const OscillatorShaper::Frame& shape,
-                                     const std::array<double, 5>& random_points) {
-    double value;
-    if (waveform < Wave::Type::WhiteNoise) {
-      value = Wave::wave(waveform, phase);
-      value = FixedPointWave::bendLfo(static_cast<int>(waveform), phase, value, shape);
-    }
-    else {
-      int index = 0;
-      if (waveform == Wave::Type::WhiteNoise)
-        value = Wave::sampleAndHoldValue(random_points[0], random_points[1], phase);
-      else if (waveform == Wave::Type::SampleAndGlide)
-        value = Wave::sampleAndGlideValue(random_points[0], random_points[1], phase);
-      else {
-        index = utils::iclamp(static_cast<int>(phase * 4.0), 0, 3);
-        value = Wave::smoothRandomValue(random_points.data(), phase);
-      }
-      value = shape.bend(random_points[index], random_points[index + 1], value);
-    }
-    return shape.fold(value);
-  }
-
-  void HelmBoyLfo::correctToTime(double samples) {
-    double frequency = input(kFrequency)->at(0);
+  void HelmBoyLfo::correctToTime(mopo_float samples) {
+    mopo_float frequency = input(kFrequency)->at(0);
     if (!std::isfinite(frequency))
       frequency = 0.0;
-    const double phase = samples * frequency / sample_rate_;
+    const mopo_float phase = samples * frequency / sample_rate_;
     offset_ = std::isfinite(phase) ? phase - std::floor(phase) : 0.0;
   }
 } // namespace mopo

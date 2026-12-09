@@ -296,17 +296,11 @@ namespace mopo {
 
     Output* phase_stretch_1 = createPolyModControl("osc_1_phase_stretch", true);
     oscillators->plug(phase_stretch_1, static_cast<int>(HelmBoyOscillators::Inputs::kPhaseStretch1));
-    oscillators->plug(createPolyModControl("osc_1_bend", true), HelmBoyOscillators::kOscillator1Bend);
-    oscillators->plug(createPolyModControl("osc_1_fold_amount", true), HelmBoyOscillators::kOscillator1FoldAmount);
-    oscillators->plug(createPolyModControl("osc_1_fold_threshold", true), HelmBoyOscillators::kOscillator1FoldThreshold);
     oscillators->plug(createPolyModControl("osc_1_phase_offset", true),
               static_cast<int>(HelmBoyOscillators::Inputs::kOscillator1PhaseOffset));
 
     Output* phase_stretch_2 = createPolyModControl("osc_2_phase_stretch", true);
     oscillators->plug(phase_stretch_2, static_cast<int>(HelmBoyOscillators::Inputs::kPhaseStretch2));
-    oscillators->plug(createPolyModControl("osc_2_bend", true), HelmBoyOscillators::kOscillator2Bend);
-    oscillators->plug(createPolyModControl("osc_2_fold_amount", true), HelmBoyOscillators::kOscillator2FoldAmount);
-    oscillators->plug(createPolyModControl("osc_2_fold_threshold", true), HelmBoyOscillators::kOscillator2FoldThreshold);
     oscillators->plug(createPolyModControl("osc_2_phase_offset", true),
               static_cast<int>(HelmBoyOscillators::Inputs::kOscillator2PhaseOffset));
 
@@ -365,15 +359,15 @@ namespace mopo {
     appendStartupTraceVoiceHandler("HelmBoyVoiceHandler::createOscillators mix start");
     Output* osc_1_amplitude = createPolyModControl("osc_1_volume", true);
     LinearSmoothBuffer* smooth_osc_1_amp = new LinearSmoothBuffer();
-    smooth_osc_1_amp->plug(osc_1_amplitude, 0);
-    smooth_osc_1_amp->plug(reset, 1);
-    oscillators->plug(smooth_osc_1_amp, static_cast<int>(HelmBoyOscillators::Inputs::kOscillator1Amplitude));
+  smooth_osc_1_amp->plug(osc_1_amplitude, 0);
+  smooth_osc_1_amp->plug(reset, 1);
+  oscillators->plug(smooth_osc_1_amp, static_cast<int>(HelmBoyOscillators::Inputs::kOscillator1Amplitude));
 
     Output* osc_2_amplitude = createPolyModControl("osc_2_volume", true);
     LinearSmoothBuffer* smooth_osc_2_amp = new LinearSmoothBuffer();
-    smooth_osc_2_amp->plug(osc_2_amplitude, 0);
-    smooth_osc_2_amp->plug(reset, 1);
-    oscillators->plug(smooth_osc_2_amp, static_cast<int>(HelmBoyOscillators::Inputs::kOscillator2Amplitude));
+  smooth_osc_2_amp->plug(osc_2_amplitude, 0);
+  smooth_osc_2_amp->plug(reset, 1);
+  oscillators->plug(smooth_osc_2_amp, static_cast<int>(HelmBoyOscillators::Inputs::kOscillator2Amplitude));
 
     addProcessor(smooth_osc_1_amp);
     addProcessor(smooth_osc_2_amp);
@@ -397,22 +391,19 @@ namespace mopo {
     Output* sub_shuffle = createPolyModControl("sub_shuffle", true);
     Output* sub_volume = createPolyModControl("sub_volume", true);
     LinearSmoothBuffer* smooth_sub_volume = new LinearSmoothBuffer();
-    smooth_sub_volume->plug(sub_volume, 0);
-    smooth_sub_volume->plug(reset, 1);
+  smooth_sub_volume->plug(sub_volume, 0);
+  smooth_sub_volume->plug(reset, 1);
 
     FixedPointOscillator* sub_oscillator = new FixedPointOscillator();
-    sub_oscillator->plug(sub_phase_inc, static_cast<int>(FixedPointOscillator::Inputs::kPhaseInc));
-    sub_oscillator->plug(sub_shuffle, static_cast<int>(FixedPointOscillator::Inputs::kShuffle));
-    sub_oscillator->plug(sub_waveform, static_cast<int>(FixedPointOscillator::Inputs::kWaveform));
-    sub_oscillator->plug(reset, static_cast<int>(FixedPointOscillator::Inputs::kReset));
-    sub_oscillator->plug(sub_octave, static_cast<int>(FixedPointOscillator::Inputs::kLowOctave));
-    sub_oscillator->plug(smooth_sub_volume, static_cast<int>(FixedPointOscillator::Inputs::kAmplitude));
+  sub_oscillator->plug(sub_phase_inc, static_cast<int>(FixedPointOscillator::Inputs::kPhaseInc));
+  sub_oscillator->plug(sub_shuffle, static_cast<int>(FixedPointOscillator::Inputs::kShuffle));
+  sub_oscillator->plug(sub_waveform, static_cast<int>(FixedPointOscillator::Inputs::kWaveform));
+  sub_oscillator->plug(reset, static_cast<int>(FixedPointOscillator::Inputs::kReset));
+  sub_oscillator->plug(sub_octave, static_cast<int>(FixedPointOscillator::Inputs::kLowOctave));
+  sub_oscillator->plug(smooth_sub_volume, static_cast<int>(FixedPointOscillator::Inputs::kAmplitude));
 
     Output* sub_phase_stretch = createPolyModControl("sub_phase_stretch", true);
     sub_oscillator->plug(sub_phase_stretch, static_cast<int>(FixedPointOscillator::Inputs::kPhaseStretch));
-    sub_oscillator->plug(createPolyModControl("sub_bend", true), FixedPointOscillator::kBend);
-    sub_oscillator->plug(createPolyModControl("sub_fold_amount", true), FixedPointOscillator::kFoldAmount);
-    sub_oscillator->plug(createPolyModControl("sub_fold_threshold", true), FixedPointOscillator::kFoldThreshold);
     sub_oscillator->plug(createPolyModControl("sub_phase_offset", true),
                static_cast<int>(FixedPointOscillator::Inputs::kPhaseOffset));
 
@@ -427,18 +418,11 @@ namespace mopo {
     appendStartupTraceVoiceHandler("HelmBoyVoiceHandler::createOscillators noise start");
     Output* noise_volume = createPolyModControl("noise_volume", true);
     Output* noise_color = createPolyModControl("noise_color", true);
-    Output* noise_rate = createPolyModControl("noise_rate", true);
-    Output* noise_density = createPolyModControl("noise_density", true);
-    Output* noise_resonance = createPolyModControl("noise_resonance", true);
-    Output* noise_drive = createPolyModControl("noise_drive", true);
     NoiseOscillator* noise_oscillator = new NoiseOscillator();
-    noise_oscillator->plug(reset, static_cast<int>(NoiseOscillator::Inputs::kReset));
-    noise_oscillator->plug(noise_volume, static_cast<int>(NoiseOscillator::Inputs::kAmplitude));
-    noise_oscillator->plug(noise_color, static_cast<int>(NoiseOscillator::Inputs::kColor));
-    noise_oscillator->plug(noise_rate, static_cast<int>(NoiseOscillator::Inputs::kRate));
-    noise_oscillator->plug(noise_density, static_cast<int>(NoiseOscillator::Inputs::kDensity));
-    noise_oscillator->plug(noise_resonance, static_cast<int>(NoiseOscillator::Inputs::kResonance));
-    noise_oscillator->plug(noise_drive, static_cast<int>(NoiseOscillator::Inputs::kDrive));
+  noise_oscillator->plug(reset, static_cast<int>(NoiseOscillator::Inputs::kReset));
+  noise_oscillator->plug(noise_volume, static_cast<int>(NoiseOscillator::Inputs::kAmplitude));
+  noise_oscillator->plug(noise_color, static_cast<int>(NoiseOscillator::Inputs::kColor));
+
     addProcessor(noise_oscillator);
 
     Add* sub_noise_sum = new Add();
@@ -536,9 +520,6 @@ namespace mopo {
               static_cast<int>(HelmBoyLfo::Inputs::kPhase));
     Output* lfo_phase_stretch_1 = createPolyModControl("poly_lfo_1_phase_stretch", true);
     poly_lfo_1_->plug(lfo_phase_stretch_1, static_cast<int>(HelmBoyLfo::Inputs::kPhaseStretch));
-    poly_lfo_1_->plug(createPolyModControl("poly_lfo_1_bend", true), HelmBoyLfo::kBend);
-    poly_lfo_1_->plug(createPolyModControl("poly_lfo_1_fold_amount", true), HelmBoyLfo::kFoldAmount);
-    poly_lfo_1_->plug(createPolyModControl("poly_lfo_1_fold_threshold", true), HelmBoyLfo::kFoldThreshold);
 
     cr::Multiply* scaled_lfo_1 = new cr::Multiply();
     scaled_lfo_1->plug(poly_lfo_1_, 0);
@@ -569,9 +550,6 @@ namespace mopo {
               static_cast<int>(HelmBoyLfo::Inputs::kPhase));
     Output* lfo_phase_stretch_2 = createPolyModControl("poly_lfo_2_phase_stretch", true);
     poly_lfo_2_->plug(lfo_phase_stretch_2, static_cast<int>(HelmBoyLfo::Inputs::kPhaseStretch));
-    poly_lfo_2_->plug(createPolyModControl("poly_lfo_2_bend", true), HelmBoyLfo::kBend);
-    poly_lfo_2_->plug(createPolyModControl("poly_lfo_2_fold_amount", true), HelmBoyLfo::kFoldAmount);
-    poly_lfo_2_->plug(createPolyModControl("poly_lfo_2_fold_threshold", true), HelmBoyLfo::kFoldThreshold);
 
     cr::Multiply *scaled_lfo_2 = new cr::Multiply();
     scaled_lfo_2->plug(poly_lfo_2_, 0);
@@ -787,9 +765,6 @@ namespace mopo {
 
     Output* stutter_softness = createPolyModControl("stutter_softness", true);
 
-    Output* stutter_type = createPolyModControl("stutter_type", false, false);
-    Output* stutter_pitch = createPolyModControl("stutter_pitch", true, true);
-
     stutter_container->addProcessor(stutter);
     stutter_container->registerOutput(stutter->output());
 
@@ -798,10 +773,8 @@ namespace mopo {
   stutter->plug(resample_frequency, static_cast<int>(Stutter::Inputs::ResampleFrequency));
   stutter->plug(stutter_softness, static_cast<int>(Stutter::Inputs::WindowSoftness));
   stutter->plug(reset, static_cast<int>(Stutter::Inputs::Reset));
-  stutter->plug(stutter_type, static_cast<int>(Stutter::Inputs::StutterType));
-  stutter->plug(stutter_pitch, static_cast<int>(Stutter::Inputs::StutterPitch));
 
-  // Formant Filter.
+    // Formant Filter.
     formant_container_ = new BypassRouter();
     addProcessor(formant_container_);
 
@@ -815,8 +788,6 @@ namespace mopo {
 
     Output* formant_x = createPolyModControl("formant_x", true);
     Output* formant_y = createPolyModControl("formant_y", true);
-    Output* formant_shift = createPolyModControl("formant_shift", true);
-    Output* formant_resonance = createPolyModControl("formant_resonance", true);
 
     for (int i = 0; i < NUM_FORMANTS; ++i) {
       BilinearInterpolate* formant_gain = new BilinearInterpolate();
@@ -852,28 +823,18 @@ namespace mopo {
       cr::MagnitudeScale* formant_magnitude = new cr::MagnitudeScale();
       formant_magnitude->plug(formant_gain);
 
-      cr::Add* formant_shifted_midi = new cr::Add();
-      formant_shifted_midi->plug(formant_midi, 0);
-      formant_shifted_midi->plug(formant_shift, 1);
-
       cr::MidiScale* formant_frequency = new cr::MidiScale();
-      formant_frequency->plug(formant_shifted_midi);
-
-      cr::Multiply* formant_scaled_q = new cr::Multiply();
-      formant_scaled_q->plug(formant_q, 0);
-      formant_scaled_q->plug(formant_resonance, 1);
+      formant_frequency->plug(formant_midi);
 
       formant_filter_->getFormant(i)->plug(&formant_filter_types[i], static_cast<int>(BiquadFilter::Inputs::Type));
       formant_filter_->getFormant(i)->plug(formant_magnitude, static_cast<int>(BiquadFilter::Inputs::Gain));
-      formant_filter_->getFormant(i)->plug(formant_scaled_q, static_cast<int>(BiquadFilter::Inputs::Resonance));
+      formant_filter_->getFormant(i)->plug(formant_q, static_cast<int>(BiquadFilter::Inputs::Resonance));
       formant_filter_->getFormant(i)->plug(formant_frequency, static_cast<int>(BiquadFilter::Inputs::Cutoff));
 
       addProcessor(formant_gain);
       addProcessor(formant_magnitude);
       addProcessor(formant_q);
-      addProcessor(formant_scaled_q);
       addProcessor(formant_midi);
-      addProcessor(formant_shifted_midi);
       addProcessor(formant_frequency);
 
     }
@@ -1116,7 +1077,7 @@ namespace mopo {
     }
   }
 
-  void HelmBoyVoiceHandler::noteOn(double note, double velocity, int sample, int channel) {
+  void HelmBoyVoiceHandler::noteOn(mopo_float note, mopo_float velocity, int sample, int channel) {
     if (!init_done_.load(std::memory_order_acquire) || legato_ == nullptr)
       return;
 
@@ -1125,7 +1086,7 @@ namespace mopo {
     VoiceHandler::noteOn(note, velocity, sample, channel);
   }
 
-  VoiceEvent HelmBoyVoiceHandler::noteOff(double note, int sample) {
+  VoiceEvent HelmBoyVoiceHandler::noteOff(mopo_float note, int sample) {
     if (!init_done_.load(std::memory_order_acquire) || legato_ == nullptr)
       return VoiceHandler::noteOff(note, sample);
 
@@ -1155,7 +1116,7 @@ namespace mopo {
       poly_readouts_[name] = registerOutput(output);
   }
 
-  void HelmBoyVoiceHandler::setModWheel(double value, int channel) {
+  void HelmBoyVoiceHandler::setModWheel(mopo_float value, int channel) {
     if (!init_done_.load(std::memory_order_acquire))
       return;
 
@@ -1172,7 +1133,7 @@ namespace mopo {
       mod_wheel_amounts_[channel_index]->set(value);
   }
 
-  void HelmBoyVoiceHandler::setPitchWheel(double value, int channel) {
+  void HelmBoyVoiceHandler::setPitchWheel(mopo_float value, int channel) {
     if (!init_done_.load(std::memory_order_acquire))
       return;
 

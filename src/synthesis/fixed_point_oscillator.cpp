@@ -32,66 +32,50 @@ namespace mopo {
 
   FixedPointOscillator::FixedPointOscillator() : Processor(kNumInputs, 1), phase_(0) { }
 
-  void FixedPointOscillator::setSampleRate(int sample_rate) {
-    Processor::setSampleRate(sample_rate);
-    shaper_.setSampleRate(sample_rate);
-  }
-
   void FixedPointOscillator::process() {
-  auto amplitude = std::span<const double>(input(kAmplitude)->source->buffer, buffer_size_);
-  auto dest = std::span<double>(output()->buffer, buffer_size_);
+  auto amplitude = std::span<const mopo_float>(input(kAmplitude)->source->buffer, buffer_size_);
+  auto dest = std::span<mopo_float>(output()->buffer, buffer_size_);
 
     int phase_inc = UINT_MAX * input(kPhaseInc)->at(0);
     if (input(kLowOctave)->at(0))
       phase_inc /= 2.0;
 
-    const auto* reset = input(kReset)->source;
-    const int reset_offset = reset->triggered ? reset->trigger_offset : -1;
-    shaper_.setTargets(input(kBend)->at(0), input(kFoldAmount)->at(0), input(kFoldThreshold)->at(0));
-
     if (amplitude[0] == 0.0 && amplitude[amplitude.size() - 1] == 0.0) {
       phase_ += phase_inc * buffer_size_;
-      shaper_.skipSilentBlock(buffer_size_, reset->triggered);
       utils::zeroBuffer(dest);
       return;
     }
 
-    double shuffle = utils::clamp(1.0 - input(kShuffle)->source->buffer[0], 0.0, 1.0);
-    double stretch = input(kPhaseStretch)->source->buffer[0];
+    mopo_float shuffle = utils::clamp(1.0 - input(kShuffle)->source->buffer[0], 0.0, 1.0);
+    mopo_float stretch = input(kPhaseStretch)->source->buffer[0];
     const unsigned int phase_offset =
       utils::phaseToFixedPoint(input(kPhaseOffset)->at(0));
     unsigned int shuffle_index = INT_MAX * shuffle;
 
     int waveform = utils::roundAndClampWaveformIndex(
       input(kWaveform)->source->buffer[0], 0, FixedPointWaveLookup::kWhiteNoise - 1);
-    double* wave_buffer = FixedPointWave::getBuffer(waveform, 2.0 * phase_inc);
+    mopo_float* wave_buffer = FixedPointWave::getBuffer(waveform, 2.0 * phase_inc);
 
-    double first_adjust = bool(shuffle) * 2.0 / shuffle;
-    double second_adjust = 1.0 / (1.0 - 0.5 * shuffle);
+    mopo_float first_adjust = bool(shuffle) * 2.0 / shuffle;
+    mopo_float second_adjust = 1.0 / (1.0 - 0.5 * shuffle);
 
-    if (reset->triggered)
+    if (input(kReset)->source->triggered)
       phase_ = 0;
-
-    const auto render = [&](unsigned int idx, unsigned int phase) {
-      const bool voice_reset = static_cast<int>(idx) == reset_offset;
-      if (voice_reset)
-        shaper_.resetDc();
-      const auto shape = shaper_.next(voice_reset);
-      const auto warped_phase = remapPhase(phase + phase_offset, stretch);
-      const double wave = FixedPointWave::interpretWave(waveform, wave_buffer, warped_phase,
-                                                        shape.bend_exponent);
-      dest[idx] = amplitude[idx] * shaper_.blockDc(shape.fold(wave), shape);
-    };
 
     unsigned int i = 0;
     unsigned int buffer_size = buffer_size_;
+    unsigned int current_phase = 0;
     while (i < buffer_size) {
       if (phase_ < shuffle_index) {
         unsigned int max_samples = (shuffle_index - phase_) / phase_inc + 1;
         unsigned int samples = std::min(buffer_size, i + max_samples);
         std::ranges::for_each(std::views::iota(static_cast<unsigned int>(i), static_cast<unsigned int>(samples)), [&](unsigned int idx) {
           phase_ += phase_inc;
-          render(idx, phase_ * first_adjust);
+          current_phase = phase_ * first_adjust;
+          current_phase += phase_offset;
+          unsigned int warped_phase = remapPhase(current_phase, stretch);
+          mopo_float wave_read = FixedPointWave::interpretWave(wave_buffer, warped_phase);
+          dest[idx] = amplitude[idx] * wave_read;
         });
         i = samples;
       }
@@ -100,7 +84,11 @@ namespace mopo {
       unsigned int samples = std::min(buffer_size, i + max_samples);
       std::ranges::for_each(std::views::iota(static_cast<unsigned int>(i), static_cast<unsigned int>(samples)), [&](unsigned int idx) {
         phase_ += phase_inc;
-        render(idx, (phase_ - shuffle_index) * second_adjust);
+        current_phase = (phase_ - shuffle_index) * second_adjust;
+        current_phase += phase_offset;
+        unsigned int warped_phase = remapPhase(current_phase, stretch);
+        mopo_float wave_read = FixedPointWave::interpretWave(wave_buffer, warped_phase);
+        dest[idx] = amplitude[idx] * wave_read;
       });
       i = samples;
     }

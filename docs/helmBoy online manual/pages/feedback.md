@@ -22,9 +22,9 @@ Controls one shared feedback loop for the sub oscillator and noise source.
 
 ## Controls
 
-- **Amount** (rising volume ramp icon): Sets the signed feedback level. Positive and negative values produce different feedback polarity.
-- **Transpose** (♪): Changes the note-tracked delay period in semitone steps.
-- **Tune** (♭/♯): Fine-adjusts the delay period in cents.
+- **Amount**: Sets the signed feedback level. Positive and negative values produce different feedback polarity.
+- **Transpose**: Changes the note-tracked delay period in semitone steps.
+- **Tune**: Fine-adjusts the delay period in cents.
 
 Each control can also be used as a modulation destination. Existing presets load with their former shared feedback settings applied to all three groups.
 

@@ -101,14 +101,5 @@
   "author": "HelmBoy Generated",
   "patch_name": "Astra Copper Bender",
   "folder_name": "Lead",
-  "synth_version": "1.1.1",
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "astra"
-      ],
-      "comment": ""
-    }
-  }
+  "synth_version": "1.1.1"
 }

@@ -45,17 +45,17 @@ namespace mopo {
       }
 
       /// Retourne la fr�quence correspondant � un nombre de cents MIDI
-      [[nodiscard]] double centsLookup(double cents_from_0) const {
-        double clamped_cents = utils::clamp(cents_from_0, 0.0, MAX_CENTS);
+      [[nodiscard]] mopo_float centsLookup(mopo_float cents_from_0) const {
+        mopo_float clamped_cents = utils::clamp(cents_from_0, 0.0, MAX_CENTS);
         int full_cents = static_cast<int>(clamped_cents);
-        double fraction_cents = clamped_cents - full_cents;
+        mopo_float fraction_cents = clamped_cents - full_cents;
 
         return utils::interpolate(frequency_lookup_[full_cents],
                                   frequency_lookup_[full_cents + 1], fraction_cents);
       }
 
     private:
-      double frequency_lookup_[MAX_CENTS + 2];
+      mopo_float frequency_lookup_[MAX_CENTS + 2];
   };
 
   /**
@@ -64,7 +64,7 @@ namespace mopo {
   class MidiLookup {
     public:
       /// Retourne la fr�quence correspondant � un nombre de cents MIDI
-      [[nodiscard]] static double centsLookup(double cents_from_0) {
+      [[nodiscard]] static mopo_float centsLookup(mopo_float cents_from_0) {
         return lookup_.centsLookup(cents_from_0);
       }
 

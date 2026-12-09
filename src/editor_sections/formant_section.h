@@ -27,12 +27,7 @@
 #include "synth_section.h"
 #include "xy_pad.h"
 
-/**
- * @file formant_section.h
- * @brief UI section for formant control (XY pad and sliders).
- */
-
- class FormantSection : public SynthSection, private juce::Timer {
+class FormantSection : public SynthSection, private juce::Timer {
   public:
     /** @brief Construct the formant section. */
     FormantSection(String name);
@@ -56,8 +51,6 @@
     std::unique_ptr<SynthSlider> x_;
     std::unique_ptr<SynthSlider> y_;
     std::unique_ptr<XYPad> xy_pad_;
-    std::unique_ptr<SynthSlider> shift_;
-    std::unique_ptr<SynthSlider> resonance_;
     float effective_x_ = 0.5f;
     float effective_y_ = 0.5f;
     bool effective_x_valid_ = false;
@@ -68,3 +61,7 @@
 
 #endif // FORMANT_SECTION_H
 
+/**
+ * @file formant_section.h
+ * @brief UI section for formant control (XY pad and sliders).
+ */

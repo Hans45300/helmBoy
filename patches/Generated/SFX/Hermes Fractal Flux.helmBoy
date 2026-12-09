@@ -17,7 +17,7 @@
     "sub_volume": 0.2365,
     "osc_1_unison_voices": 5,
     "osc_2_unison_voices": 3,
-    "osc_1_unison_detune": 17.350000000000001,
+    "osc_1_unison_detune": 17.35,
     "osc_2_unison_detune": 20.73,
     "osc_2_transpose": 12,
     "osc_1_tune": -0.031,
@@ -31,7 +31,7 @@
     "osc_feedback_tune": -0.026,
     "osc_2_feedback_tune": 0.125,
     "sub_noise_feedback_tune": 0.047,
-    "cutoff": 112.109999999999999,
+    "cutoff": 112.11,
     "resonance": 0.125,
     "filter_on": 1,
     "filter_style": 4,
@@ -51,7 +51,7 @@
     "chorus_mix": 0.6039,
     "chorus_depth": 0.5098,
     "chorus_rate": 2.088,
-    "chorus_delay": 23.879999999999999,
+    "chorus_delay": 23.88,
     "chorus_feedback": 0.1464,
     "chorus_stereo_width": 0.69,
     "delay_on": 1,
@@ -181,14 +181,5 @@
         "amount": -0.12
       }
     ]
-  },
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "hermes"
-      ],
-      "comment": ""
-    }
   }
 }

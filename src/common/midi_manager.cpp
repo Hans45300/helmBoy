@@ -59,7 +59,7 @@ void MidiManager::clearMidiLearn(const std::string& name) {
   }
 }
 
-void MidiManager::midiInput(int midi_id, double value) {
+void MidiManager::midiInput(int midi_id, mopo::mopo_float value) {
   if (armed_value_) {
     midi_learn_map_[midi_id][armed_value_->name] = armed_value_;
     armed_value_ = nullptr;
@@ -71,13 +71,13 @@ void MidiManager::midiInput(int midi_id, double value) {
   if (midi_learn_map_.count(midi_id)) {
     for (auto& control : midi_learn_map_[midi_id]) {
       const mopo::ValueDetails* details = control.second;
-      double percent = value / (mopo::MIDI_SIZE - 1);
+      mopo::mopo_float percent = value / (mopo::MIDI_SIZE - 1);
       if (details->steps) {
-        double max_step = details->steps - 1;
+        mopo::mopo_float max_step = details->steps - 1;
         percent = floor(percent * max_step + 0.5) / max_step;
       }
 
-      double translated = percent * (details->max - details->min) + details->min;
+      mopo::mopo_float translated = percent * (details->max - details->min) + details->min;
       listener_->valueChangedThroughMidi(control.first, translated);
     }
   }
@@ -124,15 +124,15 @@ void MidiManager::processMidiMessage(const MidiMessage& midi_message, int sample
   else if (midi_message.isSustainPedalOff())
     engine_->sustainOff();
   else if (midi_message.isAftertouch()) {
-    double note = midi_message.getNoteNumber();
+    mopo::mopo_float note = midi_message.getNoteNumber();
     int channel = midi_message.getChannel() - 1;
-    double value = (1.0 * midi_message.getAfterTouchValue()) /
+    mopo::mopo_float value = (1.0 * midi_message.getAfterTouchValue()) /
                              (mopo::MIDI_SIZE - 1.0);
     engine_->setAftertouch(note, value, sample_position, channel);
   }
   else if (midi_message.isChannelPressure()) {
     int channel = midi_message.getChannel() - 1;
-    double value = midi_message.getChannelPressureValue() / (mopo::MIDI_SIZE - 1.0f);
+    mopo::mopo_float value = midi_message.getChannelPressureValue() / (mopo::MIDI_SIZE - 1.0f);
     engine_->setChannelAftertouch(channel, value, sample_position);
   }
   else if (midi_message.isPitchWheel()) {

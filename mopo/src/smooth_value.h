@@ -41,7 +41,7 @@ namespace mopo {
        * @brief Constructeur.
        * @param value Valeur initiale.
        */
-      explicit SmoothValue(double value = 0.0);
+      explicit SmoothValue(mopo_float value = 0.0);
 
       /**
        * @brief Clone la valeur liss�e.
@@ -66,8 +66,8 @@ namespace mopo {
        * @brief D�finit la valeur cible (lissage vers cette valeur) - thread-safe.
        * @param value Nouvelle valeur cible.
        */
-      void set(double value) override {
-        std::atomic_ref<double> atomic_target(target_value_);
+      void set(mopo_float value) override {
+        std::atomic_ref<mopo_float> atomic_target(target_value_);
         atomic_target.store(value, std::memory_order_release);
       }
 
@@ -75,25 +75,25 @@ namespace mopo {
        * @brief D�finit la valeur dure (sans lissage) - thread-safe.
        * @param value Nouvelle valeur imm�diate.
        */
-      void setHard(double value) {
+      void setHard(mopo_float value) {
         Value::set(value);
-        std::atomic_ref<double> atomic_target(target_value_);
+        std::atomic_ref<mopo_float> atomic_target(target_value_);
         atomic_target.store(value, std::memory_order_release);
       }
 
       /**
        * @brief Retourne la valeur cible - thread-safe.
        */
-      [[nodiscard]] double value() const override {
-        std::atomic_ref<double> atomic_target(target_value_);
+      [[nodiscard]] mopo_float value() const override {
+        std::atomic_ref<const mopo_float> atomic_target(target_value_);
         return atomic_target.load(std::memory_order_acquire);
       }
 
     private:
       void tick(int i);
 
-      mutable double target_value_ = 0.0f;
-      double decay_ = 1.0f;
+      mopo_float target_value_ = 0.0f;
+      mopo_float decay_ = 1.0f;
   };
 
   namespace cr {
@@ -102,7 +102,7 @@ namespace mopo {
      */
     class SmoothValue : public Value {
       public:
-        explicit SmoothValue(double value = 0.0);
+        explicit SmoothValue(mopo_float value = 0.0);
 
         [[nodiscard]] Processor* clone() const override {
           return new SmoothValue(*this);
@@ -112,27 +112,27 @@ namespace mopo {
         void setSampleRate(int sample_rate) override;
         void setBufferSize(int buffer_size) override;
 
-        void set(double value) override {
-          std::atomic_ref<double> atomic_target(target_value_);
+        void set(mopo_float value) override {
+          std::atomic_ref<mopo_float> atomic_target(target_value_);
           atomic_target.store(value, std::memory_order_release);
         }
 
-        void setHard(double value) {
+        void setHard(mopo_float value) {
           Value::set(value);
-          std::atomic_ref<double> atomic_target(target_value_);
+          std::atomic_ref<mopo_float> atomic_target(target_value_);
           atomic_target.store(value, std::memory_order_release);
         }
 
-        [[nodiscard]] double value() const override {
-          std::atomic_ref<double> atomic_target(target_value_);
+        [[nodiscard]] mopo_float value() const override {
+          std::atomic_ref<const mopo_float> atomic_target(target_value_);
           return atomic_target.load(std::memory_order_acquire);
         }
 
       private:
         void computeDecay();
 
-        mutable double target_value_ = 0.0f;
-        double decay_ = 1.0f;
+        mopo_float target_value_ = 0.0f;
+        mopo_float decay_ = 1.0f;
         int num_samples_ = 1;
     };
   } // namespace cr

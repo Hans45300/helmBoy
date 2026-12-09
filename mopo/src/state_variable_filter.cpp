@@ -5,16 +5,17 @@
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This work is based on bepzi's Helm project, <https://github.com>,
- * itself based on Matt Tytel's Helm <https://tytel.org>
+ * This work is based on bepzi's Helm project, <https://github.com/bepzi/helm>,
+ * itself based on Matt Tytel's Helm <https://tytel.org/helm/>
  *
  * mopo is distributed in the hope that it will be useful,
+
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with mopo.  If not, see <http://gnu.org>.
+ * along with mopo.  If not, see <http://www.gnu.org/licenses/>.
  */
 
 #include "state_variable_filter.h"
@@ -22,25 +23,22 @@
 
 /**
  * @file state_variable_filter.cpp
- * @brief Implémentation du filtre à variables d'état (12/24 dB, shelf, notch, comb).
+ * @brief Implementation of the state variable filter (12/24 dB and shelf).
  */
 
-#include <algorithm>
 #include <cmath>
 #include <cstdio>
-#include <span>
+#include <algorithm>
 
 namespace {
-  constexpr double kMinResonance = 0.1;
-  constexpr double kMaxResonance = 16.0;
-  constexpr double kMinCutoff = 1.0;
-  constexpr double kMinShelfGain = 1.0e-4;
-  constexpr double kMaxNormalizedCutoff = 0.49;
-
-  inline bool isFiniteValue(double value) {
-    return std::isfinite(value);
+  inline bool isFiniteValue(mopo::mopo_float value) {
+    return std::isfinite(static_cast<double>(value));
   }
 }
+
+#define MIN_RESONANCE 0.1
+#define MAX_RESONANCE 16.0
+#define MIN_CUTTOFF 1.0
 
 namespace mopo {
 
@@ -50,6 +48,7 @@ namespace mopo {
 
   bool StateVariableFilter::shouldUseJucePath(Styles style, Shelves shelf) const {
 #if defined(HELMBOY_ENABLE_SVF_JUCE_PATH)
+    // Stage C4: route only pass styles through the optional JUCE path.
     (void) shelf;
     return style == Styles::dB12 || style == Styles::dB24;
 #else
@@ -59,10 +58,11 @@ namespace mopo {
 #endif
   }
 
-  void StateVariableFilter::processJucePath(const double* audio_buffer,
-                                            double* dest,
+  void StateVariableFilter::processJucePath(const mopo_float* audio_buffer,
+                                            mopo_float* dest,
                                             Styles style,
                                             Shelves shelf) {
+    // Stage C4: explicit fallback keeps audio behavior stable while wiring the route.
     (void) shelf;
     if (style == Styles::dB24)
       process24db(audio_buffer, dest);
@@ -71,7 +71,17 @@ namespace mopo {
   }
 
   StateVariableFilter::StateVariableFilter()
-    : Processor(static_cast<int>(Inputs::NumInputs), 1) {
+    : Processor(static_cast<int>(Inputs::NumInputs), 1),
+      a1_(0.0f), a2_(0.0f), a3_(0.0f),
+      m0_(0.0f), m1_(0.0f), m2_(0.0f),
+      target_m0_(0.0f), target_m1_(0.0f), target_m2_(0.0f),
+      drive_(0.0f), target_drive_(0.0f),
+      ic1eq_a_(0.0f), ic2eq_a_(0.0f),
+      ic1eq_b_(0.0f), ic2eq_b_(0.0f),
+      last_in_(0.0f), last_distort_(0.0f),
+      last_style_(Styles::NumStyles),
+      last_shelf_(Shelves::NumShelves)
+  {
     reset();
   }
 
@@ -91,50 +101,51 @@ namespace mopo {
     }
 #endif
 
-    const Output* audio_src = input(static_cast<int>(Audio))->source;
-    if (audio_src == nullptr)
-      return;
-
+    // Hard runtime guard: keep signal passing instead of processing with invalid spec.
     if (!hasValidProcessingSpec()) {
-      processAllPass(audio_src->buffer, output()->buffer);
+      auto invalid_src = input(static_cast<int>(Audio))->source;
+      if (invalid_src != nullptr) {
+        processAllPass(invalid_src->buffer, output()->buffer);
+      }
       return;
     }
 
-    auto audio_buffer = std::span<const double>(audio_src->buffer, buffer_size_);
-    auto dest = std::span<double>(output()->buffer, buffer_size_);
+  auto audio_buffer = std::span<const mopo_float>(input(static_cast<int>(Audio))->source->buffer, buffer_size_);
+  auto dest = std::span<mopo_float>(output()->buffer, buffer_size_);
 
     if (input(static_cast<int>(On))->at(0) == 0.0) {
-      processAllPass(audio_buffer.data(), dest.data());
-      return;
+  processAllPass(audio_buffer.data(), dest.data());
+  return;
     }
 
     const int style_raw = static_cast<int>(input(static_cast<int>(Style))->at(0));
     const int style_index = std::clamp(style_raw, 0, static_cast<int>(Styles::NumStyles) - 1);
-#if defined(HELMBOY_DEBUG_SVF_TRANSITIONS)
+  #if defined(HELMBOY_DEBUG_SVF_TRANSITIONS)
     if (style_raw != style_index) {
       std::fprintf(stderr,
-                   "[HelmBoy][SVF] style clamp raw=%d clamped=%d\n",
-                   style_raw,
-                   style_index);
+             "[HelmBoy][SVF] style clamp raw=%d clamped=%d\n",
+             style_raw,
+             style_index);
     }
-#endif
-    const Styles style = static_cast<Styles>(style_index);
-    const bool db24 = (style == Styles::dB24);
+  #endif
+    Styles style = static_cast<Styles>(style_index);
+    bool db24 = (style == Styles::dB24);
 
-    double cutoff_in = input(static_cast<int>(Cutoff))->at(0);
-    double resonance_in = input(static_cast<int>(Resonance))->at(0);
-    double drive_in = input(static_cast<int>(Drive))->at(0);
+    mopo_float cutoff_in = input(static_cast<int>(Cutoff))->at(0);
+    mopo_float resonance_in = input(static_cast<int>(Resonance))->at(0);
+    mopo_float drive_in = input(static_cast<int>(Drive))->at(0);
 
     if (!isFiniteValue(cutoff_in))
-      cutoff_in = kMinCutoff;
+      cutoff_in = MIN_CUTTOFF;
     if (!isFiniteValue(resonance_in))
-      resonance_in = kMinResonance;
+      resonance_in = MIN_RESONANCE;
     if (!isFiniteValue(drive_in))
       drive_in = 1.0;
 
-    const double cutoff = utils::clamp(cutoff_in, kMinCutoff, sample_rate_ * kMaxNormalizedCutoff);
-    const double resonance = utils::clamp(resonance_in, kMinResonance, kMaxResonance);
+    mopo_float cutoff = utils::clamp(cutoff_in, MIN_CUTTOFF, sample_rate_);
+    mopo_float resonance = utils::clamp(resonance_in, MIN_RESONANCE, MAX_RESONANCE);
     target_drive_ = drive_in;
+
     if (style == Styles::Comb) {
       if (style != last_style_) {
         reset();
@@ -147,7 +158,12 @@ namespace mopo {
         return;
       }
 
-      const double delta_drive = (target_drive_ - drive_) / buffer_size_;
+      if (input(static_cast<int>(On))->at(0) == 0.0) {
+        processAllPass(audio_buffer.data(), dest.data());
+        return;
+      }
+
+      mopo_float delta_drive = (target_drive_ - drive_) / buffer_size_;
       for (int sample = 0; sample < buffer_size_; ++sample) {
         drive_ += delta_drive;
         dest[sample] = utils::quickTanh(drive_ * comb_audio->buffer[sample]);
@@ -155,10 +171,10 @@ namespace mopo {
       return;
     }
 
-    Shelves shelf_choice = Shelves::LowShelf;
-    const bool use_juce_path = shouldUseJucePath(style, shelf_choice);
+        Shelves shelf_choice = Shelves::LowShelf;
+        const bool use_juce_path = shouldUseJucePath(style, shelf_choice);
 
-    if (style == Styles::Shelf) {
+        if (style == Styles::Shelf) {
       const int shelf_raw = static_cast<int>(input(static_cast<int>(ShelfChoice))->at(0));
       const int shelf_index = std::clamp(shelf_raw, 0, static_cast<int>(Shelves::NumShelves) - 1);
 #if defined(HELMBOY_DEBUG_SVF_TRANSITIONS)
@@ -171,9 +187,9 @@ namespace mopo {
 #endif
       shelf_choice = static_cast<Shelves>(shelf_index);
 
-      double gain_in = input(static_cast<int>(Gain))->at(0);
-      if (!isFiniteValue(gain_in) || gain_in < kMinShelfGain)
-        gain_in = kMinShelfGain;
+      mopo_float gain_in = input(static_cast<int>(Gain))->at(0);
+      if (!isFiniteValue(gain_in))
+        gain_in = 1.0;
 
       computeShelfCoefficients(shelf_choice, cutoff, gain_in);
     }
@@ -181,7 +197,7 @@ namespace mopo {
       computeNotchCoefficients(cutoff, resonance);
     }
     else {
-      double blend = input(static_cast<int>(PassBlend))->at(0);
+      mopo_float blend = input(static_cast<int>(PassBlend))->at(0);
       if (!isFiniteValue(blend))
         blend = 1.0;
       if (use_juce_path)
@@ -193,10 +209,10 @@ namespace mopo {
     if (style != last_style_) {
 #if defined(HELMBOY_DEBUG_SVF_TRANSITIONS)
       std::fprintf(stderr,
-                   "[HelmBoy][SVF] style transition old=%d new=%d (sr=%f bs=%d)\n",
+                   "[HelmBoy][SVF] style transition old=%d new=%d (sr=%d bs=%d)\n",
                    static_cast<int>(last_style_),
                    static_cast<int>(style),
-                   static_cast<double>(sample_rate_),
+                   sample_rate_,
                    buffer_size_);
 #endif
       reset();
@@ -224,27 +240,26 @@ namespace mopo {
       process12db(audio_buffer.data(), dest.data());
   }
 
-  void StateVariableFilter::process12db(const double* audio_buffer, double* dest) {
+  void StateVariableFilter::process12db(const mopo_float* audio_buffer, mopo_float* dest) {
     using enum Inputs;
-    const double delta_m0 = (target_m0_ - m0_) / buffer_size_;
-    const double delta_m1 = (target_m1_ - m1_) / buffer_size_;
-    const double delta_m2 = (target_m2_ - m2_) / buffer_size_;
-    const double delta_drive = (target_drive_ - drive_) / buffer_size_;
+    mopo_float delta_m0 = (target_m0_ - m0_) / buffer_size_;
+    mopo_float delta_m1 = (target_m1_ - m1_) / buffer_size_;
+    mopo_float delta_m2 = (target_m2_ - m2_) / buffer_size_;
+    mopo_float delta_drive = (target_drive_ - drive_) / buffer_size_;
 
-    const Output* reset_src = input(static_cast<int>(Reset))->source;
-    if (reset_src != nullptr && reset_src->triggered &&
-        reset_src->trigger_value == static_cast<double>(kVoiceReset)) {
-      const int trigger_offset_raw = reset_src->trigger_offset;
-      const int trigger_offset = std::clamp(trigger_offset_raw, 0, buffer_size_);
-#if defined(HELMBOY_DEBUG_SVF_TRANSITIONS)
+    if (input(static_cast<int>(Reset))->source->triggered &&
+        input(static_cast<int>(Reset))->source->trigger_value == static_cast<mopo_float>(kVoiceReset)) {
+      const int trigger_offset_raw = input(static_cast<int>(Reset))->source->trigger_offset;
+      int trigger_offset = std::clamp(trigger_offset_raw, 0, buffer_size_);
+    #if defined(HELMBOY_DEBUG_SVF_TRANSITIONS)
       if (trigger_offset_raw != trigger_offset) {
         std::fprintf(stderr,
-                     "[HelmBoy][SVF] reset offset clamp raw=%d clamped=%d bs=%d\n",
-                     trigger_offset_raw,
-                     trigger_offset,
-                     buffer_size_);
+             "[HelmBoy][SVF] reset offset clamp raw=%d clamped=%d bs=%d\n",
+             trigger_offset_raw,
+             trigger_offset,
+             buffer_size_);
       }
-#endif
+    #endif
       int i = 0;
       for (; i < trigger_offset; ++i) {
         m0_ += delta_m0;
@@ -270,27 +285,27 @@ namespace mopo {
     }
   }
 
-  void StateVariableFilter::process24db(const double* audio_buffer, double* dest) {
+  void StateVariableFilter::process24db(const mopo_float* audio_buffer, mopo_float* dest) {
     using enum Inputs;
-    const double delta_m0 = (target_m0_ - m0_) / buffer_size_;
-    const double delta_m1 = (target_m1_ - m1_) / buffer_size_;
-    const double delta_m2 = (target_m2_ - m2_) / buffer_size_;
-    const double delta_drive = (target_drive_ - drive_) / buffer_size_;
+    mopo_float delta_m0 = (target_m0_ - m0_) / buffer_size_;
+    mopo_float delta_m1 = (target_m1_ - m1_) / buffer_size_;
+    mopo_float delta_m2 = (target_m2_ - m2_) / buffer_size_;
 
-    const Output* reset_src = input(static_cast<int>(Reset))->source;
-    if (reset_src != nullptr && reset_src->triggered &&
-        reset_src->trigger_value == static_cast<double>(kVoiceReset)) {
-      const int trigger_offset_raw = reset_src->trigger_offset;
-      const int trigger_offset = std::clamp(trigger_offset_raw, 0, buffer_size_);
-#if defined(HELMBOY_DEBUG_SVF_TRANSITIONS)
+    mopo_float delta_drive = (target_drive_ - drive_) / buffer_size_;
+
+    if (inputs_->at(static_cast<int>(Reset))->source->triggered &&
+        inputs_->at(static_cast<int>(Reset))->source->trigger_value == static_cast<mopo_float>(kVoiceReset)) {
+      const int trigger_offset_raw = inputs_->at(static_cast<int>(Reset))->source->trigger_offset;
+      int trigger_offset = std::clamp(trigger_offset_raw, 0, buffer_size_);
+    #if defined(HELMBOY_DEBUG_SVF_TRANSITIONS)
       if (trigger_offset_raw != trigger_offset) {
         std::fprintf(stderr,
-                     "[HelmBoy][SVF] reset24 offset clamp raw=%d clamped=%d bs=%d\n",
-                     trigger_offset_raw,
-                     trigger_offset,
-                     buffer_size_);
+             "[HelmBoy][SVF] reset24 offset clamp raw=%d clamped=%d bs=%d\n",
+             trigger_offset_raw,
+             trigger_offset,
+             buffer_size_);
       }
-#endif
+    #endif
       int i = 0;
       for (; i < trigger_offset; ++i) {
         m0_ += delta_m0;
@@ -314,48 +329,55 @@ namespace mopo {
         tick24db(i, dest, audio_buffer);
       }
     }
+
+    m1_ = target_m1_;
   }
 
-  void StateVariableFilter::processAllPass(const double* audio_buffer, double* dest) {
+  void StateVariableFilter::processAllPass(const mopo_float* audio_buffer, mopo_float* dest) {
     reset();
     utils::copyBuffer(
-      std::span<double>(dest, buffer_size_),
-      std::span<const double>(audio_buffer, buffer_size_)
+      std::span<mopo_float>(dest, buffer_size_),
+      std::span<const mopo_float>(audio_buffer, buffer_size_)
     );
   }
-  void StateVariableFilter::computePassCoefficients(double blend,
-                                                    double cutoff,
-                                                    double resonance,
+
+  void StateVariableFilter::computePassCoefficients(mopo_float blend,
+                                                    mopo_float cutoff,
+                                                    mopo_float resonance,
                                                     bool db24) {
     MOPO_ASSERT(resonance > 0.0);
     MOPO_ASSERT(cutoff > 0.0);
 
     if (db24)
-      resonance = std::sqrt(resonance);
+      resonance = sqrt(resonance);
 
-    const double g = std::tan(PI * utils::min(cutoff / sample_rate_, kMaxNormalizedCutoff));
-    const double k = 1.0 / resonance;
+    mopo_float g = tan(PI * utils::min(cutoff / sample_rate_, 0.5));
+    mopo_float k = 1.0 / resonance;
 
-    const double low_pass_amount = std::sqrt(utils::clamp(1.0 - blend, 0.0, 1.0));
-    const double band_pass_amount = std::sqrt(utils::clamp(1.0 - std::fabs(blend - 1.0), 0.0, 1.0));
-    const double high_pass_amount = std::sqrt(utils::clamp(blend - 1.0, 0.0, 1.0));
+    mopo_float low_pass_amount = sqrt(utils::clamp(1.0 - blend, 0.0, 1.0));
+    mopo_float band_pass_amount = sqrt(utils::clamp(1.0 - fabs(blend - 1.0), 0.0, 1.0));
+    mopo_float high_pass_amount = sqrt(utils::clamp(blend - 1.0, 0.0, 1.0));
 
-    target_m0_ = high_pass_amount;
-    target_m1_ = band_pass_amount - k * high_pass_amount;
-    target_m2_ = low_pass_amount - high_pass_amount;
+    target_m0_ = 0.0;
+    target_m1_ = band_pass_amount;
+    target_m2_ = low_pass_amount;
+
+    target_m0_ += high_pass_amount;
+    target_m1_ += -k * high_pass_amount;
+    target_m2_ += -high_pass_amount;
 
     a1_ = 1.0 / (1.0 + g * (g + k));
     a2_ = g * a1_;
     a3_ = g * a2_;
   }
 
-  void StateVariableFilter::computeNotchCoefficients(double cutoff,
-                                                     double resonance) {
+  void StateVariableFilter::computeNotchCoefficients(mopo_float cutoff,
+                                                      mopo_float resonance) {
     MOPO_ASSERT(resonance > 0.0);
     MOPO_ASSERT(cutoff > 0.0);
 
-    const double g = std::tan(PI * utils::min(cutoff / sample_rate_, kMaxNormalizedCutoff));
-    const double k = 1.0 / resonance;
+    mopo_float g = tan(PI * utils::min(cutoff / sample_rate_, 0.5));
+    mopo_float k = 1.0 / resonance;
     target_m0_ = 1.0;
     target_m1_ = -k;
     target_m2_ = 0.0;
@@ -365,22 +387,24 @@ namespace mopo {
     a3_ = g * a2_;
   }
 
-  void StateVariableFilter::computePassCoefficientsJucePath(double blend,
-                                                            double cutoff,
-                                                            double resonance,
+  void StateVariableFilter::computePassCoefficientsJucePath(mopo_float blend,
+                                                            mopo_float cutoff,
+                                                            mopo_float resonance,
                                                             bool db24) {
-    const double safe_cutoff = utils::clamp(cutoff, kMinCutoff, sample_rate_ * kMaxNormalizedCutoff);
-    double safe_resonance = utils::clamp(resonance, kMinResonance, kMaxResonance);
+    // Dedicated coefficient path for optional JUCE-style routing.
+    // This keeps processing topology identical while isolating parameter handling.
+    const mopo_float safe_cutoff = utils::clamp(cutoff, MIN_CUTTOFF, sample_rate_);
+    mopo_float safe_resonance = utils::clamp(resonance, MIN_RESONANCE, MAX_RESONANCE);
     if (db24)
       safe_resonance = std::sqrt(safe_resonance);
 
-    const double normalized_cutoff = utils::min(safe_cutoff / sample_rate_, kMaxNormalizedCutoff);
-    const double g = std::tan(PI * normalized_cutoff);
-    const double k = 1.0 / safe_resonance;
+    const mopo_float normalized_cutoff = utils::min(safe_cutoff / sample_rate_, 0.5);
+    const mopo_float g = std::tan(PI * normalized_cutoff);
+    const mopo_float k = 1.0 / safe_resonance;
 
-    const double low_pass_amount = std::sqrt(utils::clamp(1.0 - blend, 0.0, 1.0));
-    const double band_pass_amount = std::sqrt(utils::clamp(1.0 - std::fabs(blend - 1.0), 0.0, 1.0));
-    const double high_pass_amount = std::sqrt(utils::clamp(blend - 1.0, 0.0, 1.0));
+    const mopo_float low_pass_amount = std::sqrt(utils::clamp(1.0 - blend, 0.0, 1.0));
+    const mopo_float band_pass_amount = std::sqrt(utils::clamp(1.0 - std::fabs(blend - 1.0), 0.0, 1.0));
+    const mopo_float high_pass_amount = std::sqrt(utils::clamp(blend - 1.0, 0.0, 1.0));
 
     target_m0_ = high_pass_amount;
     target_m1_ = band_pass_amount - k * high_pass_amount;
@@ -392,37 +416,36 @@ namespace mopo {
   }
 
   void StateVariableFilter::computeShelfCoefficients(Shelves choice,
-                                                     double cutoff,
-                                                     double gain) {
-    MOPO_ASSERT(gain > 0.0);
+                                                     mopo_float cutoff,
+                                                     mopo_float gain) {
+    MOPO_ASSERT(gain >= 0.0);
     MOPO_ASSERT(cutoff > 0.0);
 
-    const double safe_gain = std::max(gain, kMinShelfGain);
-    const double sqrt_gain = std::sqrt(safe_gain);
+    gain = sqrt(gain);
 
-    double g = std::tan(PI * utils::min(cutoff / sample_rate_, kMaxNormalizedCutoff));
-    double k = 1.0;
+    mopo_float g = tan(PI * utils::min(cutoff / sample_rate_, 0.5));
+    mopo_float k = 1.0;
 
-    switch (choice) {
+    switch(choice) {
       case Shelves::LowShelf: {
-        g /= std::sqrt(sqrt_gain);
+        g /= sqrt(gain);
         target_m0_ = 1.0;
-        target_m1_ = k * (sqrt_gain - 1.0);
-        target_m2_ = safe_gain - 1.0;
+        target_m1_ = k * (gain - 1.0);
+        target_m2_ = gain * gain - 1.0;
         break;
       }
       case Shelves::BandShelf: {
-        k /= sqrt_gain;
+        k /= gain;
         target_m0_ = 1.0;
-        target_m1_ = k * (safe_gain - 1.0);
+        target_m1_ = k * (gain * gain - 1.0);
         target_m2_ = 0.0;
         break;
       }
       case Shelves::HighShelf: {
-        g *= std::sqrt(sqrt_gain);
-        target_m0_ = safe_gain;
-        target_m1_ = k * sqrt_gain * (1.0 - sqrt_gain);
-        target_m2_ = 1.0 - safe_gain;
+        g *= sqrt(gain);
+        target_m0_ = gain * gain;
+        target_m1_ = k * gain * (1.0 - gain);
+        target_m2_ = 1.0 - gain * gain;
         break;
       }
       default: {
@@ -442,34 +465,34 @@ namespace mopo {
     }
   }
 
-  void StateVariableFilter::tick(int i, double* dest, const double* audio_buffer) {
-    const double audio = utils::quickTanh(drive_ * audio_buffer[i]);
+  inline void StateVariableFilter::tick(int i, mopo_float* dest, const mopo_float* audio_buffer) {
+    mopo_float audio = utils::quickTanh(drive_ * audio_buffer[i]);
 
-    const double v3_a = audio - ic2eq_a_;
-    const double v1_a = a1_ * ic1eq_a_ + a2_ * v3_a;
-    const double v2_a = ic2eq_a_ + a2_ * ic1eq_a_ + a3_ * v3_a;
+    mopo_float v3_a = audio - ic2eq_a_;
+    mopo_float v1_a = a1_ * ic1eq_a_ + a2_ * v3_a;
+    mopo_float v2_a = ic2eq_a_ + a2_ * ic1eq_a_ + a3_ * v3_a;
     ic1eq_a_ = 2.0 * v1_a - ic1eq_a_;
     ic2eq_a_ = 2.0 * v2_a - ic2eq_a_;
 
     dest[i] = m0_ * audio + m1_ * v1_a + m2_ * v2_a;
   }
 
-  void StateVariableFilter::tick24db(int i, double* dest,
-                                     const double* audio_buffer) {
-    const double audio = drive_ * audio_buffer[i];
+  inline void StateVariableFilter::tick24db(int i, mopo_float* dest,
+                                            const mopo_float* audio_buffer) {
+    mopo_float audio = drive_ * audio_buffer[i];
 
-    const double v3_a = audio - ic2eq_a_;
-    const double v1_a = a1_ * ic1eq_a_ + a2_ * v3_a;
-    const double v2_a = ic2eq_a_ + a2_ * ic1eq_a_ + a3_ * v3_a;
+    mopo_float v3_a = audio - ic2eq_a_;
+    mopo_float v1_a = a1_ * ic1eq_a_ + a2_ * v3_a;
+    mopo_float v2_a = ic2eq_a_ + a2_ * ic1eq_a_ + a3_ * v3_a;
     ic1eq_a_ = 2.0 * v1_a - ic1eq_a_;
     ic2eq_a_ = 2.0 * v2_a - ic2eq_a_;
-    const double out_a = m0_ * audio + m1_ * v1_a + m2_ * v2_a;
+    mopo_float out_a = m0_ * audio + m1_ * v1_a + m2_ * v2_a;
 
-    const double distort = utils::quickTanh(out_a);
+    mopo_float distort = utils::quickTanh(out_a);
 
-    const double v3_b = distort - ic2eq_b_;
-    const double v1_b = a1_ * ic1eq_b_ + a2_ * v3_b;
-    const double v2_b = ic2eq_b_ + a2_ * ic1eq_b_ + a3_ * v3_b;
+    mopo_float v3_b = distort - ic2eq_b_;
+    mopo_float v1_b = a1_ * ic1eq_b_ + a2_ * v3_b;
+    mopo_float v2_b = ic2eq_b_ + a2_ * ic1eq_b_ + a3_ * v3_b;
     ic1eq_b_ = 2.0 * v1_b - ic1eq_b_;
     ic2eq_b_ = 2.0 * v2_b - ic2eq_b_;
 

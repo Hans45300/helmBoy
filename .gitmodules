@@ -2,16 +2,11 @@
 	path = externals/JUCE
 	url = https://github.com/juce-framework/JUCE.git
 	branch = master
+[submodule "externals/VST3_SDK"]
+	path = externals/VST3_SDK
+	url = https://github.com/steinbergmedia/vst3sdk.git
+	branch = master
 [submodule "externals/xsimd"]
 	path = externals/xsimd
-	url = https://github.com/xtensor-stack/xsimd.git
+	url = https://github.com/xtensor-stack/xsimd
 	branch = master
-[submodule "externals/melatonin_inspector"]
-	path = externals/melatonin_inspector
-	url = https://github.com/sudara/melatonin_inspector.git
-[submodule "externals/melatonin_blur"]
-	path = externals/melatonin_blur
-	url = https://github.com/sudara/melatonin_blur.git
-[submodule "externals/chowdsp_utils"]
-	path = externals/chowdsp_utils
-	url = https://github.com/Chowdhury-DSP/chowdsp_utils.git

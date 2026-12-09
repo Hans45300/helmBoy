@@ -49,12 +49,12 @@ namespace mopo {
     MOPO_ASSERT(inputMatchesBufferSize(static_cast<int>(Inputs::Feedback)));
     MOPO_ASSERT(inputMatchesBufferSize(static_cast<int>(Inputs::SampleDelay)));
 
-  auto dest = std::span<double>(output()->buffer, buffer_size_);
-  auto audio = std::span<const double>(input(static_cast<int>(Inputs::Audio))->source->buffer, buffer_size_);
-  auto feedback = std::span<const double>(input(static_cast<int>(Inputs::Feedback))->source->buffer, buffer_size_);
+  auto dest = std::span<mopo_float>(output()->buffer, buffer_size_);
+  auto audio = std::span<const mopo_float>(input(static_cast<int>(Inputs::Audio))->source->buffer, buffer_size_);
+  auto feedback = std::span<const mopo_float>(input(static_cast<int>(Inputs::Feedback))->source->buffer, buffer_size_);
     // Cas feedback nul : vectorisation SIMD
     if (feedback[0] == 0.0 && feedback[buffer_size_ - 1] == 0.0) {
-      using batch = xsimd::batch<double>;
+      using batch = xsimd::batch<mopo_float>;
       constexpr std::size_t simd_size = batch::size;
       int simd_end = buffer_size_ - (buffer_size_ % simd_size);
       int i = 0;
@@ -69,7 +69,7 @@ namespace mopo {
       return;
     }
 
-  auto period = std::span<const double>(input(static_cast<int>(Inputs::SampleDelay))->source->buffer, buffer_size_);
+  auto period = std::span<const mopo_float>(input(static_cast<int>(Inputs::SampleDelay))->source->buffer, buffer_size_);
 
     int i = 0;
     if (input(static_cast<int>(Inputs::Reset))->source->triggered) {

@@ -34,17 +34,16 @@ GlobalToolTip::GlobalToolTip() {
 GlobalToolTip::~GlobalToolTip() { }
 
 void GlobalToolTip::paint(Graphics& g) {
-  g.setColour(Colour(Colors::orange));
+  g.setColour(Colour(Colors::Color_ff383838));
   g.fillRect(0, 0, getWidth(), getHeight() / 2);
 
   g.setColour(Colour(Colors::Color_ff444444));
   g.fillRect(0, getHeight() / 2, getWidth(), getHeight() / 2);
 
-  g.setColour(Colour(Colors::Color_ff000000));
+  g.setColour(Colour(Colors::Color_ffffffff));
   g.setFont(Fonts::instance()->monospace().withPointHeight(proportionOfHeight(0.3f)));
   g.drawText(parameter_text_, 0.0, 0.0,
              getWidth(), proportionOfHeight(0.5), Justification::centred, false);
-  g.setColour(Colour(Colors::Color_ffffffff));
   g.drawText(value_text_, 0.0, proportionOfHeight(0.5),
              getWidth(), proportionOfHeight(0.5), Justification::centred, false);
 }

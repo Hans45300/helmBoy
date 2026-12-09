@@ -23,7 +23,6 @@
 #define SUB_SECTION_H
 
 #include <JuceHeader.h>
-#include "oscillator_shape_controls.h"
 #include "synth_section.h"
 #include "wave_selector.h"
 #include "wave_viewer.h"
@@ -48,7 +47,6 @@ class SubSection : public SynthSection {
      * @brief Paint the visual background and waveform preview area.
      */
     void paintBackground(Graphics& g) override;
-    void paint(Graphics& g) override;
 
     /**
      * @brief Layout child components (wave viewer, selector, knobs).
@@ -61,11 +59,13 @@ class SubSection : public SynthSection {
     void reset() override;
 
   private:
-    OscillatorShapeControls shape_controls_ { "sub" };
     std::unique_ptr<WaveViewer> wave_viewer_;
     std::unique_ptr<WaveSelector> wave_selector_;
     std::unique_ptr<SynthSlider> shuffle_;
     std::unique_ptr<ToggleButton> sub_octave_;
+    std::unique_ptr<SynthSlider> phase_stretch_;
+    std::unique_ptr<SynthSlider> phase_offset_;
+    std::unique_ptr<SynthSlider> noise_color_;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SubSection)
 };

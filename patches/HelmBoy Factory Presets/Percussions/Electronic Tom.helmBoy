@@ -352,14 +352,5 @@
         "amount": 0.063291139240506
       }
     ]
-  },
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "toms"
-      ],
-      "comment": ""
-    }
   }
 }

@@ -17,8 +17,8 @@
     "sub_phase_stretch": 0.7433,
     "osc_1_unison_voices": 3,
     "osc_2_unison_voices": 5,
-    "osc_1_unison_detune": 16.289999999999999,
-    "osc_2_unison_detune": 23.109999999999999,
+    "osc_1_unison_detune": 16.29,
+    "osc_2_unison_detune": 23.11,
     "osc_1_transpose": 0,
     "osc_2_transpose": 0,
     "osc_1_tune": -0.053,
@@ -32,7 +32,7 @@
     "osc_feedback_tune": 0.077,
     "osc_2_feedback_tune": 0.117,
     "sub_noise_feedback_tune": 0.046,
-    "cutoff": 98.329999999999998,
+    "cutoff": 98.33,
     "resonance": 0.7392,
     "filter_on": 1,
     "filter_style": 1,
@@ -138,14 +138,5 @@
         "amount": 0.0048
       }
     ]
-  },
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "kronos"
-      ],
-      "comment": ""
-    }
   }
 }

@@ -27,9 +27,9 @@
 #include "text_look_and_feel.h"
 #include "utils.h"
 #include "wave_selector.h"
-#include <melatonin_blur/melatonin_blur.h>
 
 #define ANGLE 2.51327412f
+#define SLIDER_MOD_COLOR 0xff69f0ae
 
 ModulationMeter::ModulationMeter(SynthBase* synth,
          const mopo::Output* mono_total,
@@ -51,7 +51,7 @@ ModulationMeter::~ModulationMeter() {
 }
 
 Colour ModulationMeter::getMeterColour() const {
-  auto meter_colour = Colour(Colors::sliderModulation);
+  auto meter_colour = Colour(SLIDER_MOD_COLOR);
   if (!destination_->isActive())
     meter_colour = meter_colour.withAlpha(0.4f);
 
@@ -70,15 +70,12 @@ void ModulationMeter::paint(Graphics& g) {
 }
 
 void ModulationMeter::resized() {
+  static const float stroke_percent = 0.12f;
+
   full_radius_ = std::min(getWidth() / 2.0f, getHeight() / 2.0f);
-
-  // Bord extérieur exact de l'arc de référence de RotarySliderLookAndFeel :
-  // knob_radius (0.63) + stroke_width/6 (0.20/6) + stroke_width/2 (0.10) = 0.763333f
-  const float ref_outer_edge = (0.63f + 0.2f * (2.0f / 3.0f)) * full_radius_;
-  const float mod_stroke_width = std::max(1.0f, (full_radius_ - ref_outer_edge) - 0.5f);
-
-  knob_stroke_ = PathStrokeType(mod_stroke_width, PathStrokeType::beveled, PathStrokeType::butt);
-  outer_radius_ = ref_outer_edge + mod_stroke_width * 0.5f;
+  float stroke_width = 2.0f * full_radius_ * stroke_percent;
+  knob_stroke_ = PathStrokeType(stroke_width, PathStrokeType::beveled, PathStrokeType::butt);
+  outer_radius_ = full_radius_ - stroke_width;
 
   SynthGuiInterface* parent = findParentComponentOfClass<SynthGuiInterface>();
   if (parent) {
@@ -143,19 +140,6 @@ void ModulationMeter::drawTextSlider(Graphics& g) {
   }
 }
 
-void ModulationMeter::drawGlowingPath(Graphics& g, const Path& path, Colour colour) {
-  if (path.isEmpty())
-    return;
-
-  // Halo translucide identique pour les knobs et les sliders
-  mod_glow_.setColor(colour.withMultipliedAlpha(0.55f));
-  mod_glow_.render(g, path);
-
-  // Cœur net avec opacité adoucie
-  g.setColour(colour.withMultipliedAlpha(0.7f));
-  g.fillPath(path);
-}
-
 void ModulationMeter::drawSlider(Graphics& g) {
   g.setColour(getMeterColour());
 
@@ -187,24 +171,14 @@ void ModulationMeter::drawSlider(Graphics& g) {
       g.setColour(Colour(Colors::Color_aaffffff));
       g.drawRect(index * width, 0.0f, width, float(getHeight()), 1.0f);
     }
-    // Dans le bloc horizontal :
-    else {
-      float left = std::min(knob_position, mod_position);
-      float right = std::max(knob_position, mod_position);
-      Path rect_path;
-      rect_path.addRectangle(Rectangle<float>::leftTopRightBottom(left, 0.0f, right, getHeight() * 0.28f));
-      drawGlowingPath(g, rect_path, getMeterColour());
-    }
+    else
+      fillHorizontalRect(g, knob_position, mod_position, getHeight() / 2.0f);
   }
   else {
     float mod_position = getHeight() * (1.0f - mod_percent_);
     float knob_position = getHeight() * (1.0f - knob_percent_);
 
-    float top = std::min(mod_position, knob_position);
-    float bottom = std::max(mod_position, knob_position);
-    Path rect_path;
-    rect_path.addRectangle(Rectangle<float>::leftTopRightBottom(0.0f, top, getWidth() * 0.28f, bottom));
-    drawGlowingPath(g, rect_path, getMeterColour());
+    fillVerticalRect(g, mod_position, knob_position, getWidth() / 2.0f);
   }
 }
 
@@ -216,11 +190,8 @@ void ModulationMeter::drawKnob(Graphics& g) {
     Path mod_section;
     mod_section.addCentredArc(full_radius_, full_radius_, outer_radius_, outer_radius_,
                               0.0f, current_mod_angle, current_knob_angle, true);
-
-    Path stroked_arc;
-    knob_stroke_.createStrokedPath(stroked_arc, mod_section);
-
-    drawGlowingPath(g, stroked_arc, getMeterColour());
+    g.setColour(getMeterColour());
+    g.strokePath(mod_section, knob_stroke_);
   }
 }
 

@@ -59,7 +59,7 @@ class JuceProcessorBase : public Processor {
         std::fill_n(scratch_buffers_[channel].data(), sample_count, 0.0f);
     }
 
-    void copyMonoInputToScratch(const double* source, std::size_t num_channels = 1) {
+    void copyMonoInputToScratch(const mopo_float* source, std::size_t num_channels = 1) {
       ensurePrepared();
       const auto sample_count = static_cast<std::size_t>(buffer_size_);
       for (std::size_t channel = 0; channel < num_channels; ++channel)
@@ -71,11 +71,11 @@ class JuceProcessorBase : public Processor {
       return { scratch_channel_pointers_.data(), num_channels, static_cast<std::size_t>(buffer_size_) };
     }
 
-    void copyScratchToMonoOutput(double* destination, std::size_t channel = 0) const {
+    void copyScratchToMonoOutput(mopo_float* destination, std::size_t channel = 0) const {
       std::copy_n(scratch_buffers_[channel].data(), static_cast<std::size_t>(buffer_size_), destination);
     }
 
-    void copyScratchToStereoOutputs(double* left, double* right) const {
+    void copyScratchToStereoOutputs(mopo_float* left, mopo_float* right) const {
       std::copy_n(scratch_buffers_[0].data(), static_cast<std::size_t>(buffer_size_), left);
       std::copy_n(scratch_buffers_[1].data(), static_cast<std::size_t>(buffer_size_), right);
     }

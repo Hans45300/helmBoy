@@ -1,4 +1,4 @@
-#define MyAppVersion "1.2.0"
+#define MyAppVersion "1.1.2"
 
 [Setup]
 AppName=HelmBoy Synthesizer

@@ -1,58 +1,58 @@
-# Dï¿½veloppement et tests ciblï¿½s
+# Développement et tests ciblés
 
-@page development_and_tests Dï¿½veloppement et tests ciblï¿½s
+@page development_and_tests Développement et tests ciblés
 
 ## Cibles principales
 
 Le projet CMake configure les cibles JUCE `HelmBoyPlugin` et
-`HelmBoyStandalone`. Les formats du plug-in sont contrï¿½lï¿½s par `BUILD_VST3`,
-`BUILD_AU`, `BUILD_LV2` et `BUILD_AAX`; VST3, AU et LV2 sont activï¿½s par dï¿½faut,
-AAX ne lï¿½est pas. Les formats effectivement produits dï¿½pendent des SDK et de la
-plateforme. Le standalone dï¿½pend des pilotes activï¿½s et de la disponibilitï¿½
+`HelmBoyStandalone`. Les formats du plug-in sont contrôlés par `BUILD_VST3`,
+`BUILD_AU`, `BUILD_LV2` et `BUILD_AAX`; VST3, AU et LV2 sont activés par défaut,
+AAX ne l’est pas. Les formats effectivement produits dépendent des SDK et de la
+plateforme. Le standalone dépend des pilotes activés et de la disponibilité
 optionnelle du SDK ASIO sur Windows.
 
-## Traces de dï¿½marrage standalone
+## Traces de démarrage standalone
 
-Les jalons dï¿½taillï¿½s du dï¿½marrage standalone sont dï¿½sactivï¿½s par dï¿½faut pour
-ï¿½viter des ï¿½critures synchrones dans le journal pendant lï¿½initialisation. Pour
-les activer lors dï¿½un diagnostic, dï¿½finir `HELMBOY_ENABLE_STARTUP_TRACE=1` ï¿½ la
-compilation. Les traces sont ï¿½crites dans le fichier `startup_trace.log` du
-rï¿½pertoire de journaux de lï¿½application et incluent les horodatages des phases
-de dï¿½marrage.
+Les jalons détaillés du démarrage standalone sont désactivés par défaut pour
+éviter des écritures synchrones dans le journal pendant l’initialisation. Pour
+les activer lors d’un diagnostic, définir `HELMBOY_ENABLE_STARTUP_TRACE=1` à la
+compilation. Les traces sont écrites dans le fichier `startup_trace.log` du
+répertoire de journaux de l’application et incluent les horodatages des phases
+de démarrage.
 
-Le dï¿½marrage standalone crï¿½e maintenant lï¿½ï¿½diteur et tente de dï¿½marrer lï¿½audio
-une seule fois, sans reprises temporisï¿½es ni watchdog qui force la fermeture.
-En cas dï¿½ï¿½chec, lï¿½application GUI affiche un message et reste ouverte; en mode
-headless, elle termine proprement. Les contrï¿½les de readiness du peer et du
-pï¿½riphï¿½rique, le repli vers le pï¿½riphï¿½rique par dï¿½faut aprï¿½s un ï¿½tat audio
-sauvegardï¿½ invalide, ainsi que les protections de durï¿½e de vie des callbacks
+Le démarrage standalone crée maintenant l’éditeur et tente de démarrer l’audio
+une seule fois, sans reprises temporisées ni watchdog qui force la fermeture.
+En cas d’échec, l’application GUI affiche un message et reste ouverte; en mode
+headless, elle termine proprement. Les contrôles de readiness du peer et du
+périphérique, le repli vers le périphérique par défaut après un état audio
+sauvegardé invalide, ainsi que les protections de durée de vie des callbacks
 restent actifs.
 
-Validation manuelle recommandï¿½e : dï¿½marrer et fermer plusieurs fois le GUI
-avec un pï¿½riphï¿½rique disponible; essayer un pï¿½riphï¿½rique indisponible et un ï¿½tat
-audio sauvegardï¿½ invalide; vï¿½rifier que le GUI reste utilisable aprï¿½s un ï¿½chec,
-que le mode headless termine proprement en cas dï¿½ï¿½chec et que les deux modes
-dï¿½marrent normalement avec une configuration valide.
+Validation manuelle recommandée : démarrer et fermer plusieurs fois le GUI
+avec un périphérique disponible; essayer un périphérique indisponible et un état
+audio sauvegardé invalide; vérifier que le GUI reste utilisable après un échec,
+que le mode headless termine proprement en cas d’échec et que les deux modes
+démarrent normalement avec une configuration valide.
 
 ## Tests optionnels
 
-Les options de tests ciblï¿½s sont dï¿½sactivï¿½es par dï¿½faut :
+Les options de tests ciblés sont désactivées par défaut :
 
 - `HELMBOY_BUILD_MIDI_TESTS` ajoute `HelmBoyMidiTests` et le test CTest
   `Midi2ManagerTests`.
 - `HELMBOY_BUILD_EFFECT_TESTS` ajoute `HelmBoyEffectTests` et le test CTest
   `StereoEffectsTests`.
 - `HELMBOY_BUILD_SVF_TESTS` ajoute `HelmBoySVFTests` et le test CTest
-  `StateVariableFilterTests`, couvrant l'attï¿½nuation passe-bas, le bypass et la
-  stabilitï¿½ des sorties 12/24 dB sur plusieurs taux d'ï¿½chantillonnage, tailles
-  de bloc et plages de coupure/rï¿½sonance.
+  `StateVariableFilterTests`, couvrant l'atténuation passe-bas, le bypass et la
+  stabilité des sorties 12/24 dB sur plusieurs taux d'échantillonnage, tailles
+  de bloc et plages de coupure/résonance.
 - `HELMBOY_BUILD_UNDO_HISTORY_TESTS` ajoute `HelmBoyUndoHistoryTests` et le test
   CTest `UndoHistoryTests`, couvrant les bornes, l'ordre undo/redo, la
-  suppression de la branche redo, l'ï¿½viction au-delï¿½ de la capacitï¿½ et le reset.
+  suppression de la branche redo, l'éviction au-delà de la capacité et le reset.
 - `HELMBOY_BUILD_WAVEFORM_SELECTION_TESTS` ajoute `HelmBoyWaveformSelectionTests`
   et le test CTest `WaveformSelectionTests`, couvrant la formule et la table
-  Saw Mï¿½bius, les rï¿½gles dï¿½indexation et de labels Osc/LFO, les plages de
-  paramï¿½tres et la gï¿½omï¿½trie des cellules.
+  Saw Möbius, les règles d’indexation et de labels Osc/LFO, les plages de
+  paramètres et la géométrie des cellules.
 
 La cible Undo/Redo se valide avec les commandes suivantes depuis la racine :
 
@@ -62,16 +62,16 @@ cmake --build build --config Debug --target HelmBoyUndoHistoryTests
 ctest --test-dir build -C Debug -R UndoHistoryTests --output-on-failure
 ```
 
-Le ring d'historique est bornï¿½ ï¿½ 256 ï¿½tapes. Chaque ï¿½tape contient un index de
-contrï¿½le et deux valeursdoubleat`; avec la prï¿½cision double actuelle, son
-stockage fixe est de 6 KiB maximum. Le suivi des gestes est prï¿½allouï¿½ une fois
-par contrï¿½le; append, Undo et Redo sont en O(1). Le coï¿½t runtime et la
-rï¿½activitï¿½ en hï¿½te restent ï¿½ mesurer par le propriï¿½taire.
+Le ring d'historique est borné à 256 étapes. Chaque étape contient un index de
+contrôle et deux valeurs `mopo_float`; avec la précision double actuelle, son
+stockage fixe est de 6 KiB maximum. Le suivi des gestes est préalloué une fois
+par contrôle; append, Undo et Redo sont en O(1). Le coût runtime et la
+réactivité en hôte restent à mesurer par le propriétaire.
 
-Le script `utilities/Invoke-SVFTests.ps1` configure un rï¿½pertoire isolï¿½,
+Le script `utilities/Invoke-SVFTests.ps1` configure un répertoire isolé,
 compile la cible SVF en Release, lance uniquement `StateVariableFilterTests`
-et analyse le rapport JUnit. Il conserve le journal, le rapport et un rï¿½sumï¿½
-dans `build/svf-tests/test-reports/`. Depuis la racine du dï¿½pï¿½t :
+et analyse le rapport JUnit. Il conserve le journal, le rapport et un résumé
+dans `build/svf-tests/test-reports/`. Depuis la racine du dépôt :
 
 ```powershell
 .\utilities\Invoke-SVFTests.ps1
@@ -79,12 +79,12 @@ dans `build/svf-tests/test-reports/`. Depuis la racine du dï¿½pï¿½t :
 
 Le script accepte `-BuildDirectory`, `-Generator`, `-Configuration`,
 `-Parallelism`, `-SkipConfigure` et `-SkipBuild`. Les options de saut supposent
-que le rï¿½pertoire contient dï¿½jï¿½ une configuration ou un binaire utilisable.
-Le script ne supprime pas le rï¿½pertoire de build. Une erreur CMake, de
+que le répertoire contient déjà une configuration ou un binaire utilisable.
+Le script ne supprime pas le répertoire de build. Une erreur CMake, de
 compilation, CTest ou du rapport JUnit produit un code de sortie non nul.
 
-Exemple PowerShell ï¿½ lancer localement depuis la racine pour les cibles MIDI
-et effets, si un build Debug existe ou doit ï¿½tre configurï¿½ :
+Exemple PowerShell à lancer localement depuis la racine pour les cibles MIDI
+et effets, si un build Debug existe ou doit être configuré :
 
 ```powershell
 cmake -S . -B build -DHELMBOY_BUILD_MIDI_TESTS=ON -DHELMBOY_BUILD_EFFECT_TESTS=ON
@@ -92,61 +92,61 @@ cmake --build build --config Debug --target HelmBoyMidiTests HelmBoyEffectTests
 ctest --test-dir build -C Debug --output-on-failure
 ```
 
-Les tests MIDI vï¿½rifient le dï¿½codeur UMP et certains callbacks isolï¿½s. Les tests
-dï¿½effets couvrent le reset logique de `Memory`, la suppression d'une queue de
-feedback du dï¿½lai, le ping-pong stï¿½rï¿½o, le reset du moteur Reverb, le plafond du limiteur,
-son relï¿½chement, son bypass, le lien stï¿½rï¿½o et les positions centre/gauche/droite
+Les tests MIDI vérifient le décodeur UMP et certains callbacks isolés. Les tests
+d’effets couvrent le reset logique de `Memory`, la suppression d'une queue de
+feedback du délai, le ping-pong stéréo, le reset du moteur Reverb, le plafond du limiteur,
+son relâchement, son bypass, le lien stéréo et les positions centre/gauche/droite
 du Pan. Ils ne remplacent pas un essai audio, une validation
-de preset, ni un test dans chaque hï¿½te/formats.
+de preset, ni un test dans chaque hôte/formats.
 
-La demande de reset des effets est exï¿½cutï¿½e au thread audio avec fondu de 10 ms
-avant et aprï¿½s le reset silencieux au bloc. Vï¿½rification manuelle propriï¿½taire
-recommandï¿½e : changer de patch et revenir ï¿½ Init avec delay/reverb actifs,
-feedback ï¿½levï¿½ et freeze activï¿½, rï¿½pï¿½ter dans plugin et standalone, puis
-ï¿½couter les transitions et surveiller la charge CPU. Cette ï¿½coute n'est pas
-remplacï¿½e par le test ciblï¿½ de mï¿½moire/dï¿½lai.
+La demande de reset des effets est exécutée au thread audio avec fondu de 10 ms
+avant et après le reset silencieux au bloc. Vérification manuelle propriétaire
+recommandée : changer de patch et revenir à Init avec delay/reverb actifs,
+feedback élevé et freeze activé, répéter dans plugin et standalone, puis
+écouter les transitions et surveiller la charge CPU. Cette écoute n'est pas
+remplacée par le test ciblé de mémoire/délai.
 
 Le test SVF ne fixe pas de seuil de performance, car les mesures de temps de
-traitement dï¿½pendent de la machine et de la charge. Pour comparer le coï¿½t d'une
-modification du filtre, mesurer en Release dans le mï¿½me hï¿½te avec le mï¿½me preset,
-la mï¿½me polyphonie, le mï¿½me taux d'ï¿½chantillonnage, la mï¿½me taille de bloc et les
-mï¿½mes rï¿½glages de modulation. Cette caractï¿½risation n'implique pas que le rendu
-ou l'implï¿½mentation du filtre ait ï¿½tï¿½ modifiï¿½.
+traitement dépendent de la machine et de la charge. Pour comparer le coût d'une
+modification du filtre, mesurer en Release dans le même hôte avec le même preset,
+la même polyphonie, le même taux d'échantillonnage, la même taille de bloc et les
+mêmes réglages de modulation. Cette caractérisation n'implique pas que le rendu
+ou l'implémentation du filtre ait été modifié.
 
-Ces assertions SVF sont des garde-fous techniques de rï¿½ponse, de bypass et de
-stabilitï¿½; elles ne dï¿½terminent pas si une variation du filtre est plus musicale.
-Pour juger une amï¿½lioration sonore, comparer la rï¿½fï¿½rence et la variante ï¿½
-niveau ï¿½gal, avec les mï¿½mes presets, rï¿½glages, modulation et automation, puis
-consigner l'ï¿½coute et les mesures avant/aprï¿½s. Un dï¿½faut de calcul n'est pas
-requis pour qu'une expï¿½rimentation musicale soit pertinente.
+Ces assertions SVF sont des garde-fous techniques de réponse, de bypass et de
+stabilité; elles ne déterminent pas si une variation du filtre est plus musicale.
+Pour juger une amélioration sonore, comparer la référence et la variante à
+niveau égal, avec les mêmes presets, réglages, modulation et automation, puis
+consigner l'écoute et les mesures avant/après. Un défaut de calcul n'est pas
+requis pour qu'une expérimentation musicale soit pertinente.
 
 Les options `HELMBOY_ENABLE_BIQUAD_JUCE_PATH` et
-`HELMBOY_ENABLE_SVF_JUCE_PATH` sont activï¿½es par dï¿½faut dans `CMakeLists.txt`.
-Reverb utilise toujours JUCE : son ancien rï¿½seau comb/all-pass et l'option
-`HELMBOY_ENABLE_REVERB_JUCE_PATH` ont ï¿½tï¿½ supprimï¿½s; une ancienne entrï¿½e de
-cache ne sï¿½lectionne plus d'autre implï¿½mentation. `juce_audio_basics` est une
-dï¿½pendance publique de `mopo`, requise par l'en-tï¿½te de Reverb. Les options
-`HELMBOY_DEBUG_*` et les cibles de tests ont des valeurs distinctes; vï¿½rifier
-le cache CMake utilisï¿½ avant de conclure quel chemin de filtre a ï¿½tï¿½ compilï¿½.
+`HELMBOY_ENABLE_SVF_JUCE_PATH` sont activées par défaut dans `CMakeLists.txt`.
+Reverb utilise toujours JUCE : son ancien réseau comb/all-pass et l'option
+`HELMBOY_ENABLE_REVERB_JUCE_PATH` ont été supprimés; une ancienne entrée de
+cache ne sélectionne plus d'autre implémentation. `juce_audio_basics` est une
+dépendance publique de `mopo`, requise par l'en-tête de Reverb. Les options
+`HELMBOY_DEBUG_*` et les cibles de tests ont des valeurs distinctes; vérifier
+le cache CMake utilisé avant de conclure quel chemin de filtre a été compilé.
 
-Le test stï¿½rï¿½o compare Reverb ï¿½ une instance JUCE de rï¿½fï¿½rence ï¿½ 44,1, 48 et
-96 kHz, avec des blocs de 64 et 128 ï¿½chantillons, des changements de Wet,
-Width et Freeze et un reset. Les vï¿½rifications du signal sec et de l'effacement
-des queues sont conservï¿½es. Ces tests sont ï¿½ exï¿½cuter par le propriï¿½taire du
-projet; leur ajout ne constitue pas un rï¿½sultat de validation. Aprï¿½s recompilation,
+Le test stéréo compare Reverb à une instance JUCE de référence à 44,1, 48 et
+96 kHz, avec des blocs de 64 et 128 échantillons, des changements de Wet,
+Width et Freeze et un reset. Les vérifications du signal sec et de l'effacement
+des queues sont conservées. Ces tests sont à exécuter par le propriétaire du
+projet; leur ajout ne constitue pas un résultat de validation. Après recompilation,
 comparer aussi les presets existants dans les cibles plugin et standalone,
-notamment avec Freeze, modulation, changement de patch et retour ï¿½ Init.
+notamment avec Freeze, modulation, changement de patch et retour à Init.
 
-## Texte des paramï¿½tres hï¿½te (21.1)
+## Texte des paramètres hôte (21.1)
 
-La cible opt-in `HelmBoyParameterTextTests` vï¿½rifie le contrat de `ValueBridge`
-sans pointeur DSP : argument fourni, unitï¿½s, libellï¿½s, conversions non linï¿½aires,
-valeurs nï¿½gatives, ï¿½tapes discrï¿½tes, erreurs de saisie, limites de longueur,
-locale et allers-retours sur les dï¿½finitions de paramï¿½tres. Elle vï¿½rifie aussi
-la conservation des formules de normalisation et des mï¿½tadonnï¿½es. Elle ne
-remplace pas des tests de rappel de session ni une ï¿½coute de comparaison.
+La cible opt-in `HelmBoyParameterTextTests` vérifie le contrat de `ValueBridge`
+sans pointeur DSP : argument fourni, unités, libellés, conversions non linéaires,
+valeurs négatives, étapes discrètes, erreurs de saisie, limites de longueur,
+locale et allers-retours sur les définitions de paramètres. Elle vérifie aussi
+la conservation des formules de normalisation et des métadonnées. Elle ne
+remplace pas des tests de rappel de session ni une écoute de comparaison.
 
-Commandes PowerShell proposï¿½es au propriï¿½taire, non exï¿½cutï¿½es par l'assistant :
+Commandes PowerShell proposées au propriétaire, non exécutées par l'assistant :
 
 ```powershell
 cmake -S . -B build -DHELMBOY_RUN_TESTS=ON -DHELMBOY_BUILD_PARAMETER_TEXT_TESTS=ON
@@ -154,35 +154,35 @@ cmake --build build --config Release --target HelmBoyParameterTextTests
 ctest --test-dir build -C Release -R '^ParameterTextTests$' --output-on-failure
 ```
 
-Compiler aussi les cibles plugin et standalone concernï¿½es avec MSVC, GCC et
-Apple Clang. Dans les ï¿½diteurs gï¿½nï¿½riques des hï¿½tes maintenus, vï¿½rifier les
-pourcentages signï¿½s, durï¿½es, frï¿½quences, choix et toggles, puis la saisie avec
-et sans unitï¿½. Vï¿½rifier les gestes, l'automation et le rappel d'une session
-existante avec l'ï¿½diteur ouvert puis fermï¿½. Dans HelmBoy, vï¿½rifier la saisie
-numï¿½rique GUI et comparer les mï¿½mes presets avant/aprï¿½s sans changement de son.
-Les affichages hï¿½te utilisent dï¿½sormais les valeurs prï¿½sentï¿½es et les unitï¿½s
-dï¿½clarï¿½es; leurs valeurs numï¿½riques d'automation restent normalisï¿½es comme
-auparavant. Le propriï¿½taire confirme la compilation et les tests du point 21.1
-le 2026-11-04. Cette validation n'a pas ï¿½tï¿½ rï¿½pï¿½tï¿½e par l'assistant. La sortie
-CTest Windows Release fournie par le propriï¿½taire confirme `ParameterTextTests`
-rï¿½ussi; les hï¿½tes et scï¿½narios de validation ne sont pas prï¿½cisï¿½s.
+Compiler aussi les cibles plugin et standalone concernées avec MSVC, GCC et
+Apple Clang. Dans les éditeurs génériques des hôtes maintenus, vérifier les
+pourcentages signés, durées, fréquences, choix et toggles, puis la saisie avec
+et sans unité. Vérifier les gestes, l'automation et le rappel d'une session
+existante avec l'éditeur ouvert puis fermé. Dans HelmBoy, vérifier la saisie
+numérique GUI et comparer les mêmes presets avant/après sans changement de son.
+Les affichages hôte utilisent désormais les valeurs présentées et les unités
+déclarées; leurs valeurs numériques d'automation restent normalisées comme
+auparavant. Le propriétaire confirme la compilation et les tests du point 21.1
+le 2026-11-04. Cette validation n'a pas été répétée par l'assistant. La sortie
+CTest Windows Release fournie par le propriétaire confirme `ParameterTextTests`
+réussi; les hôtes et scénarios de validation ne sont pas précisés.
 
-## Notifications des paramï¿½tres hï¿½te (21.2)
+## Notifications des paramètres hôte (21.2)
 
-La cible opt-in `HelmBoyParameterNotificationTests` vï¿½rifie les noms stables,
-le snapshot atomique, la rï¿½cursion, les gestes hï¿½te, deux callbacks simultanï¿½s,
-les producteurs concurrents, le secours de saturation, l'ordre UI/hï¿½te et le
-rebouclage des numï¿½ros d'ordre. Elle affiche un temps indicatif pour 40000
+La cible opt-in `HelmBoyParameterNotificationTests` vérifie les noms stables,
+le snapshot atomique, la récursion, les gestes hôte, deux callbacks simultanés,
+les producteurs concurrents, le secours de saturation, l'ordre UI/hôte et le
+rebouclage des numéros d'ordre. Elle affiche un temps indicatif pour 40000
 publications concurrentes, sans seuil universel de performance. Ses attentes
 et synchronisations de test ne font pas partie du code audio de production.
 
-Le compteur de tests intercepte uniquement les appels C++ ordinaires ï¿½ `new`
-du thread observï¿½. Il ne prouve pas l'absence de malloc direct, d'allocations
-alignï¿½es, d'allocations dans le runtime TLS ou dans les wrappers. Le contrï¿½le
-des producteurs explicites de ConcurrentQueue complï¿½te cet audit de source,
-sans remplacer un profileur d'allocations dans l'hï¿½te rï¿½el.
+Le compteur de tests intercepte uniquement les appels C++ ordinaires à `new`
+du thread observé. Il ne prouve pas l'absence de malloc direct, d'allocations
+alignées, d'allocations dans le runtime TLS ou dans les wrappers. Le contrôle
+des producteurs explicites de ConcurrentQueue complète cet audit de source,
+sans remplacer un profileur d'allocations dans l'hôte réel.
 
-Commandes PowerShell proposï¿½es au propriï¿½taire, non exï¿½cutï¿½es par l'assistant :
+Commandes PowerShell proposées au propriétaire, non exécutées par l'assistant :
 
 ```powershell
 cmake -S . -B build -DHELMBOY_RUN_TESTS=ON -DHELMBOY_BUILD_PARAMETER_TEXT_TESTS=ON -DHELMBOY_BUILD_PARAMETER_NOTIFICATION_TESTS=ON -DHELMBOY_BUILD_UNDO_HISTORY_TESTS=ON
@@ -191,49 +191,49 @@ ctest --test-dir build -C Release -R '^(ParameterTextTests|ParameterNotification
 ```
 
 Compiler les produits plugin et standalone avec MSVC, GCC et Apple Clang.
-Mesurer les allocations dï¿½s la premiï¿½re automation d'un thread hï¿½te, pas
-seulement aprï¿½s ï¿½chauffement, puis la charge et la contention sous automation
-dense. Comparer ï¿½ une rï¿½fï¿½rence avant modification aux mï¿½mes frï¿½quences,
-tailles de bloc, polyphonie et presets, avec l'ï¿½diteur ouvert puis fermï¿½.
-Vï¿½rifier valeur finale, rappel de session, MIDI Learn, gestes, absence de boucle
-hï¿½te, absence d'enregistrement de l'automation dans Undo/Redo, changements de
-patch et Init. Sous forte saturation, vï¿½rifier la politique de coalescence
-documentï¿½e et l'absence de rï¿½version par un message plus ancien. Rï¿½pï¿½ter
-l'ouverture/fermeture de l'ï¿½diteur et les cycles de destruction de l'instance.
-Utiliser un dï¿½tecteur de courses sur une cible compatible, sans remplacer
-l'ï¿½coute et la validation hï¿½te. Le propriï¿½taire confirme la compilation Windows
+Mesurer les allocations dès la première automation d'un thread hôte, pas
+seulement après échauffement, puis la charge et la contention sous automation
+dense. Comparer à une référence avant modification aux mêmes fréquences,
+tailles de bloc, polyphonie et presets, avec l'éditeur ouvert puis fermé.
+Vérifier valeur finale, rappel de session, MIDI Learn, gestes, absence de boucle
+hôte, absence d'enregistrement de l'automation dans Undo/Redo, changements de
+patch et Init. Sous forte saturation, vérifier la politique de coalescence
+documentée et l'absence de réversion par un message plus ancien. Répéter
+l'ouverture/fermeture de l'éditeur et les cycles de destruction de l'instance.
+Utiliser un détecteur de courses sur une cible compatible, sans remplacer
+l'écoute et la validation hôte. Le propriétaire confirme la compilation Windows
 et les tests de comportement standalone sous Windows le 2026-11-04; cette
-validation n'a pas ï¿½tï¿½ rï¿½pï¿½tï¿½e par l'assistant. Deux sorties CTest fournies par
-le propriï¿½taire confirment chacune 50 exï¿½cutions consï¿½cutives rï¿½ussies de
+validation n'a pas été répétée par l'assistant. Deux sorties CTest fournies par
+le propriétaire confirment chacune 50 exécutions consécutives réussies de
 `ParameterNotificationTests` sous Windows Release (`--repeat until-fail:50`),
-sans ï¿½chec : 10,40 s pour le premier run et 3,68 s pour le second. Lors du
-second run, les durï¿½es affichï¿½es par exï¿½cution sont de 0,07 ï¿½ 0,09 s. Ces temps
+sans échec : 10,40 s pour le premier run et 3,68 s pour le second. Lors du
+second run, les durées affichées par exécution sont de 0,07 à 0,09 s. Ces temps
 incluent le processus et son initialisation; ils ne mesurent ni la latence des
-callbacks audio ni leur pire temps d'exï¿½cution. Ces rï¿½sultats valident les
+callbacks audio ni leur pire temps d'exécution. Ces résultats valident les
 assertions de cette cible sur ces essais, sans prouver l'absence de toute course
-ni remplacer le profilage en hï¿½te.
-La validation plugin/hï¿½te, les autres plateformes et les mesures runtime
-d'allocations/contention restent ï¿½ confirmer.
-Le point 21.4 est implï¿½mentï¿½ : compilation et tests standalone Windows confirmï¿½s
-par le propriï¿½taire le 2026-11-04, validation hï¿½te/export encore en attente.
-Le point 21.5 est implï¿½mentï¿½ : les IDs explicites sont ajoutï¿½s; tests automatisï¿½s,
-build et rappel de session avec cette version restent ï¿½ valider par le propriï¿½taire.
+ni remplacer le profilage en hôte.
+La validation plugin/hôte, les autres plateformes et les mesures runtime
+d'allocations/contention restent à confirmer.
+Le point 21.4 est implémenté : compilation et tests standalone Windows confirmés
+par le propriétaire le 2026-11-04, validation hôte/export encore en attente.
+Le point 21.5 est implémenté : les IDs explicites sont ajoutés; tests automatisés,
+build et rappel de session avec cette version restent à valider par le propriétaire.
 
-## Reset hï¿½te du plugin (21.3)
+## Reset hôte du plugin (21.3)
 
 La cible opt-in `HelmBoyHostResetTests` instancie le vrai plugin sans ouvrir son
-ï¿½diteur. Elle couvre reset avant prï¿½paration, rï¿½pï¿½tition, reset aprï¿½s arrï¿½t,
-voix maintenues/sustain, queues d'effets/Freeze, ï¿½tat sï¿½rialisï¿½ et routes conservï¿½s,
-paramï¿½tres en attente, invalidation des ï¿½vï¿½nements clavier et reprise des notes.
-Les frï¿½quences 44,1/48/96 kHz et blocs de 32/128/256 sont exercï¿½s. Un cas
-arpï¿½giateur vï¿½rifie vï¿½locitï¿½, dï¿½duplication, notes fractionnaires, sustain et
+éditeur. Elle couvre reset avant préparation, répétition, reset après arrêt,
+voix maintenues/sustain, queues d'effets/Freeze, état sérialisé et routes conservés,
+paramètres en attente, invalidation des événements clavier et reprise des notes.
+Les fréquences 44,1/48/96 kHz et blocs de 32/128/256 sont exercés. Un cas
+arpégiateur vérifie vélocité, déduplication, notes fractionnaires, sustain et
 reprise; un autre couvre son activation dans le plugin. Le compteur d'allocations
-ne voit que le `new` C++ ordinaire du thread observï¿½, pas toutes les allocations
-du runtime ni les libï¿½rations; il ne constitue pas un certificat temps rï¿½el.
-L'initialisation JUCE GUI nï¿½cessaire au plugin peut exiger une session graphique
-ou un affichage virtuel dans un environnement Linux sans ï¿½cran.
+ne voit que le `new` C++ ordinaire du thread observé, pas toutes les allocations
+du runtime ni les libérations; il ne constitue pas un certificat temps réel.
+L'initialisation JUCE GUI nécessaire au plugin peut exiger une session graphique
+ou un affichage virtuel dans un environnement Linux sans écran.
 
-Commandes PowerShell proposï¿½es au propriï¿½taire, non exï¿½cutï¿½es par l'assistant :
+Commandes PowerShell proposées au propriétaire, non exécutées par l'assistant :
 
 ```powershell
 cmake -S . -B build -DHELMBOY_RUN_TESTS=ON -DHELMBOY_BUILD_HOST_RESET_TESTS=ON -DHELMBOY_BUILD_EFFECT_TESTS=ON
@@ -241,43 +241,43 @@ cmake --build build --config Release --target HelmBoyHostResetTests HelmBoyEffec
 ctest --test-dir build -C Release -R '^(HostResetTests|StereoEffectsTests)$' --output-on-failure
 ```
 
-Compiler aussi plugin et standalone avec MSVC, GCC et Apple Clang. En hï¿½te,
-vï¿½rifier arrï¿½t/reprise, dï¿½sactivation/rï¿½activation, export hors ligne, rï¿½pï¿½tition
-du reset, changement de frï¿½quence et de taille de bloc, ï¿½diteur ouvert/fermï¿½ et
-fermeture de session. Tester arp, sustain, longues releases, feedback ï¿½levï¿½ et
-Freeze : silence sans ancien rï¿½sidu aprï¿½s reset, puis nouvelles notes normales,
-sans changement des paramï¿½tres ni des routes. Vï¿½rifier ï¿½galement l'absence de
-rï¿½gression des motifs d'arpï¿½giateur et de leur coï¿½t sur des accords chargï¿½s.
-Le reset est une coupure hï¿½te, non le fondu musical de changement de patch;
-ne pas exiger une continuitï¿½ sonore d'une commande demandant le silence.
+Compiler aussi plugin et standalone avec MSVC, GCC et Apple Clang. En hôte,
+vérifier arrêt/reprise, désactivation/réactivation, export hors ligne, répétition
+du reset, changement de fréquence et de taille de bloc, éditeur ouvert/fermé et
+fermeture de session. Tester arp, sustain, longues releases, feedback élevé et
+Freeze : silence sans ancien résidu après reset, puis nouvelles notes normales,
+sans changement des paramètres ni des routes. Vérifier également l'absence de
+régression des motifs d'arpégiateur et de leur coût sur des accords chargés.
+Le reset est une coupure hôte, non le fondu musical de changement de patch;
+ne pas exiger une continuité sonore d'une commande demandant le silence.
 
-Avec un profileur, contrï¿½ler allocations et libï¿½rations dans le reset, ainsi
-que l'absence de nouvelle attente. Contrï¿½ler sous dï¿½tecteur de courses les
-frontiï¿½res de callbacks et le nettoyage clavier, en respectant les exigences
-de sï¿½rialisation des opï¿½rations d'ï¿½tat/cycle de vie. Si un reset arrive pendant
-un bloc, vï¿½rifier le reset ï¿½ sa frontiï¿½re et la sortie silencieuse; aucun test
-ajoutï¿½ ne certifie tous les scï¿½narios de concurrence hï¿½te. Vï¿½rifier le nettoyage
-diffï¿½rï¿½ du clavier ï¿½ la rï¿½ouverture de l'ï¿½diteur et les nouvelles notes MIDI.
-Le propriï¿½taire confirme la compilation Windows et les tests standalone du
-point 21.3 le 2026-11-04. Cette validation n'a pas ï¿½tï¿½ rï¿½pï¿½tï¿½e par l'assistant.
-Les `HostResetTests` automatisï¿½s passent dans l'exï¿½cution CTest ciblï¿½e Windows
-Release rapportï¿½e ci-dessous. Les contrï¿½les d'allocations, compilations sur les
-autres plateformes et essais plugin/hï¿½te restent ï¿½ confirmer.
-Le standalone ne dï¿½clenchant pas ce contrat plugin, ses tests ne valident pas
-ï¿½ eux seuls le callback de reset hï¿½te.
+Avec un profileur, contrôler allocations et libérations dans le reset, ainsi
+que l'absence de nouvelle attente. Contrôler sous détecteur de courses les
+frontières de callbacks et le nettoyage clavier, en respectant les exigences
+de sérialisation des opérations d'état/cycle de vie. Si un reset arrive pendant
+un bloc, vérifier le reset à sa frontière et la sortie silencieuse; aucun test
+ajouté ne certifie tous les scénarios de concurrence hôte. Vérifier le nettoyage
+différé du clavier à la réouverture de l'éditeur et les nouvelles notes MIDI.
+Le propriétaire confirme la compilation Windows et les tests standalone du
+point 21.3 le 2026-11-04. Cette validation n'a pas été répétée par l'assistant.
+Les `HostResetTests` automatisés passent dans l'exécution CTest ciblée Windows
+Release rapportée ci-dessous. Les contrôles d'allocations, compilations sur les
+autres plateformes et essais plugin/hôte restent à confirmer.
+Le standalone ne déclenchant pas ce contrat plugin, ses tests ne valident pas
+à eux seuls le callback de reset hôte.
 
-## Durï¿½e des queues hï¿½te (21.4)
+## Durée des queues hôte (21.4)
 
-`HelmBoyTailTests` couvre release, bypass/mix, chorus, feedback dï¿½lai signï¿½,
-limites +/-1, rï¿½verbï¿½ration normale/Freeze, modulation pertinente, entrï¿½es
-invalides, historique et protection des conversions wrapper jusqu'ï¿½ 384 kHz.
+`HelmBoyTailTests` couvre release, bypass/mix, chorus, feedback délai signé,
+limites +/-1, réverbération normale/Freeze, modulation pertinente, entrées
+invalides, historique et protection des conversions wrapper jusqu'à 384 kHz.
 `HelmBoyHostResetTests` couvre aussi les snapshots avant consommation audio,
-les modifications de routage, le maintien d'un ancien rapport aprï¿½s bypass,
-son effacement au reset et l'absence de mutation d'ï¿½tat/latence par la requï¿½te.
-`TailLengthTests` et `StereoEffectsTests` passent dans l'exï¿½cution CTest ciblï¿½e
-Windows Release rapportï¿½e ci-dessous; l'assistant ne les a pas exï¿½cutï¿½s.
+les modifications de routage, le maintien d'un ancien rapport après bypass,
+son effacement au reset et l'absence de mutation d'état/latence par la requête.
+`TailLengthTests` et `StereoEffectsTests` passent dans l'exécution CTest ciblée
+Windows Release rapportée ci-dessous; l'assistant ne les a pas exécutés.
 
-Commandes PowerShell proposï¿½es au propriï¿½taire :
+Commandes PowerShell proposées au propriétaire :
 
 ```powershell
 cmake -S . -B build -DHELMBOY_RUN_TESTS=ON -DHELMBOY_BUILD_TAIL_TESTS=ON -DHELMBOY_BUILD_HOST_RESET_TESTS=ON
@@ -285,74 +285,74 @@ cmake --build build --config Release --target HelmBoyTailTests HelmBoyHostResetT
 ctest --test-dir build -C Release -R '^(TailLengthTests|HostResetTests)$' --output-on-failure
 ```
 
-Compiler les produits affectï¿½s avec MSVC, GCC et Apple Clang. Dans les hï¿½tes
-VST3 puis les autres formats maintenus, comparer rendus ï¿½ longueur explicite et
-automatique : effets bypassï¿½s, mix nul, release long, chorus, dï¿½lai court/long,
-tempo synchronisï¿½ trï¿½s lent, feedback nï¿½gatif/proche de +/-1, rï¿½verbï¿½ration et
-Freeze. Mesurer le temps jusqu'ï¿½ -100 dB et inspecter les rï¿½sidus, sans confondre
-seuil relatif et silence absolu. Rï¿½pï¿½ter aprï¿½s automation, modulation de mix,
-bypass/feedback/release, changement de preset, arrï¿½t/reprise et reset.
+Compiler les produits affectés avec MSVC, GCC et Apple Clang. Dans les hôtes
+VST3 puis les autres formats maintenus, comparer rendus à longueur explicite et
+automatique : effets bypassés, mix nul, release long, chorus, délai court/long,
+tempo synchronisé très lent, feedback négatif/proche de +/-1, réverbération et
+Freeze. Mesurer le temps jusqu'à -100 dB et inspecter les résidus, sans confondre
+seuil relatif et silence absolu. Répéter après automation, modulation de mix,
+bypass/feedback/release, changement de preset, arrêt/reprise et reset.
 
-Vï¿½rifier suspension et CPU aprï¿½s silence, vieillissement des rapports, rappel
+Vérifier suspension et CPU après silence, vieillissement des rapports, rappel
 de session et absence de modification de latence ou d'automation. Tester les
-requï¿½tes avant prï¿½paration, pendant les modifications et ï¿½ haute frï¿½quence
-audio, avec profileur d'allocations et dï¿½tecteur de courses si disponible.
-Contrï¿½ler qu'une queue infinie n'est pas convertie en compteur nï¿½gatif ou petit;
-les formats sans infini vï¿½rifiï¿½ reï¿½oivent un plafond fini de repli, pas une
-garantie de couvrir Freeze. Un export automatique peut ï¿½tre trï¿½s long : prï¿½voir
-une longueur explicite pour les rï¿½glages non dï¿½croissants. Consigner ce compromis
-et le comportement de chaque format; compilation seule et succï¿½s des tests de
-formule ne prouvent pas que les hï¿½tes respectent la dï¿½claration. Le propriï¿½taire
+requêtes avant préparation, pendant les modifications et à haute fréquence
+audio, avec profileur d'allocations et détecteur de courses si disponible.
+Contrôler qu'une queue infinie n'est pas convertie en compteur négatif ou petit;
+les formats sans infini vérifié reçoivent un plafond fini de repli, pas une
+garantie de couvrir Freeze. Un export automatique peut être très long : prévoir
+une longueur explicite pour les réglages non décroissants. Consigner ce compromis
+et le comportement de chaque format; compilation seule et succès des tests de
+formule ne prouvent pas que les hôtes respectent la déclaration. Le propriétaire
 confirme la compilation Windows et les tests standalone Windows du point 21.4
-le 2026-11-04, sans rï¿½pï¿½tition par l'assistant. Les tests automatisï¿½s du calcul
-et des snapshots passent dans l'exï¿½cution CTest ciblï¿½e Windows Release rapportï¿½e
+le 2026-11-04, sans répétition par l'assistant. Les tests automatisés du calcul
+et des snapshots passent dans l'exécution CTest ciblée Windows Release rapportée
 ci-dessous. Les autres plateformes, les essais d'export/suspension et les
-mesures de queues longues/Freeze restent ï¿½ confirmer. Les essais standalone
-ne valident pas ï¿½ eux seuls la dï¿½claration ni son interprï¿½tation par les hï¿½tes.
+mesures de queues longues/Freeze restent à confirmer. Les essais standalone
+ne valident pas à eux seuls la déclaration ni son interprétation par les hôtes.
 
 ## Documentation API
 
-La rï¿½fï¿½rence Doxygen est configurï¿½e dans `Doxyfile`; les pages Markdown du
-rï¿½pertoire sont aussi ses entrï¿½es. La procï¿½dure et le chemin de sortie sont
-dï¿½crits dans [le README Doxygen](../README.md). La sortie HTML nï¿½est pas une
-source : ne pas modifier ni rï¿½gï¿½nï¿½rer ses fichiers dans une tï¿½che documentaire
+La référence Doxygen est configurée dans `Doxyfile`; les pages Markdown du
+répertoire sont aussi ses entrées. La procédure et le chemin de sortie sont
+décrits dans [le README Doxygen](../README.md). La sortie HTML n’est pas une
+source : ne pas modifier ni régénérer ses fichiers dans une tâche documentaire
 sans besoin explicite.
 
 ## Discipline de validation
 
-Point 21.5 implï¿½mentï¿½ : `ValueBridge` dï¿½rive maintenant de
+Point 21.5 implémenté : `ValueBridge` dérive maintenant de
 `AudioProcessorParameterWithID` et utilise l'ID stable `helmboy_` suivi du nom
-existant de contrï¿½le mopo. L'ordre d'enregistrement, les plages, defaults et
-conversions restent inchangï¿½s. Les wrappers JUCE de la rï¿½vision d60b7a7803
-exposent des mappings diffï¿½rents : hash positif 31 bits en VST3, hash UInt32 et
+existant de contrôle mopo. L'ordre d'enregistrement, les plages, defaults et
+conversions restent inchangés. Les wrappers JUCE de la révision d60b7a7803
+exposent des mappings différents : hash positif 31 bits en VST3, hash UInt32 et
 tri par version hint puis hash en AU, ID explicite en AUv3, symbole URI en LV2.
-Le test `ParameterTextTests` vï¿½rifie les IDs explicites de tous les contrï¿½les,
-leur unicitï¿½, l'absence de collision des hashes VST3/AU et AAX et les caractï¿½res
-compatibles avec les symboles LV2. Le propriï¿½taire a compilï¿½ la cible et fourni le rï¿½sultat CTest Windows Release
-du 2026-11-04 : test rï¿½ussi (1/1, zï¿½ro ï¿½chec, 0,18 s). Il confirme
-ï¿½galement une compilation MSVC Release sans erreur avec la commande
+Le test `ParameterTextTests` vérifie les IDs explicites de tous les contrôles,
+leur unicité, l'absence de collision des hashes VST3/AU et AAX et les caractères
+compatibles avec les symboles LV2. Le propriétaire a compilé la cible et fourni le résultat CTest Windows Release
+du 2026-11-04 : test réussi (1/1, zéro échec, 0,18 s). Il confirme
+également une compilation MSVC Release sans erreur avec la commande
 `./utilities/buildAndCompile.ps1 -BuildMode All -Config Release` le
 2026-11-04. Le mode All compile le plugin VST3, le plugin LV2 et le
 standalone.
 
 L'utilisateur confirme l'absence d'historique d'utilisation : aucun rappel d'anciens
-projets ni migration depuis les IDs d'index n'est requis. Procï¿½dure de validation
-future : sauvegarder puis rouvrir, avec cette mï¿½me version, un projet contenant
-les paramï¿½tres et automations reprï¿½sentatifs dans chaque format/hï¿½te disponible;
-les IDs et valeurs doivent rester stables. VST3 : Ableton/Cubase; LV2 : hï¿½te Linux.
-AU/AUv3 n'ont jamais ï¿½tï¿½ disponibles : le workflow Apple n'a jamais fonctionnï¿½.
+projets ni migration depuis les IDs d'index n'est requis. Procédure de validation
+future : sauvegarder puis rouvrir, avec cette même version, un projet contenant
+les paramètres et automations représentatifs dans chaque format/hôte disponible;
+les IDs et valeurs doivent rester stables. VST3 : Ableton/Cubase; LV2 : hôte Linux.
+AU/AUv3 n'ont jamais été disponibles : le workflow Apple n'a jamais fonctionné.
 
-Rï¿½sultat CTest ciblï¿½ Windows Release fourni par le propriï¿½taire le 2026-11-04 :
+Résultat CTest ciblé Windows Release fourni par le propriétaire le 2026-11-04 :
 `ParameterTextTests`, `ParameterNotificationTests`, `HostResetTests`,
-`TailLengthTests` et `StereoEffectsTests` passent (5/5, zï¿½ro ï¿½chec, 1,01 s).
-Le propriï¿½taire confirme ï¿½galement une compilation Linux avec les derniï¿½res
-modifications; le compilateur et les cibles exactes ne sont pas prï¿½cisï¿½s. Ces
-rï¿½sultats n'ont pas ï¿½tï¿½ reproduits par l'assistant et ne valident pas les essais
-d'hï¿½te/export, les mesures d'allocation ou les autres plateformes.
+`TailLengthTests` et `StereoEffectsTests` passent (5/5, zéro échec, 1,01 s).
+Le propriétaire confirme également une compilation Linux avec les dernières
+modifications; le compilateur et les cibles exactes ne sont pas précisés. Ces
+résultats n'ont pas été reproduits par l'assistant et ne valident pas les essais
+d'hôte/export, les mesures d'allocation ou les autres plateformes.
 
-Pour un changement documentaire, vï¿½rifier les liens relatifs, les chemins
-mentionnï¿½s, les identifiants de paramï¿½tres et les dï¿½clarations dï¿½options contre
-le source. Pour un changement DSP ou dï¿½hï¿½te, les vï¿½rifications locales
-pertinentes sont compilation des cibles touchï¿½es, tests CTest ciblï¿½s, ï¿½coute et
-validation dans lï¿½hï¿½te visï¿½. Les commandes de ce guide sont destinï¿½es ï¿½
-lï¿½utilisateur; aucun rï¿½sultat de compilation ou dï¿½ï¿½coute nï¿½est implicite.
+Pour un changement documentaire, vérifier les liens relatifs, les chemins
+mentionnés, les identifiants de paramètres et les déclarations d’options contre
+le source. Pour un changement DSP ou d’hôte, les vérifications locales
+pertinentes sont compilation des cibles touchées, tests CTest ciblés, écoute et
+validation dans l’hôte visé. Les commandes de ce guide sont destinées à
+l’utilisateur; aucun résultat de compilation ou d’écoute n’est implicite.

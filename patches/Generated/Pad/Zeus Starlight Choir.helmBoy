@@ -55,14 +55,5 @@
   "author": "HelmBoy Generated",
   "patch_name": "Zeus Starlight Choir",
   "folder_name": "Pad",
-  "synth_version": "1.1.1",
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "zeus"
-      ],
-      "comment": ""
-    }
-  }
+  "synth_version": "1.1.1"
 }

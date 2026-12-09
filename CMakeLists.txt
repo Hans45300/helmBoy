@@ -13,7 +13,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 project(HELMBOY
-  VERSION 1.2.0
+  VERSION 1.1.2
   DESCRIPTION "A cross-platform polyphonic synthesizer, modernised by Marc Scheffer."
   LANGUAGES C CXX)
 
@@ -40,8 +40,8 @@ elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   else()
     set(AVX_FLAGS "") # ARM64 (Apple Silicon / iOS) uses NEON automatically
   endif()
-  set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} ${AVX_FLAGS} -ffast-math -fno-finite-math-only")
-  set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "${CMAKE_CXX_FLAGS_RELWITHDEBINFO} ${AVX_FLAGS} -ffast-math -fno-finite-math-only")
+  set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} ${AVX_FLAGS} -ffast-math")
+  set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "${CMAKE_CXX_FLAGS_RELWITHDEBINFO} ${AVX_FLAGS} -ffast-math")
 elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU")
   # GCC optimizations - Apply AVX2 only if compiling for x86_64
   if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64")
@@ -49,8 +49,8 @@ elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU")
   else()
     set(AVX_FLAGS "")
   endif()
-  set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} ${AVX_FLAGS} -ffast-math -fno-finite-math-only -ftree-vectorize")
-  set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "${CMAKE_CXX_FLAGS_RELWITHDEBINFO} ${AVX_FLAGS} -ffast-math -fno-finite-math-only -ftree-vectorize")
+  set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} ${AVX_FLAGS} -ffast-math -ftree-vectorize")
+  set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "${CMAKE_CXX_FLAGS_RELWITHDEBINFO} ${AVX_FLAGS} -ffast-math -ftree-vectorize")
 endif()
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -69,6 +69,9 @@ option(HELMBOY_ENABLE_BIQUAD_JUCE_PATH "Enable optional JUCE-compatible path in 
 option(HELMBOY_ENABLE_SVF_JUCE_PATH "Enable optional JUCE-compatible path in StateVariableFilter" ON)
 option(HELMBOY_RUN_TESTS "Enable and run HelmBoy tests" OFF)
 
+# VST3 SDK Handling
+set(JUCE_VST3_SDK "${CMAKE_CURRENT_SOURCE_DIR}/externals/VST3_SDK")
+
 # ==================================================
 
 add_subdirectory(concurrentqueue)
@@ -76,9 +79,9 @@ add_subdirectory(mopo)
 target_include_directories(mopo PRIVATE externals/xsimd/include)
 add_subdirectory(externals/xsimd)
 add_subdirectory(externals/JUCE)
-add_subdirectory(externals/melatonin_blur)
 target_link_libraries(mopo PRIVATE juce::juce_dsp)
 target_link_libraries(mopo PUBLIC juce::juce_audio_basics)
+add_subdirectory(externals/VST3_SDK)
 
 juce_add_binary_data(HelmBoyData SOURCES
   fonts/DroidSansMono.ttf
@@ -91,13 +94,6 @@ juce_add_binary_data(HelmBoyData SOURCES
   resources/patch_browse.svg
   resources/patch_edit.svg
   resources/patch_redo.svg
-  resources/patch_favorite.svg
-  resources/patch_comments.svg
-  resources/phase.svg
-  resources/stretch.svg
-  resources/bend.svg
-  resources/fold_amount.svg
-  resources/fold_threshold.svg
   images/helmBoy_icon_16_1x.png
   images/helmBoy_icon_16_2x.png
   images/helmBoy_icon_32_1x.png
@@ -192,7 +188,6 @@ target_sources(HelmBoyPlugin PRIVATE
   src/common/midi_2_manager.cpp
   src/common/midi_2_phase4.cpp
   src/common/patch_bank_archive.cpp
-  src/common/preset_catalog.cpp
   src/common/startup.cpp
   src/common/synth_base.cpp
   src/common/synth_gui_interface.cpp
@@ -252,12 +247,7 @@ target_sources(HelmBoyPlugin PRIVATE
   src/editor_sections/volume_section.cpp
   src/look_and_feel/browser_look_and_feel.cpp
   src/look_and_feel/colors.cpp
-  src/look_and_feel/base_look_and_feel.cpp
   src/look_and_feel/default_look_and_feel.cpp
-  src/look_and_feel/linear_slider_look_and_feel.cpp
-  src/look_and_feel/rotary_slider_look_and_feel.cpp
-  src/look_and_feel/text_button_look_and_feel.cpp
-  src/look_and_feel/toggle_button_look_and_feel.cpp
   src/look_and_feel/fonts.cpp
   src/look_and_feel/modulation_look_and_feel.cpp
   src/look_and_feel/text_look_and_feel.cpp
@@ -292,10 +282,14 @@ target_include_directories(HelmBoyPlugin PUBLIC
 target_include_directories(HelmBoyPlugin PRIVATE
   externals/xsimd/include)
 
+  # Spécifie le chemin du VST3 SDK
+set(VST3_SDK_PATH "${CMAKE_CURRENT_SOURCE_DIR}/externals/VST3_SDK")
 set(JUCE_DEFINES
   JUCE_VST3_CAN_REPLACE_VST2=0
   JUCE_WEB_BROWSER=0
-  JUCE_USE_CURL=0)
+  JUCE_USE_CURL=0
+  JUCE_VST3_SDK_PATH="${VST3_SDK_PATH}")
+
 
 # Ajustements spécifiques à Linux pour le Plugin (Audio et Affichage)
 if(LINUX OR CMAKE_SYSTEM_NAME MATCHES "Linux")
@@ -330,7 +324,6 @@ target_link_libraries(HelmBoyPlugin
     HelmBoyData
     concurrentqueue
     mopo
-    melatonin_blur
 
     juce::juce_audio_basics
     juce::juce_audio_devices
@@ -340,7 +333,6 @@ target_link_libraries(HelmBoyPlugin
     juce::juce_audio_utils
     juce::juce_core
     juce::juce_data_structures
-    juce::juce_dsp
     juce::juce_events
     juce::juce_graphics
     juce::juce_gui_basics
@@ -652,8 +644,7 @@ if(HELMBOY_BUILD_LFO_WAVEFORM_TESTS AND HELMBOY_RUN_TESTS)
   target_sources(HelmBoyLfoWaveformTests PRIVATE
     tests/lfo_waveform_tests.cpp
     src/common/helmBoy_common.cpp
-    src/synthesis/helmBoy_lfo.cpp
-    src/synthesis/fixed_point_wave.cpp)
+    src/synthesis/helmBoy_lfo.cpp)
   target_include_directories(HelmBoyLfoWaveformTests PRIVATE
     src/common
     src/synthesis
@@ -692,20 +683,6 @@ if(HELMBOY_BUILD_WAVEFORM_SELECTION_TESTS AND HELMBOY_RUN_TESTS)
 endif()
 
 option(HELMBOY_BUILD_PATCH_BANK_TESTS "Build focused patch bank import/export tests" OFF)
-option(HELMBOY_BUILD_PRESET_LIBRARY_TESTS "Build focused preset metadata and catalog tests" OFF)
-if(HELMBOY_BUILD_PRESET_LIBRARY_TESTS AND HELMBOY_RUN_TESTS)
-  enable_testing()
-  juce_add_console_app(HelmBoyPresetLibraryTests
-    PRODUCT_NAME "HelmBoy Preset Library Tests")
-  juce_generate_juce_header(HelmBoyPresetLibraryTests)
-  target_sources(HelmBoyPresetLibraryTests PRIVATE tests/preset_library_tests.cpp)
-  target_include_directories(HelmBoyPresetLibraryTests PRIVATE externals/xsimd/include)
-  target_link_libraries(HelmBoyPresetLibraryTests PRIVATE
-    HelmBoyPlugin
-    juce::juce_recommended_config_flags)
-  add_test(NAME PresetLibraryTests COMMAND HelmBoyPresetLibraryTests)
-endif()
-
 if(HELMBOY_BUILD_PATCH_BANK_TESTS AND HELMBOY_RUN_TESTS)
   enable_testing()
   juce_add_console_app(HelmBoyPatchBankTests

@@ -17,7 +17,7 @@
     "sub_volume": 0.263,
     "osc_1_unison_voices": 1,
     "osc_2_unison_voices": 1,
-    "osc_1_unison_detune": 13.529999999999999,
+    "osc_1_unison_detune": 13.53,
     "osc_2_unison_detune": 16.07,
     "osc_1_transpose": 0,
     "osc_2_transpose": -12,
@@ -32,7 +32,7 @@
     "osc_feedback_tune": -0.066,
     "osc_2_feedback_tune": 0.041,
     "sub_noise_feedback_tune": 0.022,
-    "cutoff": 79.760000000000005,
+    "cutoff": 79.76,
     "resonance": 0.2015,
     "filter_on": 1,
     "filter_style": 1,
@@ -130,14 +130,5 @@
         "amount": -0.018
       }
     ]
-  },
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "hera"
-      ],
-      "comment": ""
-    }
   }
 }

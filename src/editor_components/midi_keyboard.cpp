@@ -19,7 +19,6 @@
  */
 
 #include "midi_keyboard.h"
-#include "colors.h"
 
 MidiKeyboard::MidiKeyboard(MidiKeyboardState& state, Orientation orientation) :
     MidiKeyboardComponent(state, orientation) {
@@ -31,45 +30,19 @@ MidiKeyboard::MidiKeyboard(MidiKeyboardState& state, Orientation orientation) :
   }
 }
 
-void MidiKeyboard::drawWhiteNote(int midiNoteNumber, Graphics& g,
-                                 Rectangle<float> area,
-                                 bool isDown, bool isOver,
-                                 Colour lineColour, Colour textColour) {
-  if (isDown) {
-    ColourGradient grad = Colors::vibrantAudioGradient;
-    grad.point1 = area.getTopLeft();
-    grad.point2 = area.getBottomLeft();
-    g.setGradientFill(grad);
-    g.fillRect(area);
-
-    if (isOver) {
-      g.setColour(findColour(mouseOverKeyOverlayColourId));
-      g.fillRect(area);
-    }
-  } else {
-    MidiKeyboardComponent::drawWhiteNote(midiNoteNumber, g, area, false, isOver, lineColour, textColour);
-  }
-}
-
 void MidiKeyboard::drawBlackNote(int midiNoteNumber, Graphics& g,
                                  Rectangle<float> area,
                                  bool isDown, bool isOver,
                                  Colour noteFillColour) {
-  if (isDown) {
-    ColourGradient grad = Colors::vibrantAudioGradient;
-    grad.point1 = area.getTopLeft();
-    grad.point2 = area.getBottomLeft();
-    g.setGradientFill(grad);
-    g.fillRect(area);
-  } else {
-    g.setColour(noteFillColour);
-    g.fillRect(area);
-  }
+  Colour color(noteFillColour);
 
-  if (isOver) {
-    g.setColour(findColour(mouseOverKeyOverlayColourId));
-    g.fillRect(area);
-  }
+  if (isDown)
+    color = color.overlaidWith(findColour(keyDownOverlayColourId));
+  if (isOver)
+    color = color.overlaidWith(findColour(mouseOverKeyOverlayColourId));
+
+  g.setColour(color);
+  g.fillRect(area);
 }
 
 

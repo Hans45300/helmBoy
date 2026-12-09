@@ -17,8 +17,8 @@
     "sub_phase_stretch": 0.2542,
     "osc_1_unison_voices": 1,
     "osc_2_unison_voices": 1,
-    "osc_1_unison_detune": 13.789999999999999,
-    "osc_2_unison_detune": 13.869999999999999,
+    "osc_1_unison_detune": 13.79,
+    "osc_2_unison_detune": 13.87,
     "osc_1_transpose": 0,
     "osc_2_transpose": 5,
     "osc_1_tune": 0.136,
@@ -138,14 +138,5 @@
         "amount": -2.4609
       }
     ]
-  },
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "kronos"
-      ],
-      "comment": ""
-    }
   }
 }

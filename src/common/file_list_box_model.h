@@ -28,7 +28,6 @@
 #define FILE_LIST_BOX_MODEL_H
 
 #include <JuceHeader.h>
-#include <set>
 #include "delete_section.h"
 
 /**
@@ -80,17 +79,10 @@ class FileListBoxModel : public ListBoxModel {
       relative_root_ = root;
     }
     Array<File> getAllFiles() { return files_; }
-    /** Replace browser rows from a cached catalog, without filesystem enumeration. */
-    void setFiles(Array<File> files) { files_ = std::move(files); }
-    /** Cached canonical paths for optional favorite markers; never read the filesystem when painting. */
-    void setFavoritePaths(const StringArray& paths);
-    [[nodiscard]] bool isFavoriteAtRow(int row) const;
     void setDeleteSection(DeleteSection* delete_section) { delete_section_ = delete_section; }
 
   private:
     Array<File> files_;
-    std::set<String> favorite_paths_;
-    bool show_favorites_ = false;
     Listener* listener_;
     bool sort_ascending_;
     DeleteSection* delete_section_;

@@ -24,7 +24,6 @@
 #include "fonts.h"
 #include "helmBoy_common.h"
 #include "load_save.h"
-#include "preset_catalog.h"
 #include "synth_gui_interface.h"
 #include "text_look_and_feel.h"
 
@@ -258,13 +257,8 @@ void SaveSection::save() {
     return;
 
   File save_file = folder.getChildFile(patch_name);
-  File written_file;
-  if (!parent->getSynth()->saveToFile(save_file, author_->getText(), &written_file)) {
-    AlertWindow::showMessageBoxAsync(AlertWindow::WarningIcon, TRANS("Save Failed"),
-        TRANS("The patch could not be saved. Your edits have been retained."));
-    return;
-  }
-  save_file = written_file;
+  parent->getSynth()->setAuthor(author_->getText());
+  (void)parent->getSynth()->saveToFile(save_file);
 
   patch_name_->clear();
   setVisible(false);
@@ -281,8 +275,6 @@ void SaveSection::createNewBank() {
   File new_bank = banks_dir.getChildFile(bank_name);
   if (!new_bank.exists())
     new_bank.createDirectory();
-  if (new_bank.isDirectory())
-    PresetCatalog::instance().updateDirectory(new_bank);
 
   add_bank_name_->clear();
 
@@ -305,8 +297,6 @@ void SaveSection::createNewFolder() {
   File new_folder = bank_dir.getChildFile(folder_name);
   if (!new_folder.exists())
     new_folder.createDirectory();
-  if (new_folder.isDirectory())
-    PresetCatalog::instance().updateDirectory(new_folder);
 
   add_folder_name_->clear();
 

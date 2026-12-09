@@ -69,12 +69,12 @@
       {
         "source": "mod_wheel",
         "destination": "ring_modulation",
-        "amount": 0.23
+        "amount": 0.23000000000000004
       },
       {
         "source": "velocity",
         "destination": "sub_volume",
-        "amount": 0.17
+        "amount": 0.16999999999999998
       },
       {
         "source": "poly_aftertouch",
@@ -84,12 +84,12 @@
       {
         "source": "channel_aftertouch",
         "destination": "cross_modulation",
-        "amount": 0.115
+        "amount": 0.11500000000000002
       },
       {
         "source": "mono_lfo_1",
         "destination": "osc_2_tune",
-        "amount": 0.115
+        "amount": 0.11500000000000002
       },
       {
         "source": "random",
@@ -102,14 +102,5 @@
   "author": "HelmBoy Generated",
   "patch_name": "Chiron Distant Radio Bloom",
   "folder_name": "SFX",
-  "synth_version": "1.1.1",
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "chiron"
-      ],
-      "comment": ""
-    }
-  }
+  "synth_version": "1.1.1"
 }

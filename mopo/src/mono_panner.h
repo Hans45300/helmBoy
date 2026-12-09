@@ -27,6 +27,7 @@
 #define MONO_PANNER_H
 
 #include "processor.h"
+#include <xsimd/xsimd.hpp>
 
 namespace mopo {
 

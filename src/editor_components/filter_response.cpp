@@ -64,13 +64,11 @@ void FilterResponse::paintBackground(Graphics& g) {
   // Fond de la grille d'affichage de la courbe de filtre
   g.fillAll(Colour(Colors::Color_ff424242));
   // Quadrillage de la grille d'affichage de la courbe de filtre
-  /*
   g.setColour(Colour(Colors::Color_ff4a4a4a));
   for (int x = 0; x < getWidth(); x += GRID_CELL_WIDTH)
     g.drawLine(x, 0, x, getHeight());
   for (int y = 0; y < getHeight(); y += GRID_CELL_WIDTH)
     g.drawLine(0, y, getWidth(), y);
-  */
 }
 
 void FilterResponse::paint(Graphics& g) {
@@ -82,11 +80,11 @@ void FilterResponse::paint(Graphics& g) {
 
   shadow.drawForPath(g, base_filter_response_path_);
 
-  Colors::setGradient(g, Colors::referenceGradient, getLocalBounds().toFloat(), true);
+  g.setColour(Colors::graph_fill);
   g.fillPath(base_filter_response_path_);
 
   if (active_)
-    g.setColour(Colors::audio);
+    g.setColour(Colors::modulation);
   else
     g.setColour(Colors::graph_disable);
 
@@ -94,21 +92,10 @@ void FilterResponse::paint(Graphics& g) {
   PathStrokeType stroke(line_width, PathStrokeType::beveled, PathStrokeType::rounded);
   g.strokePath(base_filter_response_path_, stroke);
 
-  if (effective_shape_differs_)
-  {
-    auto bounds = getLocalBounds().toFloat();
-
-    // 1. Remplissage translucide sous la courbe de réponse du filtre
-    auto fill_gradient = Colors::audioGradient;
-    fill_gradient.point1 = bounds.getTopLeft();
-    fill_gradient.point2 = bounds.getBottomLeft();
-    fill_gradient.multiplyOpacity(0.5f); // Conserve votre transparence à 50 %
-
-    g.setGradientFill(fill_gradient);
+  if (effective_shape_differs_) {
+    g.setColour(Colors::modulation.withAlpha(0.5f));
     g.fillPath(filter_response_path_);
-
-    // 2. Dessin de la courbe parfaitement opaque par-dessus (contraste renforcé)
-    Colors::setGradient(g, Colors::vibrantAudioGradient, bounds, true);
+    g.setColour(Colors::modulation);
     g.strokePath(filter_response_path_, stroke);
   }
 }

@@ -25,23 +25,22 @@
 #include <JuceHeader.h>
 
 /*
- * Systï¿½me de couleurs rationalisï¿½ HelmBoy
+ * Système de couleurs rationalisé HelmBoy
  * =======================================
  *
  * Philosophie :
- * - Palette FROIDE : Bleu de rï¿½fï¿½rence #03a9f4 et ses variations (audio, sï¿½lections)
- * - Palette CHAUDE : Orange de rï¿½fï¿½rence #ff7043 et ses variations (logos, ï¿½tats actifs)
- * - Gris NEUTRES : Conservï¿½s pour fonds, textes et interfaces (stabilitï¿½ visuelle)
+ * - Palette FROIDE : Bleu de référence #03a9f4 et ses variations (audio, sélections)
+ * - Palette CHAUDE : Orange de référence #ff7043 et ses variations (logos, états actifs)
+ * - Gris NEUTRES : Conservés pour fonds, textes et interfaces (stabilité visuelle)
  *
  * Cette approche garantit :
- * - Cohï¿½rence visuelle par familles de couleurs
- * - Lisibilitï¿½ prï¿½servï¿½e avec les gris neutres
- * - Hiï¿½rarchie claire : froid=fonctionnel, chaud=actif/important
+ * - Cohérence visuelle par familles de couleurs
+ * - Lisibilité préservée avec les gris neutres
+ * - Hiérarchie claire : froid=fonctionnel, chaud=actif/important
  */
 
 class Colors {
   public:
-    Colors() = delete;
 
     static const Colour amethyst;
     static const Colour sapphire;
@@ -49,7 +48,6 @@ class Colors {
     static const Colour topaze;
     static const Colour orange;
     static const Colour ruby;
-    static const Colour darkRed;
     /** @brief Return the shared linear-slider gradient colour at position 0..1. */
     static Colour getSliderGradientColour(float position);
 
@@ -61,13 +59,11 @@ class Colors {
     static const Colour control_label_text;
     static const Colour info_background;
     static const Colour overlay_screen;
-    static const Colour sliderModulation;
 
-        // === Couleurs des signaux audio et modulation ===
-        static const Colour audio; // Bleu principal - signaux audio
-    static const Colour audio_highlight;
-    static const Colour modulation;
-    static const Colour modulation_highlight;
+    // === Couleurs des signaux audio et modulation ===
+    // Palette froide basée sur le bleu de référence #03a9f4
+    static const Colour audio;           // Bleu principal - signaux audio
+    static const Colour modulation;      // Cyan - modulation (variation froide)
     static const Colour graph_disable;   // Gris neutre
     static const Colour graph_fill;      // Gris neutre
 
@@ -91,19 +87,19 @@ class Colors {
     static const Colour slider_track_fill;
 
     // === Couleurs de texte et composants texte ===
-    // Gris neutres conservï¿½s + variations bleues pour sï¿½lections
+    // Gris neutres conservés + variations bleues pour sélections
     static const Colour combo_arrow;
     static const Colour combo_outline;
     static const Colour label_text;
     static const Colour list_text;
     static const Colour text_background;
     static const Colour text_background_highlighted;
-    static const Colour text_selection;        // Bleu foncï¿½ (variation de rï¿½fï¿½rence)
-    static const Colour text_selection_browser; // Bleu intermï¿½diaire (variation de rï¿½fï¿½rence)
+    static const Colour text_selection;        // Bleu foncé (variation de référence)
+    static const Colour text_selection_browser; // Bleu intermédiaire (variation de référence)
 
     // === HelmBoyGraphics couleurs ===
-    // Palette d'accents pour logos et ï¿½lï¿½ments visuels
-    static const Colour helm_primary_accent;    // Accent principal (logos, ï¿½lï¿½ments importants)
+    // Palette d'accents pour logos et éléments visuels
+    static const Colour helm_primary_accent;    // Accent principal (logos, éléments importants)
     static const Colour helm_secondary_accent;  // Accent secondaire (variations)
     static const Colour helm_tertiary_accent;   // Accent tertiaire (nuances)
 
@@ -118,7 +114,7 @@ class Colors {
     static const Colour highlight_overlay;
     static const Colour lowlight_overlay;
 
-    // === Couleurs supplï¿½mentaires pour sliders et composants ===
+    // === Couleurs supplémentaires pour sliders et composants ===
     static const Colour button_background_light;
     static const Colour button_background_dark;
     static const Colour button_border;
@@ -128,7 +124,7 @@ class Colors {
     static const Colour text_button_down;
     static const Colour grid_full_white;
 
-    // === Couleurs supplï¿½mentaires rï¿½siduelles, regroupï¿½es d'aprï¿½s leurs valeurs ===
+    // === Couleurs supplémentaires résiduelles, regroupées d'après leurs valeurs ===
     static const Colour Color_00000000;
     static const Colour Color_08ffffff;
     static const Colour Color_11ffffff;
@@ -172,33 +168,10 @@ class Colors {
     static const Colour Color_ffffd740;
     static const Colour Color_ffffffff;
 
-    static const Colour sliderBase;
-    static const Colour sliderMax;
-
-    enum class GradientDirection
+  private:
+    Colors()
     {
-      Vertical,  // De haut (startColour) vers le bas (endColour)
-      Horizontal // De droite (startColour) vers la gauche (endColour) - ou inversement
-    };
-
-    static juce::ColourGradient createBaseGradient(
-        juce::Colour maxColour,
-        juce::Colour baseColour,
-        bool addVibrantMidpoint);
-
-    const static juce::ColourGradient audioGradient;
-    const static juce::ColourGradient modulationGradient;
-    const static juce::ColourGradient vibrantAudioGradient;
-    const static juce::ColourGradient vibrantModulationGradient;
-    static const juce::ColourGradient referenceGradient;
-    static const juce::ColourGradient bipolarReferenceGradient;
-
-    static void setGradient(juce::Graphics &g,
-                            const juce::ColourGradient &baseGradient,
-                            juce::Rectangle<float> bounds,
-                            bool isVertical = true);
-
-  private :
+    }
 };
 
 #endif // COLORS_H

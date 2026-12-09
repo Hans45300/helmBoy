@@ -18,7 +18,7 @@
     "osc_1_unison_voices": 3,
     "osc_2_unison_voices": 1,
     "osc_1_unison_detune": 14.51,
-    "osc_2_unison_detune": 8.539999999999999,
+    "osc_2_unison_detune": 8.54,
     "osc_1_transpose": 0,
     "osc_2_transpose": 12,
     "osc_1_tune": 0.128,
@@ -32,7 +32,7 @@
     "osc_feedback_tune": -0.085,
     "osc_2_feedback_tune": 0.028,
     "sub_noise_feedback_tune": 0.046,
-    "cutoff": 91.980000000000004,
+    "cutoff": 91.98,
     "resonance": 0.5448,
     "filter_on": 1,
     "filter_style": 0,
@@ -47,7 +47,7 @@
     "fil_decay": 0.2775,
     "fil_sustain": 0.4147,
     "fil_release": 0.1426,
-    "fil_env_depth": 22.719999999999999,
+    "fil_env_depth": 22.72,
     "chorus_on": 1,
     "chorus_mix": 0.6713,
     "chorus_depth": 0.7693,
@@ -138,14 +138,5 @@
         "amount": -0.0823
       }
     ]
-  },
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "kronos"
-      ],
-      "comment": ""
-    }
   }
 }

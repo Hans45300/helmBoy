@@ -32,7 +32,7 @@
     "osc_feedback_tune": -0.111,
     "osc_2_feedback_tune": -0.075,
     "sub_noise_feedback_tune": 0.007,
-    "cutoff": 81.299999999999997,
+    "cutoff": 81.3,
     "resonance": 0.1787,
     "filter_on": 1,
     "filter_style": 1,
@@ -71,7 +71,7 @@
     "reverb_freeze_mode": 0,
     "distortion_on": 0,
     "distortion_type": 3,
-    "distortion_drive": 8.210000000000001,
+    "distortion_drive": 8.21,
     "distortion_mix": 0.55,
     "polyphony": 1,
     "legato": 1,
@@ -143,14 +143,5 @@
         "amount": 1.9947
       }
     ]
-  },
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "kronos"
-      ],
-      "comment": ""
-    }
   }
 }

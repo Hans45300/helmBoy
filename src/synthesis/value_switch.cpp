@@ -29,7 +29,7 @@ namespace mopo {
  * @brief A lightweight switch/value multiplexer that routes one of several input buffers to an output.
  */
 
-  ValueSwitch::ValueSwitch(double value) : cr::Value(value) {
+  ValueSwitch::ValueSwitch(mopo_float value) : cr::Value(value) {
     while (numOutputs() < ValueSwitch::kNumOutputs)
       addOutput();
 
@@ -42,7 +42,7 @@ namespace mopo {
     cr::Value::destroy();
   }
 
-  void ValueSwitch::set(double value) {
+  void ValueSwitch::set(mopo_float value) {
     cr::Value::set(value);
     setSource(value);
   }

@@ -26,7 +26,6 @@
 #include <memory>
 #include <optional>
 #include "load_save.h"
-#include "preset_catalog.h"
 #include "startup.h"
 #include "startup_trace.h"
 #include "synth_gui_interface.h"
@@ -39,8 +38,8 @@ constexpr int kGuiNotificationIntervalMs = 30;
 constexpr int kEffectResetFadeMilliseconds = 10;
 
 #if HELMBOY_DEBUG_AUDIO_LEVELS
-float computeStereoPeak(std::span<const double> left,
-                        std::span<const double> right) {
+float computeStereoPeak(std::span<const mopo::mopo_float> left,
+                        std::span<const mopo::mopo_float> right) {
   float peak = 0.0f;
   int samples = static_cast<int>(left.size());
   for (int i = 0; i < samples; ++i) {
@@ -66,10 +65,8 @@ SynthBase::SynthBase() try {
 
   last_played_note_ = 0.0;
   last_num_pressed_.store(0, std::memory_order_release);
-  std::fill_n(output_memory_left_, 2 * mopo::MEMORY_RESOLUTION, 0.0f);
-  std::fill_n(output_memory_right_, 2 * mopo::MEMORY_RESOLUTION, 0.0f);
-  std::fill_n(output_memory_write_left_, 2 * mopo::MEMORY_RESOLUTION, 0.0f);
-  std::fill_n(output_memory_write_right_, 2 * mopo::MEMORY_RESOLUTION, 0.0f);
+  memset(output_memory_, 0, 2 * mopo::MEMORY_RESOLUTION * sizeof(float));
+  memset(output_memory_write_, 0, 2 * mopo::MEMORY_RESOLUTION * sizeof(float));
   memory_reset_period_ = mopo::MEMORY_RESOLUTION;
   memory_input_offset_ = 0;
   memory_index_ = 0;
@@ -156,7 +153,7 @@ bool SynthBase::ensureGuiPreflight() {
   return true;
 }
 
-void SynthBase::valueChanged(const std::string& name, double value) {
+void SynthBase::valueChanged(const std::string& name, mopo::mopo_float value) {
   GuiControlTable* table = gui_control_table_.load(std::memory_order_acquire);
   if (table == nullptr)
     return;
@@ -168,7 +165,7 @@ void SynthBase::valueChanged(const std::string& name, double value) {
   value_change_queue_.enqueue(table->notifications[index->second], value);
 }
 
-void SynthBase::valueChangedInternal(const std::string& name, double value) {
+void SynthBase::valueChangedInternal(const std::string& name, mopo::mopo_float value) {
   clearParameterEditHistoryOnMessageThread();
   recordParameterEditValue(name, value);
   valueChanged(name, value);
@@ -198,7 +195,7 @@ void SynthBase::beginParameterEditGesture(std::string_view name) {
 
   if (active_parameter_edits_[parameter_index].active)
     return;
-  const double start_value = table->values[parameter_index].load(std::memory_order_acquire);
+  const mopo::mopo_float start_value = table->values[parameter_index].load(std::memory_order_acquire);
   active_parameter_edits_[parameter_index] = { true, start_value, start_value };
 }
 
@@ -210,7 +207,7 @@ void SynthBase::endParameterEditGesture(std::string_view name) {
   finishParameterEdit(std::string(name));
 }
 
-void SynthBase::valueChangedThroughMidi(const std::string& name, double value) {
+void SynthBase::valueChangedThroughMidi(const std::string& name, mopo::mopo_float value) {
   auto control_it = controls_.find(name);
   if (control_it == controls_.end() || control_it->second == nullptr)
     return;
@@ -225,7 +222,7 @@ void SynthBase::patchChangedThroughMidi(File patch) {
   requestGuiRefresh(true);
 }
 
-void SynthBase::valueChangedExternal(const std::string& name, double value) {
+void SynthBase::valueChangedExternal(const std::string& name, mopo::mopo_float value) {
   GuiControlTable* table = gui_control_table_.load(std::memory_order_acquire);
   if (table == nullptr)
     return;
@@ -243,7 +240,7 @@ void SynthBase::valueChangedExternal(const std::string& name, double value) {
 
 void SynthBase::changeModulationAmount(const std::string& source,
                                        const std::string& destination,
-                                       double amount) {
+                                       mopo::mopo_float amount) {
   auto connection_opt = getConnection(source, destination);
   mopo::ModulationConnection* connection = connection_opt.value_or(nullptr);
 
@@ -264,7 +261,7 @@ std::optional<mopo::ModulationConnection*> SynthBase::getConnection(const std::s
 }
 
 void SynthBase::setModulationAmount(mopo::ModulationConnection* connection,
-                                    double amount) {
+                                    mopo::mopo_float amount) {
   const ScopedLock state_lock(getCriticalSection());
   if (connection == nullptr) {
     Logger::writeToLog("[Preset Load] Ignored modulation with null connection.");
@@ -289,7 +286,7 @@ void SynthBase::setModulationAmount(mopo::ModulationConnection* connection,
 
     const mopo::ValueDetails& destination =
         mopo::Parameters::getDetails(connection->destination);
-    const double clamped_amount =
+    const mopo::mopo_float clamped_amount =
         mopo::clampModulationAmount(destination, amount);
     if (clamped_amount != amount) {
       Logger::writeToLog("[Modulation] Clamped '" + String(connection->source) + " -> " +
@@ -365,7 +362,6 @@ mopo::Output* SynthBase::getModSource(const std::string& name) {
 }
 
 var SynthBase::saveToVar(String author) {
-  const ScopedLock lock(getCriticalSection());
   save_info_["author"] = author;
   return LoadSave::stateToVar(this, save_info_, getCriticalSection());
 }
@@ -391,20 +387,12 @@ void SynthBase::loadFromVar(juce::var state) {
 
 bool SynthBase::loadFromFile(File patch) {
   var parsed_json_state;
-  if (LoadSave::readPresetFile(patch, parsed_json_state)) {
-    auto prepared = LoadSave::prepareState(std::move(parsed_json_state));
-    if (!prepared.valid)
-      return false;
+  if (patch.exists() && JSON::parse(patch.loadFileAsString(), parsed_json_state).wasOk()) {
     File parent = patch.getParentDirectory();
-    requestEffectResetTransition();
-    {
-      const ScopedLock lock(getCriticalSection());
-      LoadSave::applyPreparedState(this, save_info_, prepared);
-      active_file_ = patch;
-      save_info_["folder_name"] = parent.getFileNameWithoutExtension();
-      save_info_["patch_name"] = patch.getFileNameWithoutExtension();
-      resetParameterEditHistory();
-    }
+    loadFromVar(parsed_json_state);
+    active_file_ = patch;
+    setFolderName(parent.getFileNameWithoutExtension());
+    setPatchName(patch.getFileNameWithoutExtension());
 
     auto gui_interface = getGuiInterface();
     if (gui_interface.has_value()) {
@@ -422,64 +410,39 @@ bool SynthBase::exportToFile() {
   return gui_interface.has_value() && gui_interface.value()->showExportDialog();
 }
 
-bool SynthBase::saveToFile(File patch, std::optional<String> author, File* written_file) {
+bool SynthBase::saveToFile(File patch) {
   if (patch.getFileExtension() != String(mopo::PATCH_EXTENSION))
     patch = patch.withFileExtension(String(mopo::PATCH_EXTENSION));
 
-  const File parent = patch.getParentDirectory();
-  var snapshot;
-  uint64_t revision;
-  {
-    const ScopedLock lock(getCriticalSection());
-    revision = getPresetStateRevision();
-    auto metadata = save_info_;
-    if (author.has_value())
-      metadata["author"] = *author;
-    metadata["folder_name"] = parent.getFileNameWithoutExtension();
-    metadata["patch_name"] = patch.getFileNameWithoutExtension();
-    snapshot = LoadSave::stateToVar(this, metadata, getCriticalSection());
+  File parent = patch.getParentDirectory();
+  setFolderName(parent.getFileNameWithoutExtension());
+  setPatchName(patch.getFileNameWithoutExtension());
+
+  auto gui_interface = getGuiInterface();
+  if (gui_interface.has_value()) {
+    gui_interface.value()->updateFullGui();
+    gui_interface.value()->notifyFresh();
   }
-  if (PresetCatalog::writeJson(patch, snapshot)) {
-    bool current;
-    {
-      const ScopedLock lock(getCriticalSection());
-      current = revision == getPresetStateRevision();
-      if (current) {
-        active_file_ = patch;
-        save_info_["folder_name"] = parent.getFileNameWithoutExtension();
-        save_info_["patch_name"] = patch.getFileNameWithoutExtension();
-        save_info_["author"] = snapshot["author"].toString();
-        preset_metadata_dirty_.store(false);
-      }
-    }
-    if (written_file != nullptr)
-      *written_file = patch;
-    PresetCatalog::instance().update(patch);
-    auto gui_interface = getGuiInterface();
-    if (current && gui_interface.has_value()) {
-      gui_interface.value()->updateFullGui();
-      gui_interface.value()->notifyFresh();
-    }
+
+  if (patch.replaceWithText(JSON::toString(saveToVar(save_info_["author"])))) {
+    active_file_ = patch;
     return true;
   }
   return false;
 }
 
 bool SynthBase::saveToActiveFile() {
-  const auto file = getActiveFile();
-  if (!file.exists() || !file.hasWriteAccess())
+  if (!active_file_.exists() || !active_file_.hasWriteAccess())
     return false;
 
-  return saveToFile(file);
+  return saveToFile(active_file_);
 }
 
 void SynthBase::clearActiveFile() {
-  const ScopedLock lock(getCriticalSection());
   active_file_ = File();
 }
 
 void SynthBase::updateActiveFilePath(const File& previous_file, const File& new_file) {
-  const ScopedLock lock(getCriticalSection());
   if (active_file_ == previous_file)
     active_file_ = new_file;
 }
@@ -492,8 +455,8 @@ void SynthBase::processAudio(AudioSampleBuffer* buffer, int channels, int sample
 
   engine_.process();
 
-  auto engine_output_left = std::span<const double>(engine_.output(0)->buffer, samples);
-  auto engine_output_right = std::span<const double>(engine_.output(1)->buffer, samples);
+  auto engine_output_left = std::span<const mopo::mopo_float>(engine_.output(0)->buffer, samples);
+  auto engine_output_right = std::span<const mopo::mopo_float>(engine_.output(1)->buffer, samples);
   #include <xsimd/xsimd.hpp>
   using batch = xsimd::batch<float>;
   constexpr std::size_t simd_size = batch::size;
@@ -542,12 +505,12 @@ void SynthBase::processAudioSafe(AudioSampleBuffer* buffer, int channels, int sa
   helmboy::SafeAudioBuffer safe_buffer(*buffer);
 
   // Get engine output with bounds checking
-  auto engine_output_left = std::span<const double>(engine_.output(0)->buffer, samples);
-  auto engine_output_right = std::span<const double>(engine_.output(1)->buffer, samples);
+  auto engine_output_left = std::span<const mopo::mopo_float>(engine_.output(0)->buffer, samples);
+  auto engine_output_right = std::span<const mopo::mopo_float>(engine_.output(1)->buffer, samples);
   const EffectResetPhase reset_phase = effect_reset_phase_;
   const int reset_remaining = effect_reset_fade_remaining_samples_;
   const int reset_fade_total = effect_reset_fade_total_samples_;
-  const double reset_start_gain = effect_reset_output_gain_;
+  const mopo::mopo_float reset_start_gain = effect_reset_output_gain_;
 
 #if HELMBOY_DEBUG_AUDIO_LEVELS
   static int debug_block_count = 0;
@@ -585,12 +548,12 @@ void SynthBase::processAudioSafe(AudioSampleBuffer* buffer, int channels, int sa
     }
 
     if (reset_phase != EffectResetPhase::Idle) {
-      const double denominator = std::max(1, reset_remaining);
+      const mopo::mopo_float denominator = std::max(1, reset_remaining);
       for (int sample = 0; sample < samples; ++sample) {
         const int progressed = std::min(sample + 1, reset_remaining);
-        const double progress = static_cast<double>(progressed) /
+        const mopo::mopo_float progress = static_cast<mopo::mopo_float>(progressed) /
                                           denominator;
-        const double gain = reset_phase == EffectResetPhase::FadeOut
+        const mopo::mopo_float gain = reset_phase == EffectResetPhase::FadeOut
             ? reset_start_gain * (1.0 - progress)
             : reset_start_gain + (1.0 - reset_start_gain) * progress;
         processing_span[sample] *= static_cast<float>(gain);
@@ -601,7 +564,7 @@ void SynthBase::processAudioSafe(AudioSampleBuffer* buffer, int channels, int sa
   if (reset_phase == EffectResetPhase::FadeOut) {
     effect_reset_fade_remaining_samples_ = std::max(0, reset_remaining - samples);
     effect_reset_output_gain_ = reset_start_gain *
-        static_cast<double>(effect_reset_fade_remaining_samples_) /
+        static_cast<mopo::mopo_float>(effect_reset_fade_remaining_samples_) /
         std::max(1, reset_remaining);
     if (effect_reset_fade_remaining_samples_ == 0) {
       engine_.resetEffectState();
@@ -612,7 +575,7 @@ void SynthBase::processAudioSafe(AudioSampleBuffer* buffer, int channels, int sa
   }
   else if (reset_phase == EffectResetPhase::FadeIn) {
     effect_reset_fade_remaining_samples_ = std::max(0, reset_remaining - samples);
-    effect_reset_output_gain_ = 1.0 - static_cast<double>(
+    effect_reset_output_gain_ = 1.0 - static_cast<mopo::mopo_float>(
         effect_reset_fade_remaining_samples_) / std::max(1, reset_fade_total);
     if (effect_reset_fade_remaining_samples_ == 0) {
       effect_reset_output_gain_ = 1.0;
@@ -677,7 +640,7 @@ void SynthBase::processModulationChanges() {
   mopo::modulation_change change;
   while (getNextModulationChange(change)) {
     mopo::ModulationConnection* connection = change.first;
-    double amount = change.second;
+    mopo::mopo_float amount = change.second;
     connection->amount.set(amount);
 
     bool active = engine_.isModulationActive(connection);
@@ -688,8 +651,8 @@ void SynthBase::processModulationChanges() {
   }
 }
 
-void SynthBase::updateMemoryOutput(int samples, std::span<const double> left,
-                                                std::span<const double> right) {
+void SynthBase::updateMemoryOutput(int samples, std::span<const mopo::mopo_float> left,
+                                                std::span<const mopo::mopo_float> right) {
   if (samples <= 0)
     return;
 
@@ -700,16 +663,16 @@ void SynthBase::updateMemoryOutput(int samples, std::span<const double> left,
     visual_peaks_[1].store(static_cast<float>(visual_peak_source_->buffer[1]), std::memory_order_relaxed);
   }
 
-  double last_played = std::max(engine_.getLastActiveNote(), OUTPUT_WINDOW_MIN_NOTE);
+  mopo::mopo_float last_played = std::max(engine_.getLastActiveNote(), OUTPUT_WINDOW_MIN_NOTE);
   int num_pressed = engine_.getPressedNotes().size();
   int output_inc = std::max<int>(1, engine_.getSampleRate() / mopo::MEMORY_SAMPLE_RATE);
 
-  double current_last_played_note = last_played_note_.load(std::memory_order_acquire);
+  mopo::mopo_float current_last_played_note = last_played_note_.load(std::memory_order_acquire);
   if (last_played && (current_last_played_note != last_played || num_pressed > last_num_pressed_.load(std::memory_order_acquire))) {
     last_played_note_.store(last_played, std::memory_order_release);
 
-    double frequency = mopo::utils::midiNoteToFrequency(last_played);
-    double period = engine_.getSampleRate() / frequency;
+    mopo::mopo_float frequency = mopo::utils::midiNoteToFrequency(last_played);
+    mopo::mopo_float period = engine_.getSampleRate() / frequency;
     int window_length = output_inc * mopo::MEMORY_RESOLUTION;
 
     memory_reset_period_ = period;
@@ -723,7 +686,7 @@ void SynthBase::updateMemoryOutput(int samples, std::span<const double> left,
   last_num_pressed_.store(num_pressed, std::memory_order_release);
 
   // Load atomics into local temporaries for arithmetic in the audio loop
-  double local_input_offset = memory_input_offset_.load(std::memory_order_acquire);
+  mopo::mopo_float local_input_offset = memory_input_offset_.load(std::memory_order_acquire);
   int local_memory_index = memory_index_.load(std::memory_order_acquire);
 
   for (; local_input_offset < samples; local_input_offset += output_inc) {
@@ -733,10 +696,7 @@ void SynthBase::updateMemoryOutput(int samples, std::span<const double> left,
     MOPO_ASSERT(input_index < samples);
     MOPO_ASSERT(local_memory_index >= 0);
     MOPO_ASSERT(local_memory_index < 2 * mopo::MEMORY_RESOLUTION);
-
-    output_memory_write_left_[local_memory_index] = left[input_index];
-    output_memory_write_right_[local_memory_index] = right[input_index];
-    local_memory_index++;
+    output_memory_write_[local_memory_index++] = (left[input_index] + right[input_index]) / 2.0;
 
     if (local_memory_index * output_inc >= memory_reset_period_) {
       local_input_offset += memory_reset_period_ - local_memory_index * output_inc;
@@ -781,90 +741,6 @@ void SynthBase::setFolderName(String folder_name) {
   save_info_["folder_name"] = folder_name;
 }
 
-void SynthBase::setPresetTags(StringArray tags) {
-  setPresetTagsForRevision(std::move(tags), getPresetStateRevision());
-}
-
-bool SynthBase::setPresetTagsForRevision(StringArray tags, uint64_t revision) {
-  const auto metadata = LoadSave::withPresetMetadata(var(new DynamicObject()), tags, {});
-  const auto normalized = LoadSave::getPresetTags(metadata).joinIntoString(",");
-  {
-    const ScopedLock lock(getCriticalSection());
-    if (getPresetStateRevision() != revision || !canEditPresetMetadata())
-      return false;
-    if (save_info_["preset_tags"] == normalized)
-      return true;
-    save_info_["preset_tags"] = normalized;
-    preset_metadata_dirty_.store(true);
-  }
-  notifyPresetMetadataChanged();
-  return true;
-}
-
-void SynthBase::setPresetComment(String comment) {
-  setPresetCommentForRevision(std::move(comment), getPresetStateRevision());
-}
-
-bool SynthBase::setPresetCommentForRevision(String comment, uint64_t revision) {
-  const String normalized = comment.trim().substring(0, 512).trimEnd();
-  {
-    const ScopedLock lock(getCriticalSection());
-    if (getPresetStateRevision() != revision || !canEditPresetMetadata())
-      return false;
-    if (save_info_["preset_comment"] == normalized)
-      return true;
-    save_info_["preset_comment"] = normalized;
-    preset_metadata_dirty_.store(true);
-  }
-  notifyPresetMetadataChanged();
-  return true;
-}
-
-bool SynthBase::canEditPresetMetadata() {
-  const ScopedLock lock(getCriticalSection());
-  var properties;
-  JSON::parse(save_info_["preset_properties"], properties);
-  const var metadata = properties["metadata"]["helmboy"].isObject()
-      ? properties["metadata"]["helmboy"] : properties["helmboy_metadata"];
-  return !metadata.isObject()
-      || (metadata["version"].isInt() && static_cast<int>(metadata["version"]) == 1);
-}
-
-void SynthBase::resetPresetMetadata() {
-  const ScopedLock lock(getCriticalSection());
-  save_info_["preset_tags"] = "";
-  save_info_["preset_comment"] = "";
-  save_info_["preset_properties"] = "";
-  save_info_["preset_original_settings"] = "";
-  presetStateLoaded();
-}
-
-StringArray SynthBase::getPresetTags() {
-  const ScopedLock lock(getCriticalSection());
-  StringArray tags;
-  const String raw = save_info_["preset_tags"];
-  if (raw.isEmpty())
-    return tags;
-
-  for (const auto& segment : StringArray::fromTokens(raw, ",", "")) {
-    const String trimmed = segment.trim();
-    if (trimmed.isEmpty())
-      continue;
-    const String normalized = trimmed.toLowerCase();
-    if (!tags.contains(normalized))
-      tags.add(normalized);
-  }
-  return tags;
-}
-
-String SynthBase::getPresetComment() {
-  const ScopedLock lock(getCriticalSection());
-  String comment = save_info_["preset_comment"];
-  if (comment.isEmpty())
-    return {};
-  return comment.trim();
-}
-
 String SynthBase::getAuthor() {
   const ScopedLock lock(getCriticalSection());
   return save_info_["author"];
@@ -889,7 +765,7 @@ SynthGuiStateSnapshot SynthBase::captureGuiStateSnapshot() {
     for (const auto& [name, control] : controls_) {
       if (control == nullptr)
         continue;
-      double value = control->value();
+      mopo::mopo_float value = control->value();
       if (table != nullptr) {
         const auto index = table->indices.find(name);
         if (index != table->indices.end())
@@ -958,7 +834,7 @@ void SynthBase::applyParameterSnapshot(const SynthGuiStateSnapshot& snapshot) {
   resetParameterEditHistory();
 }
 
-void SynthBase::recordParameterEditValue(const std::string& name, double value) {
+void SynthBase::recordParameterEditValue(const std::string& name, mopo::mopo_float value) {
   if (suppress_history_recording_)
     return;
 
@@ -980,7 +856,7 @@ void SynthBase::recordParameterEditValue(const std::string& name, double value) 
     return;
   }
 
-  const double previous = table->values[index].load(std::memory_order_acquire);
+  const mopo::mopo_float previous = table->values[index].load(std::memory_order_acquire);
   if (edit_history_.append(index, previous, value))
     updateUndoRedoAvailability();
 }
@@ -1031,7 +907,7 @@ void SynthBase::clearParameterEditHistoryOnMessageThread() {
 }
 
 void SynthBase::applyParameterEditStep(const helmboy::ParameterEditHistory::Step& step,
-                                       double value) {
+                                       mopo::mopo_float value) {
   GuiControlTable* table = gui_control_table_.load(std::memory_order_acquire);
   if (table == nullptr || step.parameter_index >= table->names.size())
     return;
@@ -1083,7 +959,7 @@ void SynthBase::updateUndoRedoAvailability() {
 }
 
 void SynthBase::rememberControlSnapshotValue(const std::string& name,
-                                             double value) {
+                                             mopo::mopo_float value) {
   GuiControlTable* table = gui_control_table_.load(std::memory_order_acquire);
   if (table == nullptr)
     return;
@@ -1092,7 +968,7 @@ void SynthBase::rememberControlSnapshotValue(const std::string& name,
     table->values[index->second].store(value, std::memory_order_release);
 }
 
-const std::atomic<double>* SynthBase::getControlSnapshot(const std::string& name) const {
+const std::atomic<mopo::mopo_float>* SynthBase::getControlSnapshot(const std::string& name) const {
   const GuiControlTable* table = gui_control_table_.load(std::memory_order_acquire);
   if (table == nullptr)
     return nullptr;
@@ -1125,7 +1001,7 @@ SynthBase::GuiControlTable::GuiControlTable(const mopo::control_map& controls) {
     names.push_back(control.first);
 
   const size_t count = names.size();
-  values = std::make_unique<std::atomic<double>[]>(count);
+  values = std::make_unique<std::atomic<mopo::mopo_float>[]>(count);
   dirty = std::make_unique<std::atomic<bool>[]>(count);
   notifications = std::make_unique<helmboy::ParameterChangeQueue::Slot[]>(count);
   indices.reserve(count);
@@ -1215,7 +1091,7 @@ void SynthBase::publishVisualTelemetry() {
 }
 
 // Real-time safe: no allocation, no lock, no message posting.
-void SynthBase::queueGuiControlChange(const std::string& name, double value) {
+void SynthBase::queueGuiControlChange(const std::string& name, mopo::mopo_float value) {
   if (!gui_updates_enabled_.load(std::memory_order_acquire))
     return;
 
@@ -1256,7 +1132,7 @@ void SynthBase::deliverGuiNotifications() {
 
   clearParameterEditHistoryOnMessageThread();
 
-  std::vector<std::pair<const std::string*, double>> changes;
+  std::vector<std::pair<const std::string*, mopo::mopo_float>> changes;
   if (gui_changes_pending_.exchange(false, std::memory_order_acq_rel)) {
     GuiControlTable* table = gui_control_table_.load(std::memory_order_acquire);
     if (table != nullptr) {
@@ -1288,22 +1164,18 @@ void SynthBase::deliverGuiNotifications() {
     gui_interface.value()->notifyChange();
 }
 
-void SynthBase::publishOutputMemory() {
-  if (!output_memory_busy_.test_and_set(std::memory_order_acquire)) {
-    std::copy_n(output_memory_write_left_, 2 * mopo::MEMORY_RESOLUTION, output_memory_left_);
-    std::copy_n(output_memory_write_right_, 2 * mopo::MEMORY_RESOLUTION, output_memory_right_);
-    output_memory_busy_.clear(std::memory_order_release);
-  }
-}
-
-bool SynthBase::copyOutputMemory(std::span<float> destination_left, std::span<float> destination_right) {
-  if (destination_left.size() < 2 * mopo::MEMORY_RESOLUTION ||
-      destination_right.size() < 2 * mopo::MEMORY_RESOLUTION ||
+bool SynthBase::copyOutputMemory(std::span<float> destination) {
+  if (destination.size() < 2 * mopo::MEMORY_RESOLUTION ||
       output_memory_busy_.test_and_set(std::memory_order_acquire))
     return false;
-
-  std::copy_n(output_memory_left_, 2 * mopo::MEMORY_RESOLUTION, destination_left.data());
-  std::copy_n(output_memory_right_, 2 * mopo::MEMORY_RESOLUTION, destination_right.data());
+  std::copy_n(output_memory_, 2 * mopo::MEMORY_RESOLUTION, destination.data());
   output_memory_busy_.clear(std::memory_order_release);
   return true;
+}
+
+void SynthBase::publishOutputMemory() {
+  if (!output_memory_busy_.test_and_set(std::memory_order_acquire)) {
+    std::copy_n(output_memory_write_, 2 * mopo::MEMORY_RESOLUTION, output_memory_);
+    output_memory_busy_.clear(std::memory_order_release);
+  }
 }

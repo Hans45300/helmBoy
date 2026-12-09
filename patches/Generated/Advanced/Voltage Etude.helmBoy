@@ -47,9 +47,9 @@
         "source": "step_sequencer"
       },
       {
-        "amount": 65.0,
+        "amount": 14.0,
         "destination": "cutoff",
-        "source": "step_sequencer"
+        "source": "step_sequencer_step"
       }
     ]
   },

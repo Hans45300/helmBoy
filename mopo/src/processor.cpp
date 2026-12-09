@@ -5,35 +5,34 @@
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This work is based on bepzi's Helm project, <https://github.com>,
- * itself based on Matt Tytel's Helm <https://tytel.org>
+ * This work is based on bepzi's Helm project, <https://github.com/bepzi/helm>,
+ * itself based on Matt Tytel's Helm <https://tytel.org/helm/>
  *
  * mopo is distributed in the hope that it will be useful,
+
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with mopo.  If not, see <http://gnu.org>.
+ * along with mopo.  If not, see <http://www.gnu.org/licenses/>.
  */
 
 #include "processor.h"
+
+#include "feedback.h"
 #include "processor_router.h"
-#include <iostream>
 
 namespace mopo {
 
   const Output Processor::null_source_;
 
   Processor::Processor(int num_inputs, int num_outputs, bool control_rate) :
-      sample_rate_(DEFAULT_SAMPLE_RATE),
-      buffer_size_(DEFAULT_BUFFER_SIZE),
+      sample_rate_(DEFAULT_SAMPLE_RATE), buffer_size_(DEFAULT_BUFFER_SIZE),
       samples_to_process_(DEFAULT_BUFFER_SIZE),
-      control_rate_(control_rate),
-      enabled_(new bool(true)),
-      inputs_(new std::vector<Input*>()),
-      outputs_(new std::vector<Output*>()),
-      router_(nullptr) {
+      control_rate_(control_rate), enabled_(new bool(true)),
+      inputs_(new std::vector<Input*>()), outputs_(new std::vector<Output*>()),
+      router_(0) {
 
     setControlRate(control_rate);
     for (int i = 0; i < num_inputs; ++i)
@@ -46,32 +45,20 @@ namespace mopo {
   void Processor::destroy() {
     for (auto* input : owned_inputs_)
       delete input;
-    owned_inputs_.clear();
 
     for (auto* output : owned_outputs_)
       delete output;
-    owned_outputs_.clear();
 
     delete inputs_;
-    inputs_ = nullptr;
-
     delete outputs_;
-    outputs_ = nullptr;
-
     delete enabled_;
-    enabled_ = nullptr;
   }
 
   bool Processor::inputMatchesBufferSize(int input) {
-    if (input < 0 || static_cast<std::size_t>(input) >= inputs_->size())
+    if (input >= inputs_->size())
       return false;
 
-    const Input* in = (*inputs_)[static_cast<std::size_t>(input)];
-    if (!in || !in->source)
-      return false;
-
-    return in->source->buffer_size == 1 ||
-           in->source->buffer_size >= buffer_size_;
+    return inputs_->at(input)->source->buffer_size >= buffer_size_;
   }
 
   bool Processor::isPolyphonic() const {
@@ -87,12 +74,12 @@ namespace mopo {
   void Processor::plug(const Output* source, unsigned int input_index) {
     MOPO_ASSERT(input_index < inputs_->size());
     MOPO_ASSERT(source);
-    MOPO_ASSERT((*inputs_)[input_index]);
+    MOPO_ASSERT(inputs_->at(input_index));
 
-    (*inputs_)[input_index]->source = source;
+    inputs_->at(input_index)->source = source;
 
     if (router_)
-      router_->connect(this, source, static_cast<int>(input_index));
+      router_->connect(this, source, input_index);
   }
 
   void Processor::plug(const Processor* source) {
@@ -100,15 +87,14 @@ namespace mopo {
   }
 
   void Processor::plug(const Processor* source, unsigned int input_index) {
-    MOPO_ASSERT(source);
     plug(source->output(), input_index);
   }
 
   void Processor::plugNext(const Output* source) {
-    for (std::size_t i = 0; i < inputs_->size(); ++i) {
-      Input* input = (*inputs_)[i];
+    for (size_t i = 0; i < inputs_->size(); ++i) {
+      Input* input = inputs_->at(i);
       if (input && input->source == &Processor::null_source_) {
-        plug(source, static_cast<unsigned int>(i));
+        plug(source, i);
         return;
       }
     }
@@ -121,22 +107,21 @@ namespace mopo {
   }
 
   void Processor::plugNext(const Processor* source) {
-    MOPO_ASSERT(source);
     plugNext(source->output());
   }
 
   int Processor::connectedInputs() {
     int count = 0;
     for (const auto* input : *inputs_) {
-      if (input && input->source && input->source != &Processor::null_source_)
-        ++count;
+      if (input && input->source != &Processor::null_source_)
+        count++;
     }
     return count;
   }
 
   void Processor::unplugIndex(unsigned int input_index) {
-    if (input_index < inputs_->size() && (*inputs_)[input_index])
-      (*inputs_)[input_index]->source = &Processor::null_source_;
+    if (inputs_->at(input_index))
+      inputs_->at(input_index)->source = &Processor::null_source_;
   }
 
   void Processor::unplug(const Output* source) {
@@ -150,21 +135,18 @@ namespace mopo {
   }
 
   void Processor::unplug(const Processor* source) {
-    if (!source)
-      return;
-
     if (router_) {
       for (int i = 0; i < source->numOutputs(); ++i)
-        router_->disconnect(this, source->output(static_cast<unsigned int>(i)));
+        router_->disconnect(this, source->output(i));
     }
     for (auto* input : *inputs_) {
-      if (input && input->source && input->source->owner == source)
+      if (input && input->source->owner == source)
         input->source = &Processor::null_source_;
     }
   }
 
   ProcessorRouter* Processor::getTopLevelRouter() const {
-    ProcessorRouter* top_level = nullptr;
+    ProcessorRouter* top_level = 0;
     ProcessorRouter* current_level = router_;
 
     while (current_level) {
@@ -177,8 +159,8 @@ namespace mopo {
   void Processor::registerInput(Input* input) {
     inputs_->push_back(input);
 
-    if (router_ && input && input->source != &Processor::null_source_)
-      router_->connect(this, input->source, static_cast<int>(inputs_->size()) - 1);
+    if (router_ && input->source != &Processor::null_source_)
+      router_->connect(this, input->source, inputs_->size() - 1);
   }
 
   Output* Processor::registerOutput(Output* output) {
@@ -187,35 +169,25 @@ namespace mopo {
   }
 
   void Processor::registerInput(Input* input, int index) {
-    MOPO_ASSERT(index >= 0);
-    if (index < 0)
-      return;
+    while (inputs_->size() <= index)
+      inputs_->push_back(0);
 
-    const std::size_t target_index = static_cast<std::size_t>(index);
-    while (inputs_->size() <= target_index)
-      inputs_->push_back(nullptr);
+    inputs_->at(index) = input;
 
-    (*inputs_)[target_index] = input;
-
-    if (router_ && input && input->source != &Processor::null_source_)
+    if (router_ && input->source != &Processor::null_source_)
       router_->connect(this, input->source, index);
   }
 
   Output* Processor::registerOutput(Output* output, int index) {
-    MOPO_ASSERT(index >= 0);
-    if (index < 0)
-      return output;
+    while (outputs_->size() <= index)
+      outputs_->push_back(0);
 
-    const std::size_t target_index = static_cast<std::size_t>(index);
-    while (outputs_->size() <= target_index)
-      outputs_->push_back(nullptr);
-
-    (*outputs_)[target_index] = output;
+    outputs_->at(index) = output;
     return output;
   }
 
   Output* Processor::addOutput() {
-    Output* output = nullptr;
+    Output* output = 0;
     if (control_rate_)
       output = new cr::Output();
     else

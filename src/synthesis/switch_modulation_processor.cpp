@@ -26,7 +26,7 @@
 namespace mopo {
 
   namespace {
-    constexpr double kHysteresisWidth = 0.05;
+    constexpr mopo_float kHysteresisWidth = 0.05;
     constexpr int kMinHoldTicks = 2;
   }
 
@@ -62,12 +62,12 @@ namespace mopo {
   }
 
   bool SwitchModulationProcessor::updateToggleState(int toggle_index,
-                                                    double source_value,
-                                                    double signed_threshold) {
-    double threshold = utils::clamp(std::abs(signed_threshold), 0.0, 1.0);
-    double magnitude = std::abs(source_value);
-    double low = utils::clamp(threshold - kHysteresisWidth, 0.0, 1.0);
-    double high = utils::clamp(threshold + kHysteresisWidth, 0.0, 1.0);
+                                                    mopo_float source_value,
+                                                    mopo_float signed_threshold) {
+    mopo_float threshold = utils::clamp(std::abs(signed_threshold), 0.0, 1.0);
+    mopo_float magnitude = std::abs(source_value);
+    mopo_float low = utils::clamp(threshold - kHysteresisWidth, 0.0, 1.0);
+    mopo_float high = utils::clamp(threshold + kHysteresisWidth, 0.0, 1.0);
 
     bool current_state = toggle_states_[toggle_index] != 0;
     bool desired_state = current_state;

@@ -21,24 +21,17 @@
 #include "wave_viewer.h"
 
 #include "colors.h"
-#include "default_look_and_feel.h"
 #include "synth_base.h"
 #include "synth_gui_interface.h"
 #include "wave_selector.h"
-#include "oscillator_wave_preview.h"
-#include "helmBoy_lfo.h"
 #include <cmath>
 
 #define GRID_CELL_WIDTH 8
+#define FRAMES_PER_SECOND 30
 #define PADDING 5.0f
 #define MARKER_WIDTH 6.0f
 
 namespace {
-  enum PhaseMenuIds {
-    kPhaseStretchValue = 1,
-    kPhaseOffsetValue,
-  };
-
   template <typename ValueAtPhase>
   void buildWavePaths(Path& curve, Path& fill, int resolution, float width,
                       float center_y, float padding, float draw_height,
@@ -87,14 +80,21 @@ WaveViewer::~WaveViewer() {
     if (auto* synth_slider = dynamic_cast<SynthSlider*>(slider))
       synth_slider->removeSliderListener(this);
   }
-  for (auto* slider : shaping_sliders_)
-    if (slider != nullptr)
-      slider->removeSliderListener(this);
 }
 
 void WaveViewer::paint(juce::Graphics &g) {
   g.drawImageWithin(background_,
                     0, 0, getWidth(), getHeight(), RectanglePlacement());
+
+  if (effective_shape_differs_) {
+    const Colour waveform_colour = is_control_rate_ ? Colors::modulation : Colors::audio;
+    g.setColour(waveform_colour.withAlpha(0.5f));
+    g.fillPath(effective_wave_fill_path_);
+    PathStrokeType stroke(1.0f * getRatio(), PathStrokeType::beveled,
+                          PathStrokeType::rounded);
+    g.setColour(waveform_colour);
+    g.strokePath(effective_wave_path_, stroke);
+  }
 
   if (phase_ >= 0.0f && phase_ < 1.0f) {
     float x = phaseToX(phase_);
@@ -115,15 +115,13 @@ void WaveViewer::paint(juce::Graphics &g) {
 void WaveViewer::paintBackground(Graphics& g) {
   g.fillAll(Colour(Colors::Color_ff424242));
 
-  /*
   g.setColour(Colour(Colors::Color_ff4a4a4a));
   for (int x = 0; x < getWidth(); x += GRID_CELL_WIDTH)
     g.drawLine(x, 0, x, getHeight());
   for (int y = 0; y < getHeight(); y += GRID_CELL_WIDTH)
     g.drawLine(0, y, getWidth(), y);
-  */
 
-  Colors::setGradient(g, Colors::bipolarReferenceGradient, getLocalBounds().toFloat(), true);
+  g.setColour(Colors::graph_fill);
   g.fillPath(wave_fill_path_);
 
   if (is_control_rate_)
@@ -157,89 +155,40 @@ void WaveViewer::moved() {
 
 void WaveViewer::mouseDown(const MouseEvent& e) {
   mouse_down_position_ = e.position;
-  active_phase_slider_ = nullptr;
   phase_drag_started_ = false;
-  popup_menu_pending_ = e.mods.isPopupMenu() || e.mods.isRightButtonDown();
-  if (popup_menu_pending_)
-    active_phase_slider_ = phase_stretch_slider_;
-  else if (e.mods.isLeftButtonDown())
-    active_phase_slider_ = phase_offset_slider_;
-
-  if (active_phase_slider_ != nullptr)
-    phase_drag_start_value_ = static_cast<float>(active_phase_slider_->getValue());
-}
-
-void WaveViewer::mouseDoubleClick(const MouseEvent& e) {
-  if (!e.mods.isLeftButtonDown())
-    return;
-
-  const auto resetToDefault = [](SynthSlider* slider) {
-    if (slider == nullptr)
-      return;
-
-    const double default_value = slider->getDoubleClickReturnValue();
-    if (slider->getValue() == default_value)
-      return;
-
-    slider->beginParameterEditHistoryGesture();
-    slider->setValue(default_value);
-    slider->endParameterEditHistoryGesture();
-  };
-
-  resetToDefault(phase_stretch_slider_);
-  resetToDefault(phase_offset_slider_);
-  active_phase_slider_ = nullptr;
-  phase_drag_started_ = false;
-  popup_menu_pending_ = false;
+  if (wave_slider_ != nullptr)
+    wave_slider_->beginParameterEditHistoryGesture();
+  if (phase_offset_slider_ != nullptr)
+    phase_offset_slider_->beginParameterEditHistoryGesture();
 }
 
 void WaveViewer::mouseDrag(const MouseEvent& e) {
-  if (active_phase_slider_ == nullptr || getWidth() <= 0)
+  if (phase_offset_slider_ == nullptr || !e.mods.isLeftButtonDown() || getWidth() <= 0 ||
+      e.position.getDistanceFrom(mouse_down_position_) < 2.0f)
     return;
 
-  const float delta_x = e.position.x - mouse_down_position_.x;
-  if (std::abs(delta_x) < 2.0f)
-    return;
-
-  if (!phase_drag_started_) {
-    active_phase_slider_->beginParameterEditHistoryGesture();
-    phase_drag_started_ = true;
-  }
-
-  const float minimum = static_cast<float>(active_phase_slider_->getMinimum());
-  const float maximum = static_cast<float>(active_phase_slider_->getMaximum());
-  const float value = phase_drag_start_value_ + (delta_x / getWidth()) * (maximum - minimum);
-  active_phase_slider_->setValue(mopo::utils::clamp(value, minimum, maximum));
+  phase_drag_started_ = true;
+  const float proportion = mopo::utils::clamp(e.position.x / getWidth(), 0.0f, 1.0f);
+  phase_offset_slider_->setValue(phase_offset_slider_->getMinimum() + proportion *
+      (phase_offset_slider_->getMaximum() - phase_offset_slider_->getMinimum()));
 }
 
-void WaveViewer::mouseUp(const MouseEvent&) {
-  const bool show_phase_menu = popup_menu_pending_ && !phase_drag_started_;
-  if (active_phase_slider_ != nullptr && phase_drag_started_)
-    active_phase_slider_->endParameterEditHistoryGesture();
-
-  active_phase_slider_ = nullptr;
-  phase_drag_started_ = false;
-  popup_menu_pending_ = false;
-
-  if (show_phase_menu) {
-    PopupMenu menu;
-    menu.setLookAndFeel(DefaultLookAndFeel::instance());
-    menu.addItem(kPhaseStretchValue, TRANS("Phase Stretch"), phase_stretch_slider_ != nullptr);
-    menu.addItem(kPhaseOffsetValue, TRANS("Phase Offset"), phase_offset_slider_ != nullptr);
-
-    SafePointer<WaveViewer> safe_viewer(this);
-    menu.showMenuAsync(PopupMenu::Options().withTargetComponent(this),
-                       ModalCallbackFunction::create([safe_viewer](int result) {
-      if (safe_viewer == nullptr)
-        return;
-      if (result == kPhaseStretchValue && safe_viewer->phase_stretch_slider_ != nullptr)
-        safe_viewer->phase_stretch_slider_->showDirectValueEntry(
-            TRANS("Phase Stretch"), safe_viewer.getComponent());
-      else if (result == kPhaseOffsetValue && safe_viewer->phase_offset_slider_ != nullptr)
-        safe_viewer->phase_offset_slider_->showDirectValueEntry(
-            TRANS("Phase Offset"), safe_viewer.getComponent());
-    }));
+void WaveViewer::mouseUp(const MouseEvent& e) {
+  if (!phase_drag_started_ && wave_slider_ != nullptr) {
+    int current_value = wave_slider_->getValue();
+    if (e.mods.isRightButtonDown())
+      current_value += wave_slider_->getMaximum();
+    else
+      current_value += 1;
+    wave_slider_->setValue(current_value % static_cast<int>(wave_slider_->getMaximum() + 1));
+    resetWavePath();
   }
+
+  if (wave_slider_ != nullptr)
+    wave_slider_->endParameterEditHistoryGesture();
+  if (phase_offset_slider_ != nullptr)
+    phase_offset_slider_->endParameterEditHistoryGesture();
+  phase_drag_started_ = false;
 }
 
 void WaveViewer::timerCallback() {
@@ -254,16 +203,13 @@ void WaveViewer::timerCallback() {
     const auto updateModulatedValue = [interface, animate](
         Slider* slider, float base_value, float minimum, float maximum,
         float& modulated_value, bool& has_modulation) {
-      if (!animate || slider == nullptr) {
-        has_modulation = false;
+      has_modulation = false;
+      if (!animate || slider == nullptr)
         return;
-      }
 
       const std::string name = slider->getName().toStdString();
-      if (!interface->isDestinationModulated(name)) {
-        has_modulation = false;
+      if (!interface->isDestinationModulated(name))
         return;
-      }
 
       float value = base_value;
       if (interface->copyModulatedValue(name, value) && std::isfinite(value)) {
@@ -280,18 +226,10 @@ void WaveViewer::timerCallback() {
                          amplitude_slider_ ? amplitude_slider_->getMinimum() : 0.0f,
                          amplitude_slider_ ? amplitude_slider_->getMaximum() : 1.0f,
                          modulated_amplitude_, has_modulated_amplitude_);
-    const auto base_shaping = getShapingValues(false);
-    for (std::size_t i = 0; i < shaping_sliders_.size(); ++i) {
-      auto* slider = shaping_sliders_[i];
-      updateModulatedValue(slider, base_shaping[i],
-                           slider != nullptr ? slider->getMinimum() : 0.0f,
-                           slider != nullptr ? slider->getMaximum() : 1.0f,
-                           modulated_shaping_[i], has_modulated_shaping_[i]);
-    }
-    const auto effective_shaping = getShapingValues(true);
 
     if (auto* selector = dynamic_cast<WaveSelector*>(wave_slider_)) {
-      if (animate) {
+      has_modulated_waveform_ = false;
+      if (interface != nullptr) {
         const std::string name = wave_slider_->getName().toStdString();
         if (interface->isDestinationModulated(name)) {
           float value = static_cast<float>(wave_slider_->getValue());
@@ -300,11 +238,7 @@ void WaveViewer::timerCallback() {
             has_modulated_waveform_ = true;
           }
         }
-        else
-          has_modulated_waveform_ = false;
       }
-      else
-        has_modulated_waveform_ = false;
     }
 
     const bool random_preview_changed = updateRandomPreview();
@@ -318,13 +252,11 @@ void WaveViewer::timerCallback() {
        std::abs(effective_phase_stretch - getBasePhaseStretch()) >= 0.0001f) ||
       std::abs(effective_phase_offset - getBasePhaseOffset()) >= 0.0001f ||
       std::abs(effective_amplitude - getBaseAmplitude()) >= 0.0001f ||
-      effective_shaping != base_shaping ||
       effective_waveform_index != getBaseWaveformIndex();
     if (effective_waveform_index != displayed_waveform_index_ ||
         std::abs(effective_phase_stretch - displayed_phase_stretch_) >= 0.0001f ||
         std::abs(effective_phase_offset - displayed_phase_offset_) >= 0.0001f ||
         std::abs(effective_amplitude - displayed_amplitude_) >= 0.0001f ||
-        effective_shaping != displayed_shaping_ ||
         had_effective_shape != next_shape_differs || random_preview_changed)
       resetWavePath();
   }
@@ -348,7 +280,7 @@ void WaveViewer::setWaveSlider(SynthSlider* slider) {
   wave_slider_ = slider;
   if (wave_slider_ != nullptr)
     wave_slider_->addSliderListener(this);
-  startTimerHz(getFrameRate());
+  startTimerHz(FRAMES_PER_SECOND);
   resetWavePath();
 }
 
@@ -357,7 +289,7 @@ void WaveViewer::setPhaseOffsetSlider(SynthSlider* slider) {
   if (phase_offset_slider_ != nullptr)
     phase_offset_slider_->addSliderListener(this);
   has_modulated_phase_offset_ = false;
-  startTimerHz(getFrameRate());
+  startTimerHz(FRAMES_PER_SECOND);
   resetWavePath();
 }
 
@@ -373,38 +305,8 @@ void WaveViewer::setPhaseStretchSlider(SynthSlider* slider) {
   if (phase_stretch_slider_ != nullptr)
     phase_stretch_slider_->addSliderListener(this);
   has_modulated_phase_stretch_ = false;
-  startTimerHz(getFrameRate());
+  startTimerHz(FRAMES_PER_SECOND);
   resetWavePath();
-}
-
-void WaveViewer::setShapingSliders(SynthSlider* bend, SynthSlider* amount, SynthSlider* threshold) {
-  for (auto* slider : shaping_sliders_)
-    if (slider != nullptr)
-      slider->removeSliderListener(this);
-  shaping_sliders_ = {bend, amount, threshold};
-  has_modulated_shaping_.fill(false);
-  for (auto* slider : shaping_sliders_)
-    if (slider != nullptr)
-      slider->addSliderListener(this);
-  // Avoid sampling only table boundaries, which would hide segment curvature.
-  if (!is_control_rate_)
-    oscillator_preview_points_.resize(2047);
-  startTimerHz(getFrameRate());
-  resetWavePath();
-}
-
-std::array<float, 3> WaveViewer::getShapingValues(bool effective) const {
-  std::array<float, 3> values {0.0f, 0.0f, 1.0f};
-  for (std::size_t i = 0; i < values.size(); ++i) {
-    if (auto* slider = shaping_sliders_[i]) {
-      const float value = effective && has_modulated_shaping_[i]
-          ? modulated_shaping_[i] : static_cast<float>(slider->getValue());
-      if (std::isfinite(value))
-        values[i] = jlimit(static_cast<float>(slider->getMinimum()),
-                            static_cast<float>(slider->getMaximum()), value);
-    }
-  }
-  return values;
 }
 
 float WaveViewer::getPhaseStretch() const {
@@ -466,7 +368,7 @@ void WaveViewer::drawRandom(Path& path, Path& fill_path, float amplitude,
   const float padding = getRatio() * PADDING;
   const float draw_height = getHeight() - 2.0f * padding;
   buildWavePaths(path, fill_path, resolution_, getWidth(), getHeight() / 2.0f,
-                 padding, draw_height, [=, this](float t) {
+                 padding, draw_height, [=](float t) {
     float shifted_phase = t + phase_offset / 360.0f;
     shifted_phase -= std::floor(shifted_phase);
     const float warped_phase = mopo::utils::remapPhase(shifted_phase, phase_stretch);
@@ -481,7 +383,7 @@ void WaveViewer::drawSampleAndGlide(Path& path, Path& fill_path, float amplitude
   const float padding = getRatio() * PADDING;
   const float draw_height = getHeight() - 2.0f * padding;
   buildWavePaths(path, fill_path, resolution_, getWidth(), getHeight() / 2.0f,
-                 padding, draw_height, [=, this](float t) {
+                 padding, draw_height, [=](float t) {
     float shifted_phase = t + phase_offset / 360.0f;
     shifted_phase -= std::floor(shifted_phase);
     const float warped_phase = mopo::utils::remapPhase(shifted_phase, phase_stretch);
@@ -501,7 +403,7 @@ void WaveViewer::drawSmoothRandom(Path& path, Path& fill_path, float amplitude,
   const float padding = getRatio() * PADDING;
   const float draw_height = getHeight() - 2.0f * padding;
   buildWavePaths(path, fill_path, resolution_, getWidth(), getHeight() / 2.0f,
-                 padding, draw_height, [=, this](float t) {
+                 padding, draw_height, [=](float t) {
     float shifted_phase = t + phase_offset / 360.0f;
     shifted_phase -= std::floor(shifted_phase);
     const float warped_phase = mopo::utils::remapPhase(shifted_phase, phase_stretch);
@@ -512,7 +414,7 @@ void WaveViewer::drawSmoothRandom(Path& path, Path& fill_path, float amplitude,
 
 void WaveViewer::buildWavePath(Path& path, Path& fill_path, int waveform_index,
                                float amplitude, float phase_stretch,
-                               float phase_offset, const std::array<float, 3>& shaping) {
+                               float phase_offset) {
   path.clear();
   fill_path.clear();
   if (wave_slider_ == nullptr)
@@ -520,55 +422,23 @@ void WaveViewer::buildWavePath(Path& path, Path& fill_path, int waveform_index,
 
   const float padding = getRatio() * PADDING;
   const float draw_height = getHeight() - 2.0f * padding;
-  if (is_control_rate_ && shaping_sliders_[0] != nullptr) {
-    mopo::OscillatorShaper shaper;
-    shaper.setTargets(shaping[0], shaping[1], shaping[2]);
-    const auto shape = shaper.next(true);
-    const int point_count = shaping[0] != 0.0f || shaping[1] != 0.0f ? 2048 : resolution_;
-    buildWavePaths(path, fill_path, point_count, getWidth(), getHeight() / 2.0f,
-                   padding, draw_height, [=, this](float t) {
-      double phase = t + phase_offset / 360.0;
-      phase -= std::floor(phase);
-      return static_cast<float>(amplitude * mopo::HelmBoyLfo::evaluateWaveform(
-          static_cast<mopo::Wave::Type>(waveform_index),
-          mopo::utils::remapPhase(phase, static_cast<double>(phase_stretch)),
-          shape, random_preview_values_));
+  if (const auto* selector = dynamic_cast<const WaveSelector*>(wave_slider_);
+      selector != nullptr && selector->isSawMobiusWaveform(waveform_index)) {
+    buildWavePaths(path, fill_path, resolution_, getWidth(), getHeight() / 2.0f,
+                   padding, draw_height, [=](float t) {
+      float shifted_phase = t + phase_offset / 360.0f;
+      shifted_phase -= std::floor(shifted_phase);
+      const float warped_phase = mopo::utils::remapPhase(shifted_phase, phase_stretch);
+      return amplitude * mopo::Wave::sawMobius(warped_phase);
     });
     return;
-  }
-  if (const auto* selector = dynamic_cast<const WaveSelector*>(wave_slider_);
-      selector != nullptr) {
-    if (selector->kind() == WaveSelectorKind::Oscillator &&
-        !oscillator_preview_points_.empty()) {
-      mopo::OscillatorShaper shaper;
-      shaper.setTargets(shaping[0], shaping[1], shaping[2]);
-      helmBoy::ui::sampleOscillatorPreview(oscillator_preview_points_, waveform_index,
-                                          phase_offset, phase_stretch, shaper.next(true));
-      const auto point_count = oscillator_preview_points_.size();
-      buildWavePaths(path, fill_path, static_cast<int>(point_count + 1), getWidth(),
-                     getHeight() / 2.0f, padding, draw_height, [&](float t) {
-        const auto index = static_cast<std::size_t>(std::lround(t * point_count)) % point_count;
-        return static_cast<float>(amplitude * oscillator_preview_points_[index]);
-      });
-      return;
-    }
-    if (selector->isSawMobiusWaveform(waveform_index)) {
-      buildWavePaths(path, fill_path, resolution_, getWidth(), getHeight() / 2.0f,
-                     padding, draw_height, [=, this](float t) {
-        float shifted_phase = t + phase_offset / 360.0f;
-        shifted_phase -= std::floor(shifted_phase);
-        const float warped_phase = mopo::utils::remapPhase(shifted_phase, phase_stretch);
-        return amplitude * mopo::Wave::sawMobius(warped_phase);
-      });
-      return;
-    }
   }
 
   const auto type = static_cast<mopo::Wave::Type>(waveform_index);
 
   if (type < mopo::Wave::Type::WhiteNoise) {
     buildWavePaths(path, fill_path, resolution_, getWidth(), getHeight() / 2.0f,
-                   padding, draw_height, [=, this](float t) {
+                   padding, draw_height, [=](float t) {
       float shifted_phase = t + phase_offset / 360.0f;
       shifted_phase -= std::floor(shifted_phase);
       return amplitude * mopo::Wave::wave(
@@ -593,8 +463,6 @@ void WaveViewer::resetWavePath() {
   const float effective_amplitude = getAmplitude();
   const float effective_phase_stretch = getPhaseStretch();
   const float effective_phase_offset = getPhaseOffset();
-  const auto base_shaping = getShapingValues(false);
-  const auto effective_shaping = getShapingValues(true);
   const int base_waveform_index = getBaseWaveformIndex();
   const int effective_waveform_index = has_modulated_waveform_
       ? modulated_waveform_index_ : base_waveform_index;
@@ -602,21 +470,19 @@ void WaveViewer::resetWavePath() {
   displayed_phase_offset_ = effective_phase_offset;
   displayed_amplitude_ = effective_amplitude;
   displayed_waveform_index_ = effective_waveform_index;
-  displayed_shaping_ = effective_shaping;
   effective_shape_differs_ =
       effective_waveform_index != base_waveform_index ||
       std::abs(effective_amplitude - base_amplitude) >= 0.0001f ||
       (phaseStretchAffectsWave() &&
        std::abs(effective_phase_stretch - base_phase_stretch) >= 0.0001f) ||
       std::abs(effective_phase_offset - base_phase_offset) >= 0.0001f;
-  effective_shape_differs_ |= effective_shaping != base_shaping;
 
   buildWavePath(wave_path_, wave_fill_path_, base_waveform_index, base_amplitude,
-                base_phase_stretch, base_phase_offset, base_shaping);
+                base_phase_stretch, base_phase_offset);
   if (effective_shape_differs_)
     buildWavePath(effective_wave_path_, effective_wave_fill_path_, effective_waveform_index,
                   effective_amplitude,
-                  effective_phase_stretch, effective_phase_offset, effective_shaping);
+                  effective_phase_stretch, effective_phase_offset);
   else {
     effective_wave_path_.clear();
     effective_wave_fill_path_.clear();
@@ -626,31 +492,6 @@ void WaveViewer::resetWavePath() {
   Graphics g(background_);
   g.addTransform(AffineTransform::scale(scale, scale));
   paintBackground(g);
-  if (effective_shape_differs_)
-  {
-    float h = (float)getHeight();
-
-    // 1. Choix des teintes selon le type de signal (Audio vs Modulation/LFO)
-    juce::Colour peakColour = is_control_rate_ ? Colors::modulation_highlight : Colors::sliderMax;
-    juce::Colour centerFill = is_control_rate_ ? Colors::modulation.darker(0.4f) : Colors::sliderBase;
-    juce::Colour centerStroke = is_control_rate_ ? Colors::modulation : Colors::darkRed;
-
-    // 2. Remplissage translucide entre la courbe et l'axe central
-    auto fill_gradient = juce::ColourGradient::vertical(peakColour, 0.0f, peakColour, h);
-    fill_gradient.addColour(0.5, centerFill);
-    fill_gradient.multiplyOpacity(0.45f);
-
-    g.setGradientFill(fill_gradient);
-    g.fillPath(effective_wave_fill_path_);
-
-    // 3. Dessin de la courbe opaque par-dessus (centre éclairci pour rester net sur gris anthracite)
-    auto stroke_gradient = juce::ColourGradient::vertical(peakColour, 0.0f, peakColour, h);
-    stroke_gradient.addColour(0.5, centerStroke);
-
-    g.setGradientFill(stroke_gradient);
-    g.strokePath(effective_wave_path_,
-                 PathStrokeType(getRatio(), PathStrokeType::beveled, PathStrokeType::rounded));
-  }
 
   repaint();
 }
@@ -664,7 +505,7 @@ void WaveViewer::showRealtimeFeedback(bool show_feedback) {
   realtime_feedback_enabled_ = show_feedback;
   if (show_feedback) {
     resolveRealtimeTelemetry();
-    startTimerHz(getFrameRate());
+    startTimerHz(FRAMES_PER_SECOND);
   }
   else {
     telemetry_indices_ = {-1, -1};
@@ -672,7 +513,7 @@ void WaveViewer::showRealtimeFeedback(bool show_feedback) {
     synth_ = nullptr;
     stopTimer();
     if (phase_stretch_slider_ || phase_offset_slider_)
-      startTimerHz(getFrameRate());
+      startTimerHz(FRAMES_PER_SECOND);
     repaint();
   }
 }

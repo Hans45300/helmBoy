@@ -342,14 +342,5 @@
         "amount": 9.949999809265137
       }
     ]
-  },
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "organ"
-      ],
-      "comment": ""
-    }
   }
 }

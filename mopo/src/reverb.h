@@ -29,9 +29,7 @@
 #include <vector>
 #include <memory>
 #include "processor_router.h"
-#include "dattoro_reverb.h"
-#include "fdn_reverb.h"
-#include "shimmer_reverb.h"
+
 #include <juce_audio_basics/juce_audio_basics.h>
 
 namespace mopo {
@@ -51,7 +49,6 @@ namespace mopo {
         StereoWidth,
         Wet,
         FreezeMode,  ///< 0 = normal mode, >=0.5 = infinite decay (freeze).
-        ReverbType, // <-- 0.0 = Classic (JUCE), 1.0 = Plate (Dattorro)
         AudioRight,
         NumInputs
       };
@@ -76,8 +73,8 @@ namespace mopo {
        * @brief Traite le buffer d'entr�e et applique la r�verb�ration.
        */
       void process() override;
-      /** Reset child processors and the prepared JUCE reverb state. */
-      void resetState() override;
+        /** Reset child processors and the prepared JUCE reverb state. */
+        void resetState() override;
 
       /**
        * @brief Clone le processeur.
@@ -86,43 +83,16 @@ namespace mopo {
       [[nodiscard]] Processor* clone() const override { return new Reverb(*this); }
 
     protected:
-      void processJucePath(const double* audio,
-                           const double* audio_right,
-                           double* dest_left,
-                           double* dest_right,
-                           double wet_in);
-
-      void processDattoroPath(const double* audio,
-                           const double* audio_right,
-                           double* dest_left,
-                           double* dest_right,
-                           double wet_in);
-
-      void processFdnPath(const double* audio,
-                          const double* audio_right,
-                          double* dest_left,
-                          double* dest_right,
-                          double wet_in);
-
-      void processShimmerPath(const double* audio,
-                          const double* audio_right,
-                          double* dest_left,
-                          double* dest_right,
-                          double wet_in);
+      void processJucePath(const mopo_float* audio,
+                           const mopo_float* audio_right,
+                           mopo_float* dest_left,
+                           mopo_float* dest_right,
+                           mopo_float wet_in);
 
       std::unique_ptr<juce::Reverb> juce_reverb_;  ///< JUCE Freeverb engine.
-      double juce_last_sample_rate_ = 0.0;    ///< Last sample rate passed to juce_reverb_->setSampleRate().
-      std::unique_ptr<DattoroReverb> dattoro_reverb_;
-      std::unique_ptr<FdnReverb> fdn_reverb_;
-      std::unique_ptr<ShimmerReverb> shimmer_reverb_;
-
-      double dattoro_last_sample_rate_ = 0.0;
-      double fdn_last_sample_rate_ = 0.0;
-      double shimmer_last_sample_rate_ = 0.0;
-
+      mopo_float juce_last_sample_rate_ = 0.0;    ///< Last sample rate passed to juce_reverb_->setSampleRate().
       std::vector<float> juce_left_buf_;           ///< double→float conversion buffer, left channel.
       std::vector<float> juce_right_buf_;          ///< double→float conversion buffer, right channel.
-        
   };
 } // namespace mopo
 

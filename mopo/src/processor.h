@@ -5,33 +5,33 @@
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This work is based on bepzi's Helm project, <https://github.com>,
- * itself based on Matt Tytel's Helm <https://tytel.org>
+ * This work is based on bepzi's Helm project, <https://github.com/bepzi/helm>,
+ * itself based on Matt Tytel's Helm <https://tytel.org/helm/>
  *
  * mopo is distributed in the hope that it will be useful,
+
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with mopo.  If not, see <http://gnu.org>.
+ * along with mopo.  If not, see <http://www.gnu.org/licenses/>.
  */
 
 #pragma once
 /**
  * @file processor.h
- * @brief Definition of the `Processor` class and input/output ports.
+ * @brief Définition de la classe `Processor` et des ports d'entrée/sortie.
  */
 #ifndef PROCESSOR_H
 #define PROCESSOR_H
 
 #include "common.h"
 
-#include <cstddef>
-#include <cstdlib>
 #include <cstring>
-#include <new>
 #include <vector>
+#include <cstdlib>
+#include <new>
 
 namespace mopo {
 
@@ -40,22 +40,19 @@ namespace mopo {
 
   // An output port from the Processor.
   struct Output {
-    explicit Output(int size = MAX_BUFFER_SIZE) {
+    Output(int size = MAX_BUFFER_SIZE) {
       if (size <= 0)
         size = 1;
 
-      owner = nullptr;
-      const std::size_t raw_bytes = static_cast<std::size_t>(size) * sizeof(double);
-
+      owner = 0;
     #if MOPO_SIMD_AVAILABLE && defined(_MSC_VER)
       // AVX2 requires 32-byte alignment; new[] only guarantees 16-byte on MSVC x64.
-      buffer = static_cast<double*>(_aligned_malloc(raw_bytes, 32));
+      // Misaligned vmovdqa causes a #GP exception (silent __fastfail) during init.
+      buffer = static_cast<mopo_float*>(_aligned_malloc(size * sizeof(mopo_float), 32));
     #elif MOPO_SIMD_AVAILABLE
-      // C11/C++17 std::aligned_alloc requires allocation size to be a multiple of alignment (32).
-      const std::size_t aligned_bytes = ((raw_bytes + 31) / 32) * 32;
-      buffer = static_cast<double*>(std::aligned_alloc(32, aligned_bytes));
+      buffer = static_cast<mopo_float*>(std::aligned_alloc(32, size * sizeof(mopo_float)));
     #else
-      buffer = new double[static_cast<std::size_t>(size)];
+      buffer = new mopo_float[size];
     #endif
 
       if (buffer == nullptr)
@@ -66,9 +63,6 @@ namespace mopo {
       clearTrigger();
     }
 
-    Output(const Output&) = delete;
-    Output& operator=(const Output&) = delete;
-
     virtual ~Output() {
     #if MOPO_SIMD_AVAILABLE && defined(_MSC_VER)
       _aligned_free(buffer);
@@ -77,9 +71,9 @@ namespace mopo {
     #else
       delete[] buffer;
     #endif
-    }
+        }
 
-    void trigger(double value, int offset = 0) {
+    void trigger(mopo_float value, int offset = 0) {
       triggered = true;
       trigger_offset = offset;
       trigger_value = value;
@@ -97,23 +91,24 @@ namespace mopo {
         buffer[i] = 0.0;
     }
 
-    double* buffer;
+    mopo_float* buffer;
     Processor* owner;
 
     int buffer_size;
     bool triggered;
     int trigger_offset;
-    double trigger_value;
+    mopo_float trigger_value;
   };
 
-  // An input port to the Processor. You can plug an Output into one of these inputs.
+  // An input port to the Processor. You can plug an Output into one of
+  // these inputs.
   struct Input {
-    Input() : source(nullptr) { }
+    Input() { source = 0; }
 
     const Output* source;
 
-    inline double at(int i) const { return source->buffer[i]; }
-    inline const double& operator[](std::size_t i) const {
+    inline mopo_float at(int i) const { return source->buffer[i]; }
+    inline const mopo_float& operator[](std::size_t i) {
       return source->buffer[i];
     }
   };
@@ -127,35 +122,41 @@ namespace mopo {
   class Processor {
     public:
       /**
-       * @brief Construct a Processor.
-       * @param num_inputs Number of input ports.
-       * @param num_outputs Number of output ports.
-       * @param control_rate If true, runs at control rate (buffer size = 1).
+       * @brief Constructeur.
+       * @param num_inputs Nombre d'entrées.
+       * @param num_outputs Nombre de sorties.
+       * @param control_rate Si vrai, le processeur fonctionne en control rate.
        */
       Processor(int num_inputs, int num_outputs, bool control_rate = false);
 
-      virtual ~Processor() = default;
+      virtual ~Processor() { }
 
-      [[nodiscard]] virtual Processor* clone() const = 0;
+      // Currently need to override this boiler plate clone.
+      // TODO(mtytel): Should probably make a macro for this.
+      virtual Processor* clone() const = 0;
 
+      // Cleanup shared memory.
       /**
-       * @brief Clean up shared memory and free owned ports.
+       * @brief Nettoie les ressources partagées et libère les buffers.
        */
       virtual void destroy();
 
+      // Subclasses override this for main processing code.
       /**
-       * @brief Main audio/control processing method overridden by subclasses.
+       * @brief Méthode de traitement à surcharger par les sous-classes.
        */
       virtual void process() = 0;
+  /** Reset persistent processing state at an audio-block boundary. */
+  /**
+   * @brief Reset persistent DSP state at an audio-block boundary.
+   * Implementations must not allocate, lock, block or access the GUI.
+   */
+  virtual void resetState() { }
 
+      // Subclasses should override this if they need to adjust for change in
+      // sample rate.
       /**
-       * @brief Reset persistent DSP state at an audio-block boundary.
-       * Implementations must not allocate, lock, block, or access the GUI.
-       */
-      virtual void resetState() { }
-
-      /**
-       * @brief Set the audio sample rate.
+       * @brief Définit la fréquence d'échantillonnage.
        */
       virtual void setSampleRate(int sample_rate) {
         sample_rate_ = sample_rate;
@@ -204,6 +205,10 @@ namespace mopo {
       virtual bool isPolyphonic() const;
 
       // Attaches an output to an input in this processor.
+      /**
+       * @brief Connecte une sortie `Output` vers la première entrée disponible.
+       * @param source Pointeur vers la sortie source.
+       */
       void plug(const Output* source);
       void plug(const Output* source, unsigned int input_index);
       void plug(const Processor* source);
@@ -213,7 +218,7 @@ namespace mopo {
       void plugNext(const Output* source);
       void plugNext(const Processor* source);
 
-      // Count how many inputs are connected to processors.
+      // Count how many inputs are connected to processors
       int connectedInputs();
 
       // Remove a connection between two processors.
@@ -227,7 +232,7 @@ namespace mopo {
       // Returns the ProcessorRouter that owns this Processor.
       inline ProcessorRouter* router() const { return router_; }
 
-      // Returns the top-level ProcessorRouter in the hierarchy.
+      // Returns the ProcessorRouter that owns this Processor.
       ProcessorRouter* getTopLevelRouter() const;
 
       virtual void registerInput(Input* input, int index);
@@ -235,29 +240,31 @@ namespace mopo {
       virtual void registerInput(Input* input);
       virtual Output* registerOutput(Output* output);
 
-      inline int numInputs() const { return static_cast<int>(inputs_->size()); }
-      inline int numOutputs() const { return static_cast<int>(outputs_->size()); }
+      inline int numInputs() const { return inputs_->size(); }
+      inline int numOutputs() const { return outputs_->size(); }
 
       // Input sample access.
-      inline double getInputSample(int input, int sample) const {
-        return (*inputs_)[static_cast<std::size_t>(input)]->at(sample);
+      inline mopo_float getInputSample(int input, int sample) {
+        return inputs_->operator[](input)->at(sample);
       }
 
-      // Output sample writing.
-      inline void writeOutputSample(int output, int sample, double value) {
-        (*outputs_)[static_cast<std::size_t>(output)]->buffer[sample] = value;
+      // Output sample writin.
+      inline void writeOutputSample(int output, int sample, mopo_float value) {
+        outputs_->operator[](output)->buffer[sample] = value;
       }
 
-      // Returns the Input port corresponding to the passed-in index.
+      // Returns the Input port corresponding to the passed in index.
       inline Input* input(unsigned int index = 0) const {
         MOPO_ASSERT(index < inputs_->size());
-        return (*inputs_)[index];
+
+        return inputs_->operator[](index);
       }
 
-      // Returns the Output port corresponding to the passed-in index.
+      // Returns the Output port corresponding to the passed in index.
       inline Output* output(unsigned int index = 0) const {
         MOPO_ASSERT(index < outputs_->size());
-        return (*outputs_)[index];
+
+        return outputs_->operator[](index);
       }
 
     protected:

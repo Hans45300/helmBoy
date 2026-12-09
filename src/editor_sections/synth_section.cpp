@@ -58,28 +58,17 @@ void SynthSection::paintBackground(Graphics& g) {
   // Draw shadow divider.
   float shadow_top = size_ratio_ * (TITLE_WIDTH - SHADOW_WIDTH);
   int title_width = getTitleWidth();
-
-  ColourGradient title_grad(Colour(0x28000000), 0.0f, 0.0f,
-                            Colour(0x88000000), 0.0f, title_width, false);
-  title_grad.addColour(shadow_top / static_cast<float>(title_width), Colour(0x48000000));
-
-  g.setGradientFill(title_grad);
+  g.setGradientFill(ColourGradient(Colour(Colors::Color_22000000), 0.0f, shadow_top,
+                                   Colour(Colors::Color_66000000), 0.0f, title_width,
+                                   false));
   g.fillRoundedRectangle(0, 0, getWidth(), title_width, 1.0f);
 
   // Draw text title.
-  const float font_height = size_ratio_ * 14.0f;
-  const float text_top = (title_width - font_height) * 0.5f;
-  const float text_bottom = text_top + font_height;
-
-  Colour base_title_colour = Colors::tab_heading_text;
-  g.setGradientFill(ColourGradient::vertical(
-      base_title_colour.brighter(0.25f), text_top,
-      base_title_colour.darker(0.25f), text_bottom));
-
-  g.setFont(Fonts::instance()->proportional_light().withPointHeight(font_height));
+  g.setColour(Colors::tab_heading_text);
+  g.setFont(Fonts::instance()->proportional_light().withPointHeight(size_ratio_ * 14.0f));
   g.drawText(TRANS(getName()), 0, 0, getWidth(), title_width,
-            Justification::centred, true);
-  
+             Justification::centred, true);
+
   paintKnobShadows(g);
   paintChildrenBackgrounds(g);
 }
@@ -241,8 +230,8 @@ void SynthSection::setAllValues(mopo::control_map& controls) {
 }
 
 void SynthSection::setAllValues(
-    const std::vector<std::pair<std::string, double>>& values) {
-  auto findValue = [&values](const std::string& name) -> const double* {
+    const std::vector<std::pair<std::string, mopo::mopo_float>>& values) {
+  auto findValue = [&values](const std::string& name) -> const mopo::mopo_float* {
     auto value = std::lower_bound(values.begin(), values.end(), name,
         [](const auto& entry, const std::string& key) { return entry.first < key; });
     return value != values.end() && value->first == name ? &value->second : nullptr;
@@ -263,7 +252,7 @@ void SynthSection::setAllValues(
   repaint();
 }
 
-void SynthSection::setValue(const std::string& name, double value,
+void SynthSection::setValue(const std::string& name, mopo::mopo_float value,
                             NotificationType notification) {
   if (all_sliders_.count(name)) {
     all_sliders_[name]->setValue(value, notification);

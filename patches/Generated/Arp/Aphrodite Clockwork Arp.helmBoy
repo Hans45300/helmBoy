@@ -342,14 +342,5 @@
     "volume": 1.4143,
     "modulations": [],
     "lfo_tempo_index_version": 2
-  },
-  "metadata": {
-    "helmboy": {
-      "version": 1,
-      "tags": [
-        "aphrodite"
-      ],
-      "comment": ""
-    }
   }
 }

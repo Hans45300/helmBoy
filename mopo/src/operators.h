@@ -75,7 +75,7 @@ namespace mopo {
   // A processor that will clamp a signal output to a given window.
   class Clamp : public Operator {
     public:
-      Clamp(double min = -1, double max = 1) : Operator(1, 1),
+      Clamp(mopo_float min = -1, mopo_float max = 1) : Operator(1, 1),
                                                        min_(min), max_(max) { }
 
       virtual Processor* clone() const override { return new Clamp(*this); }
@@ -86,12 +86,12 @@ namespace mopo {
         bufferTick(output()->buffer, input()->source->buffer, i);
       }
 
-      inline void bufferTick(double* dest, const double* source, int i) {
+      inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
         dest[i] = utils::clamp(source[i], min_, max_);
       }
 
     private:
-      double min_, max_;
+      mopo_float min_, max_;
   };
 
   // A processor that passes input to output.
@@ -107,7 +107,7 @@ namespace mopo {
         bufferTick(output()->buffer, input()->source->buffer, i);
       }
 
-      inline void bufferTick(double* dest, const double* source, int i) {
+      inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
         dest[i] = source[i];
       }
   };
@@ -125,7 +125,7 @@ namespace mopo {
         bufferTick(output()->buffer, input()->source->buffer, i);
       }
 
-      inline void bufferTick(double* dest, const double* source, int i) {
+      inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
         dest[i] = -source[i];
       }
   };
@@ -141,7 +141,7 @@ namespace mopo {
         bufferTick(output()->buffer, input()->source->buffer, i);
       }
 
-      inline void bufferTick(double* dest, const double* source, int i) {
+      inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
         dest[i] = 1.0 / source[i];
       }
 
@@ -151,7 +151,7 @@ namespace mopo {
   // A processor that will scale a signal by a given scalar.
   class LinearScale : public Operator {
     public:
-      LinearScale(double scale = 1) : Operator(1, 1), scale_(scale) { }
+      LinearScale(mopo_float scale = 1) : Operator(1, 1), scale_(scale) { }
       virtual Processor* clone() const override {
         return new LinearScale(*this);
       }
@@ -162,12 +162,12 @@ namespace mopo {
         bufferTick(output()->buffer, input()->source->buffer, i);
       }
 
-      inline void bufferTick(double* dest, const double* source, int i) {
+      inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
         dest[i] = scale_ * source[i];
       }
 
     private:
-      double scale_;
+      mopo_float scale_;
   };
 
   // A processor that will square a signal.
@@ -180,7 +180,7 @@ namespace mopo {
         bufferTick(output()->buffer, input()->source->buffer, i);
       }
 
-      inline void bufferTick(double* dest, const double* source, int i) {
+      inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
         dest[i] = source[i] * source[i];
       }
 
@@ -190,7 +190,7 @@ namespace mopo {
   // A processor that will raise a given number to the power of a signal.
   class ExponentialScale : public Operator {
     public:
-      ExponentialScale(double scale = 1) :
+      ExponentialScale(mopo_float scale = 1) :
           Operator(1, 1), scale_(scale) { }
 
       virtual Processor* clone() const override {
@@ -201,14 +201,14 @@ namespace mopo {
         bufferTick(output()->buffer, input()->source->buffer, i);
       }
 
-      inline void bufferTick(double* dest, const double* source, int i) {
+      inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
         dest[i] = std::pow(scale_, source[i]);
       }
 
       PROCESS_TICK_FUNCTION
 
     private:
-      double scale_;
+      mopo_float scale_;
   };
 
   // A processor that will convert a stream of midi to a stream of frequencies.
@@ -224,7 +224,7 @@ namespace mopo {
         bufferTick(output()->buffer, input()->source->buffer, i);
       }
 
-      inline void bufferTick(double* dest, const double* source, int i) {
+      inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
         dest[i] = MidiLookup::centsLookup(CENTS_PER_NOTE * source[i]);
       }
 
@@ -245,7 +245,7 @@ namespace mopo {
         bufferTick(output()->buffer, input()->source->buffer, i);
       }
 
-      inline void bufferTick(double* dest, const double* source, int i) {
+      inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
         dest[i] = ResonanceLookup::qLookup(source[i]);
       }
 
@@ -266,7 +266,7 @@ namespace mopo {
         bufferTick(output()->buffer, input()->source->buffer, i);
       }
 
-      inline void bufferTick(double* dest, const double* source, int i) {
+      inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
         dest[i] = MagnitudeLookup::magnitudeLookup(source[i]);
       }
 
@@ -287,9 +287,9 @@ namespace mopo {
                                      input(1)->source->buffer, i);
       }
 
-      inline void bufferTick(double* dest,
-                             const double* source_left,
-                             const double* source_right, int i) {
+      inline void bufferTick(mopo_float* dest,
+                             const mopo_float* source_left,
+                             const mopo_float* source_right, int i) {
         dest[i] = source_left[i] + source_right[i];
       }
   };
@@ -327,9 +327,9 @@ namespace mopo {
                                      input(1)->source->buffer, i);
       }
 
-      inline void bufferTick(double* dest,
-                             const double* source_left,
-                             const double* source_right, int i) {
+      inline void bufferTick(mopo_float* dest,
+                             const mopo_float* source_left,
+                             const mopo_float* source_right, int i) {
         dest[i] = source_left[i] - source_right[i];
       }
   };
@@ -348,9 +348,9 @@ namespace mopo {
                                      input(1)->source->buffer, i);
       }
 
-      inline void bufferTick(double* dest,
-                             const double* source_left,
-                             const double* source_right, int i) {
+      inline void bufferTick(mopo_float* dest,
+                             const mopo_float* source_left,
+                             const mopo_float* source_right, int i) {
         dest[i] = source_left[i] * source_right[i];
       }
   };
@@ -381,10 +381,10 @@ namespace mopo {
                   input(static_cast<int>(Inputs::Fractional))->source->buffer, i);
       }
 
-      inline void bufferTick(double* dest,
-                             const double* source_left,
-                             const double* source_right,
-                             const double* fraction, int i) {
+      inline void bufferTick(mopo_float* dest,
+                             const mopo_float* source_left,
+                             const mopo_float* source_right,
+                             const mopo_float* fraction, int i) {
         dest[i] = utils::interpolate(source_left[i], source_right[i], fraction[i]);
       }
   };
@@ -412,10 +412,10 @@ namespace mopo {
       void process() override;
 
       inline void tick(int i) override {
-        double top = utils::interpolate(input(static_cast<int>(Inputs::TopLeft))->at(i),
+        mopo_float top = utils::interpolate(input(static_cast<int>(Inputs::TopLeft))->at(i),
                                             input(static_cast<int>(Inputs::TopRight))->at(i),
                                             input(static_cast<int>(Inputs::XPosition))->at(i));
-        double bottom = utils::interpolate(input(static_cast<int>(Inputs::BottomLeft))->at(i),
+        mopo_float bottom = utils::interpolate(input(static_cast<int>(Inputs::BottomLeft))->at(i),
                                                input(static_cast<int>(Inputs::BottomRight))->at(i),
                                                input(static_cast<int>(Inputs::XPosition))->at(i));
         output()->buffer[i] = utils::interpolate(top, bottom,
@@ -437,7 +437,7 @@ namespace mopo {
         bufferTick(output()->buffer, input()->source->buffer, i);
       }
 
-      inline void bufferTick(double* dest, const double* source, int i) {
+      inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
         dest[i] = source[i] / sample_rate_;
       }
   };
@@ -456,7 +456,7 @@ namespace mopo {
         bufferTick(output()->buffer, input()->source->buffer, i);
       }
 
-      inline void bufferTick(double* dest, const double* source, int i) {
+      inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
         dest[i] = sample_rate_ / source[i];
       }
   };
@@ -475,7 +475,7 @@ namespace mopo {
         bufferTick(output()->buffer, input()->source->buffer, i);
       }
 
-      inline void bufferTick(double* dest, const double* source, int i) {
+      inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
         dest[i] = sample_rate_ * source[i];
       }
   };
@@ -494,7 +494,7 @@ namespace mopo {
         bufferTick(output()->buffer, input()->source->buffer[0], i);
       }
 
-      inline void bufferTick(double* dest, double value, int i) {
+      inline void bufferTick(mopo_float* dest, mopo_float value, int i) {
         dest[i] = value;
       }
   };
@@ -521,7 +521,7 @@ namespace mopo {
       }
 
     protected:
-      double last_value_;
+      mopo_float last_value_;
   };
 
   namespace cr {
@@ -545,7 +545,7 @@ namespace mopo {
           bufferTick(output()->buffer, input()->source->buffer, i);
         }
 
-        inline void bufferTick(double* dest, const double* source, int i) {
+        inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
           dest[i] = source[i];
         }
     };
@@ -553,7 +553,7 @@ namespace mopo {
     // A processor that will clamp a signal output to a given window.
     class Clamp : public Operator {
       public:
-        Clamp(double min = -1, double max = 1) : Operator(1, 1),
+        Clamp(mopo_float min = -1, mopo_float max = 1) : Operator(1, 1),
                                                          min_(min), max_(max) { }
 
         virtual Processor* clone() const override { return new Clamp(*this); }
@@ -566,18 +566,18 @@ namespace mopo {
           bufferTick(output()->buffer, input()->source->buffer, i);
         }
 
-        inline void bufferTick(double* dest, const double* source, int i) {
+        inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
           dest[i] = utils::clamp(source[i], min_, max_);
         }
 
       private:
-        double min_, max_;
+        mopo_float min_, max_;
     };
 
     // A processor that will clamp a signal to a lower bound.
     class LowerBound : public Operator {
       public:
-        LowerBound(double min = 0.0) : Operator(1, 1), min_(min) { }
+        LowerBound(mopo_float min = 0.0) : Operator(1, 1), min_(min) { }
 
         virtual Processor* clone() const override { return new LowerBound(*this); }
 
@@ -589,18 +589,18 @@ namespace mopo {
           bufferTick(output()->buffer, input()->source->buffer, i);
         }
 
-        inline void bufferTick(double* dest, const double* source, int i) {
+        inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
           dest[i] = utils::max(source[i], min_);
         }
 
       private:
-        double min_;
+        mopo_float min_;
     };
 
     // A processor that will clamp a signal to an upper bound.
     class UpperBound : public Operator {
       public:
-        UpperBound(double max = 0.0) : Operator(1, 1), max_(max) { }
+        UpperBound(mopo_float max = 0.0) : Operator(1, 1), max_(max) { }
 
         virtual Processor* clone() const override { return new UpperBound(*this); }
 
@@ -612,12 +612,12 @@ namespace mopo {
           bufferTick(output()->buffer, input()->source->buffer, i);
         }
 
-        inline void bufferTick(double* dest, const double* source, int i) {
+        inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
           dest[i] = utils::min(source[i], max_);
         }
 
       private:
-        double max_;
+        mopo_float max_;
     };
 
     class Add : public Operator {
@@ -678,10 +678,10 @@ namespace mopo {
                    input(kFractional)->source->buffer, i);
       }
 
-      inline void bufferTick(double* dest,
-                             const double* source_left,
-                             const double* source_right,
-                             const double* fraction, int i) {
+      inline void bufferTick(mopo_float* dest,
+                             const mopo_float* source_left,
+                             const mopo_float* source_right,
+                             const mopo_float* fraction, int i) {
         dest[i] = utils::interpolate(source_left[i], source_right[i], fraction[i]);
       }
     };
@@ -700,7 +700,7 @@ namespace mopo {
         bufferTick(output()->buffer, input()->source->buffer, i);
       }
 
-      inline void bufferTick(double* dest, const double* source, int i) {
+      inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
         dest[i] = source[i] * source[i];
       }
     };
@@ -708,7 +708,7 @@ namespace mopo {
     // A processor that will quadratically scale a signal
     class Quadratic : public Operator {
       public:
-        Quadratic(double offset) : Operator(1, 1, true), offset_(offset) { }
+        Quadratic(mopo_float offset) : Operator(1, 1, true), offset_(offset) { }
         virtual Processor* clone() const override { return new Quadratic(*this); }
 
         void process() override {
@@ -719,19 +719,19 @@ namespace mopo {
           bufferTick(output()->buffer, input()->source->buffer, i);
         }
 
-        inline void bufferTick(double* dest, const double* source, int i) {
+        inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
           dest[i] = source[i] * source[i] + offset_;
         }
 
       private:
-        double offset_;
+        mopo_float offset_;
     };
 
 
     // A processor that will square root and scale a signal
     class Root : public Operator {
       public:
-        Root(double offset) : Operator(1, 1, true), offset_(offset) { }
+        Root(mopo_float offset) : Operator(1, 1, true), offset_(offset) { }
         virtual Processor* clone() const override { return new Root(*this); }
 
         void process() override {
@@ -742,18 +742,18 @@ namespace mopo {
           bufferTick(output()->buffer, input()->source->buffer, i);
         }
 
-        inline void bufferTick(double* dest, const double* source, int i) {
+        inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
           dest[i] = sqrt(source[i]) + offset_;
         }
 
       private:
-        double offset_;
+        mopo_float offset_;
     };
 
     // A processor that will raise a given number to the power of a signal.
     class ExponentialScale : public Operator {
       public:
-        ExponentialScale(double scale = 1, double offset = 0.0) :
+        ExponentialScale(mopo_float scale = 1, mopo_float offset = 0.0) :
             Operator(1, 1, true), scale_(scale), offset_(offset) { }
 
         virtual Processor* clone() const override {
@@ -768,13 +768,13 @@ namespace mopo {
           bufferTick(output()->buffer, input()->source->buffer, i);
         }
 
-        inline void bufferTick(double* dest, const double* source, int i) {
+        inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
           dest[i] = std::pow(scale_, source[i]) + offset_;
         }
 
       private:
-        double scale_;
-        double offset_;
+        mopo_float scale_;
+        mopo_float offset_;
     };
 
     class VariableAdd : public Operator {
@@ -788,7 +788,7 @@ namespace mopo {
 
         void process() override {
           size_t num_inputs = inputs_->size();
-          double value = 0.0;
+          mopo_float value = 0.0;
 
           for (int in = 0; in < num_inputs; ++in)
             value += input(in)->at(0);
@@ -798,7 +798,7 @@ namespace mopo {
 
         inline void tick(int i) override {
           size_t num_inputs = inputs_->size();
-          double value = 0.0;
+          mopo_float value = 0.0;
 
           for (int in = 0; in < num_inputs; ++in)
             value += input(in)->at(0);
@@ -823,7 +823,7 @@ namespace mopo {
           bufferTick(output()->buffer, input()->source->buffer, i);
         }
 
-        inline void bufferTick(double* dest, const double* source, int i) {
+        inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
           dest[i] = source[i] / sample_rate_;
         }
     };
@@ -844,7 +844,7 @@ namespace mopo {
           bufferTick(output()->buffer, input()->source->buffer, i);
         }
 
-        inline void bufferTick(double* dest, const double* source, int i) {
+        inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
           dest[i] = sample_rate_ / source[i];
         }
     };
@@ -865,7 +865,7 @@ namespace mopo {
           bufferTick(output()->buffer, input()->source->buffer, i);
         }
 
-        inline void bufferTick(double* dest, const double* source, int i) {
+        inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
           dest[i] = sample_rate_ * source[i];
         }
     };
@@ -888,7 +888,7 @@ namespace mopo {
           bufferTick(output()->buffer, input()->source->buffer, i);
         }
 
-        inline void bufferTick(double* dest, const double* source, int i) {
+        inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
           dest[i] = MagnitudeLookup::magnitudeLookup(source[i]);
         }
     };
@@ -910,7 +910,7 @@ namespace mopo {
           bufferTick(output()->buffer, input()->source->buffer, i);
         }
 
-        inline void bufferTick(double* dest, const double* source, int i) {
+        inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
           dest[i] = MidiLookup::centsLookup(CENTS_PER_NOTE * source[i]);
         }
     };
@@ -933,7 +933,7 @@ namespace mopo {
           bufferTick(output()->buffer, input()->source->buffer, i);
         }
 
-        inline void bufferTick(double* dest, const double* source, int i) {
+        inline void bufferTick(mopo_float* dest, const mopo_float* source, int i) {
           dest[i] = ResonanceLookup::qLookup(source[i]);
         }
     };
