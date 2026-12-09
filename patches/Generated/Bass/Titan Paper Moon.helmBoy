@@ -18,7 +18,7 @@
     "osc_1_unison_voices": 1,
     "osc_2_unison_voices": 1,
     "osc_1_unison_detune": 17,
-    "osc_2_unison_detune": 16.05,
+    "osc_2_unison_detune": 16.050000000000001,
     "osc_1_transpose": 0,
     "osc_2_transpose": 0,
     "osc_1_tune": -0.003,
@@ -32,7 +32,7 @@
     "osc_feedback_tune": 0.029,
     "osc_2_feedback_tune": -0.086,
     "sub_noise_feedback_tune": -0.059,
-    "cutoff": 71.6,
+    "cutoff": 71.599999999999994,
     "resonance": 0.6819,
     "filter_on": 1,
     "filter_style": 3,
@@ -47,7 +47,7 @@
     "fil_decay": 1.0549,
     "fil_sustain": 0.6269,
     "fil_release": 0.2113,
-    "fil_env_depth": 33.42,
+    "fil_env_depth": 33.420000000000002,
     "chorus_on": 1,
     "chorus_mix": 0.528,
     "chorus_depth": 0.4933,
@@ -138,5 +138,14 @@
         "amount": -0.0625
       }
     ]
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "titan"
+      ],
+      "comment": ""
+    }
   }
 }

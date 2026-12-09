@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['séparées_0',['API expérimentales séparées',['../midi_input.html#autotoc_md24',1,'']]],
+  ['sï¿½parï¿½es_0',['API expï¿½rimentales sï¿½parï¿½es',['../midi_input.html#autotoc_md24',1,'']]],
   ['safe_5faudio_5fbuffer_2eh_1',['safe_audio_buffer.h',['../safe__audio__buffer_8h.html',1,'']]],
   ['safe_5faudio_5fbuffer_5fh_2',['SAFE_AUDIO_BUFFER_H',['../safe__audio__buffer_8h.html#a9d90e6ce253011ce4a3be4ac8187cc09',1,'safe_audio_buffer.h']]],
   ['safeaudiobuffer_3',['SafeAudioBuffer',['../classhelmboy_1_1SafeAudioBuffer.html',1,'helmboy::SafeAudioBuffer&lt; SampleType &gt;'],['../classhelmboy_1_1SafeAudioBuffer.html#a983b4d42e5b1456ae6ae9d4cfea6509d',1,'helmboy::SafeAudioBuffer::SafeAudioBuffer()=default'],['../classhelmboy_1_1SafeAudioBuffer.html#a6ecc8e10113de9bd82ece97279959fad',1,'helmboy::SafeAudioBuffer::SafeAudioBuffer(SampleType *const *data, int num_channels, int num_samples)'],['../classhelmboy_1_1SafeAudioBuffer.html#ada7f6954ab962eb42aa5fba98baa3c1a',1,'helmboy::SafeAudioBuffer::SafeAudioBuffer(AudioBuffer &amp;audio_buffer)']]],
@@ -94,7 +94,7 @@ var searchData=
   ['setactivator_91',['setActivator',['../classSynthSection.html#aabf4f96c8241d9fb729c782e144dbee1',1,'SynthSection']]],
   ['setactive_92',['setActive',['../classFilterResponse.html#a714564250e66ac6e0626bbe42a404888',1,'FilterResponse::setActive()'],['../classSynthButton.html#a137b983397eef042f3341ba7d21bdbcb',1,'SynthButton::setActive()'],['../classSynthSlider.html#a48b61f55219e938b2088c1f9eade3785',1,'SynthSlider::setActive()'],['../classXYPad.html#a857ba703f5ae4ebe1b883f79ab1c7b8d',1,'XYPad::setActive()'],['../classFilterSection.html#aedc7c530ceaa6869ebd441257c6dd8c5',1,'FilterSection::setActive()'],['../classFormantSection.html#adda6f58d1de442d248f1a7797276a082',1,'FormantSection::setActive()'],['../classSynthSection.html#a597432e06a7e0d64a1aa3c8d678c687e',1,'SynthSection::setActive()']]],
   ['setaftertouch_93',['setAftertouch',['../classmopo_1_1HelmBoyEngine.html#af7d298b41949b90fbd3ac66f56992147',1,'mopo::HelmBoyEngine::setAftertouch()'],['../classmopo_1_1Voice.html#abc99717cd292e4f73f03dc6ba9867bda',1,'mopo::Voice::setAftertouch()'],['../classmopo_1_1VoiceHandler.html#afd19682fc899888da7d458c4a01f4381',1,'mopo::VoiceHandler::setAftertouch()']]],
-  ['setallvalues_94',['setAllValues',['../classSynthSection.html#ab9cafc979f6df66be23059b9b58582b8',1,'SynthSection::setAllValues(mopo::control_map &amp;controls)'],['../classSynthSection.html#afd9e24e01875b47fae4e78379e299cc6',1,'SynthSection::setAllValues(const std::vector&lt; std::pair&lt; std::string, mopo::mopo_float &gt; &gt; &amp;values)']]],
+  ['setallvalues_94',['setAllValues',['../classSynthSection.html#ab9cafc979f6df66be23059b9b58582b8',1,'SynthSection::setAllValues(mopo::control_map &amp;controls)'],['../classSynthSection.html#afd9e24e01875b47fae4e78379e299cc6',1,'SynthSection::setAllValues(const std::vector&lt; std::pair&lt; std::string, double &gt; &gt; &amp;values)']]],
   ['setamplitudeslider_95',['setAmplitudeSlider',['../classWaveViewer.html#ad023a81a9d3a283492f3060d9bf438df',1,'WaveViewer']]],
   ['setattackslider_96',['setAttackSlider',['../classGraphicalEnvelope.html#a0acfa6e03cf74518e4eba5546c68d760',1,'GraphicalEnvelope']]],
   ['setattackx_97',['setAttackX',['../classGraphicalEnvelope.html#ad854d9301fd592144ebc44317c60d42d',1,'GraphicalEnvelope']]],

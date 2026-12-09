@@ -24,13 +24,29 @@
 #include "colors.h"
 #include "fonts.h"
 #include "load_save.h"
+#include "preset_catalog.h"
+#include "HelmBoyGraphics.h"
 
 int FileListBoxModel::getNumRows() {
   return files_.size();
 }
 
+void FileListBoxModel::setFavoritePaths(const StringArray& paths) {
+  favorite_paths_.clear();
+  for (const auto& path : paths)
+    favorite_paths_.insert(path);
+  show_favorites_ = true;
+}
+
+bool FileListBoxModel::isFavoriteAtRow(int row) const {
+  return isPositiveAndBelow(row, files_.size())
+      && favorite_paths_.count(PresetCatalog::key(files_[row])) != 0;
+}
+
 void FileListBoxModel::paintListBoxItem(int row_number, Graphics& g,
                                         int width, int height, bool selected) {
+  if (!isPositiveAndBelow(row_number, files_.size()))
+    return;
   g.fillAll(Colour(Colors::background));
   g.setColour(Colour(Colors::tab_body));
   if (selected) {
@@ -46,9 +62,20 @@ void FileListBoxModel::paintListBoxItem(int row_number, Graphics& g,
   }
 
   g.setFont(Fonts::instance()->monospace().withPointHeight(12.0f));
+  const int marker_width = show_favorites_ ? jmin(height, jmax(0, width - 10)) : 0;
   g.drawText(display_name,
-             5, 0, width, height,
+             5, 0, jmax(0, width - 10 - marker_width), height,
              Justification::centredLeft, true);
+  if (show_favorites_ && isFavoriteAtRow(row_number) && marker_width > 6) {
+    static const Path star = [] {
+      HelmBoyGraphics graphics;
+      return graphics.getIconPath(HelmBoyGraphics::Icon::PatchFavorite);
+    }();
+    const Rectangle<float> target(static_cast<float>(width - marker_width), 0.0f,
+        static_cast<float>(marker_width), static_cast<float>(height));
+    g.setColour(Colour(Colors::Color_ffffd740));
+    g.fillPath(star, star.getTransformToScaleToFit(target.reduced(3.0f), true));
+  }
 
   g.setColour(Colour(Colors::shadow_dark));
   g.fillRect(0.0f, height - 1.0f, 1.0f * width, 1.0f);

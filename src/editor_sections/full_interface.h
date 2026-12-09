@@ -59,8 +59,6 @@ class FullInterface : public SynthSection {
     ~FullInterface();
 
     /** @brief Legacy raw-buffer setter; use setOutputMemorySource instead. */
-    [[deprecated("Unsafe raw buffer; use setOutputMemorySource")]]
-    void setOutputMemory(const float* output_memory);
     void setOutputMemorySource(SynthBase* synth);
 
     /** @brief Create modulation sliders and mappings from modulation sources. */

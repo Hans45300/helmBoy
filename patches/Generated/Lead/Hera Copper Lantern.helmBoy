@@ -32,7 +32,7 @@
     "osc_feedback_tune": -0.001,
     "osc_2_feedback_tune": -0.019,
     "sub_noise_feedback_tune": -0.013,
-    "cutoff": 94.1,
+    "cutoff": 94.099999999999994,
     "resonance": 0.4704,
     "filter_on": 1,
     "filter_style": 3,
@@ -71,7 +71,7 @@
     "reverb_freeze_mode": 0,
     "distortion_on": 0,
     "distortion_type": 3,
-    "distortion_drive": 8.05,
+    "distortion_drive": 8.050000000000001,
     "distortion_mix": 0.4504,
     "polyphony": 1,
     "legato": 1,
@@ -135,5 +135,14 @@
         "amount": -0.0222
       }
     ]
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "hera"
+      ],
+      "comment": ""
+    }
   }
 }

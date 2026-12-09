@@ -84,7 +84,7 @@
       {
         "source": "channel_aftertouch",
         "destination": "pan",
-        "amount": 0.30000000000000004
+        "amount": 0.3
       },
       {
         "source": "mono_lfo_1",
@@ -102,5 +102,14 @@
   "author": "HelmBoy Generated",
   "patch_name": "Chiron Open Brass Line",
   "folder_name": "Lead",
-  "synth_version": "1.1.1"
+  "synth_version": "1.1.1",
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "chiron"
+      ],
+      "comment": ""
+    }
+  }
 }

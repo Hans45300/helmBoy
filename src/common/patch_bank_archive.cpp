@@ -257,7 +257,8 @@ juce::StringArray PatchBankArchive::getImportConflicts(
 
 bool PatchBankArchive::importArchive(const juce::File& archive,
                                      const juce::File& destination_root,
-                                     bool overwrite_existing, juce::String& error) {
+                                     bool overwrite_existing, juce::String& error,
+                                     juce::Array<juce::File>* installed_files) {
   if (!archive.existsAsFile() || !destination_root.createDirectory()) {
     error = "The archive or destination folder is unavailable.";
     return false;
@@ -392,13 +393,16 @@ bool PatchBankArchive::importArchive(const juce::File& archive,
       error = "Unable to install an imported bank file.";
       return false;
     }
+    if (installed_files != nullptr && isPatchFile(pending.target))
+      installed_files->add(pending.target);
   }
   return true;
 }
 
 bool PatchBankArchive::importPatch(const juce::File& source,
                                    const juce::File& destination_folder,
-                                   bool overwrite_existing, juce::String& error) {
+                                   bool overwrite_existing, juce::String& error,
+                                   juce::Array<juce::File>* installed_files) {
   if (!source.existsAsFile() || !isPatchFile(source) ||
       !destination_folder.createDirectory()) {
     error = "The selected preset or destination folder is unavailable.";
@@ -441,5 +445,7 @@ bool PatchBankArchive::importPatch(const juce::File& source,
     error = "Unable to install the imported preset.";
     return false;
   }
+  if (installed_files != nullptr)
+    installed_files->add(target);
   return true;
 }

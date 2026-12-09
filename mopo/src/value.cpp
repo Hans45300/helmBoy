@@ -32,7 +32,7 @@
 
 namespace mopo {
 
-  Value::Value(mopo_float value, bool control_rate)
+  Value::Value(double value, bool control_rate)
     : Processor(static_cast<int>(Inputs::NumInputs), 1, control_rate), value_(value) {
     for (int i = 0; i < output()->buffer_size; ++i)
       output()->buffer[i] = value_;
@@ -66,7 +66,7 @@ namespace mopo {
     }
   }
 
-  void Value::set(mopo_float value) {
+  void Value::set(double value) {
     value_ = value;
     for (int i = 0; i < output()->buffer_size; ++i)
       output()->buffer[i] = value_;

@@ -32,7 +32,7 @@
     "osc_feedback_tune": -0.002,
     "osc_2_feedback_tune": -0.089,
     "sub_noise_feedback_tune": -0.002,
-    "cutoff": 75.46,
+    "cutoff": 75.459999999999994,
     "resonance": 0.5078,
     "filter_on": 1,
     "filter_style": 3,
@@ -62,7 +62,7 @@
     "delay_sync": 1,
     "delay_tempo": 10,
     "delay_ping_pong": 1,
-    "delay_lp_cutoff": 12.704,
+    "delay_lp_cutoff": 12.704000000000001,
     "reverb_on": 1,
     "reverb_dry_wet": 0.2491,
     "reverb_feedback": 0.9094,
@@ -135,5 +135,14 @@
         "amount": -0.0726
       }
     ]
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "hera"
+      ],
+      "comment": ""
+    }
   }
 }

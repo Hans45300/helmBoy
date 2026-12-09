@@ -32,7 +32,7 @@
     "osc_feedback_tune": -0.012,
     "osc_2_feedback_tune": 0.007,
     "sub_noise_feedback_tune": 0.003,
-    "cutoff": 79.73,
+    "cutoff": 79.730000000000004,
     "resonance": 0.236,
     "filter_on": 1,
     "filter_style": 1,
@@ -47,12 +47,12 @@
     "fil_decay": 1.0348,
     "fil_sustain": 0.4559,
     "fil_release": 0.6394,
-    "fil_env_depth": 38.38,
+    "fil_env_depth": 38.380000000000003,
     "chorus_on": 1,
     "chorus_mix": 0.5872,
     "chorus_depth": 0.6629,
     "chorus_rate": 1.37,
-    "chorus_delay": 8.72,
+    "chorus_delay": 8.720000000000001,
     "chorus_feedback": 0.2148,
     "chorus_stereo_width": 0.9034,
     "delay_on": 0,
@@ -117,7 +117,7 @@
       {
         "source": "fil_envelope",
         "destination": "cutoff",
-        "amount": 14.9798
+        "amount": 14.979799999999999
       },
       {
         "source": "random",
@@ -130,5 +130,14 @@
         "amount": -0.0981
       }
     ]
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "hera"
+      ],
+      "comment": ""
+    }
   }
 }

@@ -46,9 +46,12 @@ class NoiseSection : public SynthSection {
     void resized() override;
 
   private:
-    std::unique_ptr<SynthSlider> volume_;
-
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(NoiseSection)
+  std::unique_ptr<SynthSlider> noise_color_;
+  std::unique_ptr<SynthSlider> noise_rate_;
+  std::unique_ptr<SynthSlider> noise_density_;
+  std::unique_ptr<SynthSlider> noise_resonance_;
+  std::unique_ptr<SynthSlider> noise_drive_;
+  JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(NoiseSection)
 };
 
 #endif // NOISE_SECTION_H

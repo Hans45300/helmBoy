@@ -25,12 +25,13 @@
 #include <array>
 #include "processor.h"
 #include "synth_slider.h"
+#include <melatonin_blur/melatonin_blur.h>
 
 class SynthBase;
 
 #/**
  * @file modulation_meter.h
- * @brief Affiche l'intensité de modulation (mono / poly) pour un paramètre.
+ * @brief Affiche l'intensite de modulation (mono / poly) pour un parametre.
  */
 
 class ModulationMeter : public Component {
@@ -39,7 +40,7 @@ class ModulationMeter : public Component {
      * @brief Constructeur.
      * @param mono_total Source mono de modulation (total).
      * @param poly_total Source poly de modulation (total).
-     * @param slider Slider lié pour affichage contextuel.
+     * @param slider Slider liï¿½ pour affichage contextuel.
      */
     ModulationMeter(SynthBase* synth,
             const mopo::Output* mono_total,
@@ -49,13 +50,13 @@ class ModulationMeter : public Component {
 
     /** @brief Dessine le meter. */
     void paint(Graphics& g) override;
-    /** @brief Réagencement du composant. */
+    /** @brief Rï¿½agencement du composant. */
     void resized() override;
 
-    /** @brief Met à jour la valeur interne du meter. */
+    /** @brief Met ï¿½ jour la valeur interne du meter. */
     void updateValue();
     bool copyModulatedValue(float& value) const;
-    /** @brief Met à jour le dessin à l'écran (invalidate/redraw). */
+    /** @brief Met ï¿½ jour le dessin ï¿½ l'ï¿½cran (invalidate/redraw). */
     void updateDrawing();
 
     bool isModulated() { return modulated_; }
@@ -86,6 +87,10 @@ class ModulationMeter : public Component {
     float full_radius_;
     float outer_radius_;
     bool modulated_ = false;
+
+    private:
+    void drawGlowingPath(Graphics& g, const Path& path, Colour colour);
+    melatonin::DropShadow mod_glow_ { juce::Colours::white, 2, { 0, 0 }, 0 };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ModulationMeter)
 };

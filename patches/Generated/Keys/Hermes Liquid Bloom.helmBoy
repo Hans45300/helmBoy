@@ -31,7 +31,7 @@
     "osc_feedback_tune": 0.107,
     "osc_2_feedback_tune": 0.013,
     "sub_noise_feedback_tune": 0.023,
-    "cutoff": 101.21,
+    "cutoff": 101.209999999999994,
     "resonance": 0.2014,
     "filter_on": 1,
     "filter_style": 4,
@@ -46,12 +46,12 @@
     "fil_decay": 1.8508,
     "fil_sustain": 0.0944,
     "fil_release": 0.8218,
-    "fil_env_depth": 47.87,
+    "fil_env_depth": 47.869999999999997,
     "chorus_on": 1,
     "chorus_mix": 0.3578,
     "chorus_depth": 0.4894,
     "chorus_rate": 0.867,
-    "chorus_delay": 25.19,
+    "chorus_delay": 25.190000000000001,
     "chorus_feedback": -0.2585,
     "chorus_stereo_width": 0.9479,
     "delay_on": 1,
@@ -61,7 +61,7 @@
     "delay_sync": 3,
     "delay_tempo": 2,
     "delay_ping_pong": 1,
-    "delay_lp_cutoff": 11.162,
+    "delay_lp_cutoff": 11.162000000000001,
     "reverb_on": 0,
     "reverb_dry_wet": 0.324,
     "reverb_feedback": 0.8506,
@@ -70,7 +70,7 @@
     "reverb_freeze_mode": 0,
     "distortion_on": 1,
     "distortion_type": 3,
-    "distortion_drive": 8.63,
+    "distortion_drive": 8.630000000000001,
     "distortion_mix": 0.9213,
     "polyphony": 8,
     "legato": 0,
@@ -192,5 +192,14 @@
         "amount": 0.045
       }
     ]
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "hermes"
+      ],
+      "comment": ""
+    }
   }
 }

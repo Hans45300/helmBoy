@@ -39,7 +39,7 @@ namespace mopo {
 
   TriggerWait::TriggerWait() : Processor(static_cast<int>(Inputs::NumInputs), 1), waiting_(false), trigger_value_(0.0f) { }
 
-  void TriggerWait::waitTrigger(mopo_float trigger_value) {
+  void TriggerWait::waitTrigger(double trigger_value) {
     waiting_ = true;
     trigger_value_ = trigger_value;
   }
@@ -73,7 +73,7 @@ namespace mopo {
       sendTrigger(input(static_cast<int>(Inputs::Trigger))->source->trigger_offset);
   }
 
-  TriggerFilter::TriggerFilter(mopo_float trigger_filter)
+  TriggerFilter::TriggerFilter(double trigger_filter)
     : Processor(static_cast<int>(Inputs::NumInputs), 1), trigger_filter_(trigger_filter) {}
 
   void TriggerFilter::process() {
@@ -81,7 +81,7 @@ namespace mopo {
     output()->clearTrigger();
 
     if (input(static_cast<int>(Inputs::Trigger))->source->triggered) {
-      mopo_float trigger_value = input(static_cast<int>(Inputs::Trigger))->source->trigger_value;
+      double trigger_value = input(static_cast<int>(Inputs::Trigger))->source->trigger_value;
       if (trigger_value == trigger_filter_) {
         output()->trigger(trigger_value,
                           input(static_cast<int>(Inputs::Trigger))->source->trigger_offset);
@@ -94,7 +94,7 @@ namespace mopo {
     output()->clearTrigger();
 
     if (input(static_cast<int>(Inputs::Trigger))->source->triggered && input(static_cast<int>(Inputs::Condition))->at(0) == value_) {
-      mopo_float trigger_value = input(static_cast<int>(Inputs::Trigger))->source->trigger_value;
+      double trigger_value = input(static_cast<int>(Inputs::Trigger))->source->trigger_value;
       output()->trigger(trigger_value,
                         input(static_cast<int>(Inputs::Trigger))->source->trigger_offset);
     }
@@ -105,7 +105,7 @@ namespace mopo {
     output()->clearTrigger();
 
     if (input(static_cast<int>(Inputs::Trigger))->source->triggered && input(static_cast<int>(Inputs::Condition))->at(0)) {
-      mopo_float trigger_value = input(static_cast<int>(Inputs::Trigger))->source->trigger_value;
+      double trigger_value = input(static_cast<int>(Inputs::Trigger))->source->trigger_value;
       output()->trigger(trigger_value,
                         input(static_cast<int>(Inputs::Trigger))->source->trigger_offset);
     }

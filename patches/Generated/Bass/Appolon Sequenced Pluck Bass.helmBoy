@@ -37,5 +37,14 @@
   "author": "HelmBoy Generated",
   "patch_name": "Appolon Sequenced Pluck Bass",
   "folder_name": "Bass",
-  "synth_version": "1.1.1"
+  "synth_version": "1.1.1",
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "appolon"
+      ],
+      "comment": ""
+    }
+  }
 }

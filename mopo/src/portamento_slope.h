@@ -95,10 +95,10 @@ namespace mopo {
        * @param increment Pas d'incrémentation.
        * @param decay Facteur de décroissance.
        */
-      void tick(int i, mopo_float target, mopo_float increment, mopo_float decay);
+      void tick(int i, double target, double increment, double decay);
 
     private:
-      mopo_float last_value_ = 0.0f;
+      double last_value_ = 0.0f;
   };
 } // namespace mopo
 

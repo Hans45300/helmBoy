@@ -135,9 +135,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ae026d18eef053aed9d73797400f236d4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Refresh the entire GUI to reflect synth state.  <br /></td></tr>
 <tr class="memitem:a8871bef5b4ded726c4811dc1b0dc76eb" id="r_a8871bef5b4ded726c4811dc1b0dc76eb"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8871bef5b4ded726c4811dc1b0dc76eb">updateParameterSnapshot</a> (const <a class="el" href="structSynthGuiStateSnapshot.html">SynthGuiStateSnapshot</a> &amp;snapshot)</td></tr>
 <tr class="memdesc:a8871bef5b4ded726c4811dc1b0dc76eb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Apply a parameter snapshot to the GUI and mark it modified.  <br /></td></tr>
-<tr class="memitem:a4e0046fb9c87dd23a5f76c5d8db24660" id="r_a4e0046fb9c87dd23a5f76c5d8db24660"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a4e0046fb9c87dd23a5f76c5d8db24660">updateGuiControl</a> (const std::string &amp;name, <a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo::mopo_float</a> value)</td></tr>
+<tr class="memitem:a4e0046fb9c87dd23a5f76c5d8db24660" id="r_a4e0046fb9c87dd23a5f76c5d8db24660"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a4e0046fb9c87dd23a5f76c5d8db24660">updateGuiControl</a> (const std::string &amp;name, <a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a> value)</td></tr>
 <tr class="memdesc:a4e0046fb9c87dd23a5f76c5d8db24660"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update a single GUI control with a new value.  <br /></td></tr>
-<tr class="memitem:aa4a31aae0a04aa145fea27cb819c7a25" id="r_aa4a31aae0a04aa145fea27cb819c7a25"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo::mopo_float</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa4a31aae0a04aa145fea27cb819c7a25">getControlValue</a> (const std::string &amp;name)</td></tr>
+<tr class="memitem:aa4a31aae0a04aa145fea27cb819c7a25" id="r_aa4a31aae0a04aa145fea27cb819c7a25"><td class="memItemLeft"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa4a31aae0a04aa145fea27cb819c7a25">getControlValue</a> (const std::string &amp;name)</td></tr>
 <tr class="memdesc:aa4a31aae0a04aa145fea27cb819c7a25"><td class="mdescLeft">&#160;</td><td class="mdescRight">Query a control value from the GUI.  <br /></td></tr>
 <tr class="memitem:a992af539b2d8cf55ef29914a3b7690dd" id="r_a992af539b2d8cf55ef29914a3b7690dd"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a992af539b2d8cf55ef29914a3b7690dd">setFocus</a> ()</td></tr>
 <tr class="memdesc:a992af539b2d8cf55ef29914a3b7690dd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Give focus to the GUI.  <br /></td></tr>
@@ -273,7 +273,7 @@ Protected Attributes</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo::mopo_float</a> SynthGuiInterface::getControlValue </td>
+          <td class="memname"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a> SynthGuiInterface::getControlValue </td>
           <td>(</td>
           <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>name</em></span></td><td>)</td>
           <td></td>
@@ -523,7 +523,7 @@ Protected Attributes</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo::mopo_float</a></td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a></td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
         </tr>
       </table>
   </td>

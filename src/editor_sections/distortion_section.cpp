@@ -46,6 +46,9 @@ DistortionSection::DistortionSection(String name) : SynthSection(name) {
   addSlider((mix_ = std::make_unique<SynthSlider>("distortion_mix")).get());
   mix_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
 
+  addSlider((tone_ = std::make_unique<SynthSlider>("distortion_tone")).get());
+  tone_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
+
   addButton((on_ = std::make_unique<SynthButton>("distortion_on")).get());
   setActivator(on_.get());
 }
@@ -59,34 +62,35 @@ DistortionSection::~DistortionSection() {
 
 void DistortionSection::paintBackground(Graphics& g) {
   SynthSection::paintBackground(g);
-  int knob_width = getStandardKnobSize();
 
   g.setColour(Colors::control_label_text);
   g.setFont(Fonts::instance()->proportional_regular().withPointHeight(size_ratio_ * 8.0f));
 
-  g.drawText(TRANS("TYPE"),
-             type_->getBounds().getX() - size_ratio_ * 5.0f,
-             drive_->getBounds().getY() + knob_width + size_ratio_ * 4,
-             type_->getBounds().getWidth() + size_ratio_ * 10.0f,
-             size_ratio_ * 10.0f, Justification::centred, false);
   drawTextForComponent(g, TRANS("DRIVE"), drive_.get());
+  drawTextForComponent(g, TRANS("TONE"), tone_.get());
   drawTextForComponent(g, TRANS("MIX"), mix_.get());
 }
 
 void DistortionSection::resized() {
   int title_width = getTitleWidth();
-  int knob_width = getStandardKnobSize();
-  int text_width = size_ratio_ * TEXT_WIDTH;
-  int text_y = size_ratio_ * 44;
+  int knob_width = getSmallKnobSize(); // Ou static_cast<int>(getStandardKnobSize() * 0.75f) si getSmallKnobSize() n'existe pas
+  int text_width = size_ratio_ * 76;   // Un peu plus large pour accueillir "DOWNSAMPLE" / "BIT CRUSH"
+  int text_height = size_ratio_ * TEXT_HEIGHT;
 
   on_->setBounds(size_ratio_ * 2.0f, 0, title_width, title_width);
 
-  float space = (getWidth() - (2.0f * knob_width + text_width)) / 4.0f;
-  int y = size_ratio_ * 30;
+  // Ligne 1 : Sélecteur de type centré juste sous la barre de titre
+  int type_y = title_width + size_ratio_ * 2;
+  int type_x = (getWidth() - text_width) / 2;
+  type_->setBounds(type_x, type_y, text_width, text_height);
 
-  type_->setBounds(space, text_y, text_width, size_ratio_ * TEXT_HEIGHT);
-  drive_->setBounds(text_width + 2 * space, y, knob_width, knob_width);
-  mix_->setBounds(text_width + knob_width + 3 * space, y, knob_width, knob_width);
+  // Ligne 2 : Les 3 potentiomètres répartis équitablement en dessous
+  float space = (getWidth() - 3.0f * knob_width) / 4.0f;
+  int knobs_y = type_y + text_height + size_ratio_ * 4;
+
+  drive_->setBounds(space, knobs_y, knob_width, knob_width);
+  tone_->setBounds(knob_width + 2.0f * space, knobs_y, knob_width, knob_width);
+  mix_->setBounds(2.0f * knob_width + 3.0f * space, knobs_y, knob_width, knob_width);
 
   SynthSection::resized();
 }

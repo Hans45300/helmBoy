@@ -35,11 +35,11 @@ namespace mopo {
    * @brief Passe la valeur cible directement en sortie (bypass).
    */
   void PortamentoSlope::processBypass(int start) {
-    mopo_float* dest = output(0)->buffer;
-    const mopo_float* src = input(static_cast<int>(Inputs::Target))->source->buffer;
+    double* dest = output(0)->buffer;
+    const double* src = input(static_cast<int>(Inputs::Target))->source->buffer;
     utils::copyBuffer(
-      std::span<mopo_float>(dest + start, buffer_size_ - start),
-      std::span<const mopo_float>(src, buffer_size_ - start)
+      std::span<double>(dest + start, buffer_size_ - start),
+      std::span<const double>(src, buffer_size_ - start)
     );
     last_value_ = dest[buffer_size_ - 1];
   }
@@ -68,15 +68,15 @@ namespace mopo {
 
     processTriggers();
     auto state = static_cast<State>(static_cast<int>(input(static_cast<int>(Inputs::PortamentoType))->at(0)));
-    mopo_float run_seconds = input(static_cast<int>(Inputs::RunSeconds))->at(0);
+    double run_seconds = input(static_cast<int>(Inputs::RunSeconds))->at(0);
     if (state == State::Off || utils::closeToZero(run_seconds)) {
       processBypass(0);
       return;
     }
 
-    mopo_float increment = 0.4f / (sample_rate_ * input(static_cast<int>(Inputs::RunSeconds))->at(0));
-    mopo_float decay = 0.07f / (sample_rate_ * input(static_cast<int>(Inputs::RunSeconds))->at(0));
-    const mopo_float* targets = input(static_cast<int>(Inputs::Target))->source->buffer;
+    double increment = 0.4f / (sample_rate_ * input(static_cast<int>(Inputs::RunSeconds))->at(0));
+    double decay = 0.07f / (sample_rate_ * input(static_cast<int>(Inputs::RunSeconds))->at(0));
+    const double* targets = input(static_cast<int>(Inputs::Target))->source->buffer;
 
     int i = 0;
     int note_number = static_cast<int>(input(static_cast<int>(Inputs::NoteNumber))->source->trigger_value);
@@ -109,14 +109,14 @@ namespace mopo {
   /**
    * @brief Applique un tick d'interpolation vers la cible.
    */
-  inline void PortamentoSlope::tick(int i, mopo_float target,
-                                    mopo_float increment, mopo_float decay) {
+  inline void PortamentoSlope::tick(int i, double target,
+                                    double increment, double decay) {
     if (target <= last_value_)
       last_value_ = utils::clamp(last_value_ - increment, target, last_value_);
     else
       last_value_ = utils::clamp(last_value_ + increment, last_value_, target);
 
-    mopo_float movement = target - last_value_;
+    double movement = target - last_value_;
     movement *= std::fabs(movement);
     last_value_ += movement * decay;
     output()->buffer[i] = last_value_;

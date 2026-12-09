@@ -42,7 +42,7 @@
     "distortion_type": 0.0,
     "fil_attack": 0.0,
     "fil_decay": 0.125984251968504,
-    "fil_env_depth": 27.21259842519686,
+    "fil_env_depth": 27.212598425196859,
     "fil_hold": 0,
     "fil_release": 0.125984251968504,
     "fil_sustain": 0.125984251968504,
@@ -365,5 +365,14 @@
     "unison_2_harmonize": 0.0,
     "velocity_track": -0.543307086614173,
     "volume": 0.7071068
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "organ"
+      ],
+      "comment": ""
+    }
   }
 }

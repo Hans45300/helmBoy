@@ -24,7 +24,7 @@
 
 /**
  * @file graphical_step_sequencer.h
- * @brief Séquenceur pas-à-pas graphique avec retour temps réel.
+ * @brief Sï¿½quenceur pas-ï¿½-pas graphique avec retour temps rï¿½el.
  */
 
 #include <JuceHeader.h>
@@ -40,11 +40,11 @@ class GraphicalStepSequencer : public Component, public Timer, public Slider::Li
 
     /** @brief Callback de timer pour animation/avancement interne. */
     void timerCallback() override;
-    /** @brief Lie le slider qui contrôle le nombre de pas. */
+    /** @brief Lie le slider qui contrï¿½le le nombre de pas. */
     void setNumStepsSlider(SynthSlider* num_steps_slider);
-    /** @brief Définit le nombre de steps par mesure, ou zéro pour désactiver les repères. */
+    /** @brief Dï¿½finit le nombre de steps par mesure, ou zï¿½ro pour dï¿½sactiver les repï¿½res. */
     void setStepsPerMeasure(float steps_per_measure);
-    /** @brief Définit les sliders représentant les pas. */
+    /** @brief Dï¿½finit les sliders reprï¿½sentant les pas. */
     void setStepSliders(std::vector<SynthSlider*> sliders);
     /** @brief Callback lorsque l'un des sliders change. */
     void sliderValueChanged(Slider* moved_slider) override;
@@ -67,6 +67,9 @@ class GraphicalStepSequencer : public Component, public Timer, public Slider::Li
     void focusLost(FocusChangeType cause) override;
 
   private:
+    void updateBackground();
+    bool dragging_ = false;
+    bool needs_background_reset_ = false;
     int getHoveredStep(Point<int> position);
     void updateHover(int step_index);
     void changeStep(const MouseEvent& e);

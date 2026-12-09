@@ -68,5 +68,14 @@
   "author": "HelmBoy Generated",
   "patch_name": "Hera Whistle Lead",
   "folder_name": "Lead",
-  "synth_version": "1.1.1"
+  "synth_version": "1.1.1",
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "hera"
+      ],
+      "comment": ""
+    }
+  }
 }

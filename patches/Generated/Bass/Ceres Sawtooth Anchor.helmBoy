@@ -48,6 +48,15 @@
     "reverb_dry_wet": 0.25,
     "modulations": [],
     "osc_feedback_amount": 0.13,
-    "osc_2_feedback_amount": 0.041999999999999996
+    "osc_2_feedback_amount": 0.042
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "ceres"
+      ],
+      "comment": ""
+    }
   }
 }

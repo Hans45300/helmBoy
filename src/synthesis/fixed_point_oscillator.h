@@ -24,6 +24,7 @@
 
 #include "mopo.h"
 #include "fixed_point_wave.h"
+#include "oscillator_shaper.h"
 
 namespace mopo {
 
@@ -44,6 +45,9 @@ namespace mopo {
         kLowOctave,
         kPhaseStretch,
         kPhaseOffset,
+        kBend,
+        kFoldAmount,
+        kFoldThreshold,
         kNumInputs
       };
 
@@ -51,14 +55,17 @@ namespace mopo {
 
       virtual void process();
       virtual Processor* clone() const { return new FixedPointOscillator(*this); }
+      void setSampleRate(int sample_rate) override;
+      void resetState() override { shaper_.resetState(); }
 
     protected:
-      inline unsigned int remapPhase(unsigned int phase, mopo_float stretch) {
-        constexpr mopo_float mult = 1.0 / UINT_MAX;
+      inline unsigned int remapPhase(unsigned int phase, double stretch) {
+        constexpr double mult = 1.0 / UINT_MAX;
         return static_cast<unsigned int>(utils::remapPhase(phase * mult, stretch) * UINT_MAX);
       }
 
       unsigned int phase_;
+      OscillatorShaper shaper_;
   };
 } // namespace mopo
 

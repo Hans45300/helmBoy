@@ -26,86 +26,49 @@
 #include "processor.h"
 #include "utils.h"
 
-/**
- * @file stutter.h
- * @brief Effet de type "stutter" (freeze/loop) pour rééchantillonnage et lecture granulaire.
- *
- * Permet de geler une fenêtre audio et de la rejouer avec contrôle de fréquence,
- * de rééchantillonnage et de douceur de fenêtre. Conçu pour traitement temps réel.
- */
-
 namespace mopo {
 
-  /**
-   * @brief Processeur de delay stutter (freeze/loop granulaire).
-   *
-   * Permet de figer et rejouer un segment audio avec contr�le de la fr�quence, de la douceur de fen�tre, etc.
-   */
   class Stutter : public Processor {
     public:
-      /** @brief Processeur de type freeze/loop granulaire (stutter). */
-      /**
-       * @brief Les entr�es du stutter.
-       */
       enum class Inputs : int {
         Audio,
         StutterFrequency,
         ResampleFrequency,
         WindowSoftness,
         Reset,
+        StutterType,   // 0 = Forward, 1 = Reverse, 2 = Alternate
+        StutterPitch,  // [-1.0, 1.0] : dérive de vitesse/hauteur par répétition
         NumInputs
       };
 
-      /**
-       * @brief Constructeur.
-       * @param size Taille du buffer mémoire interne.
-       */
       explicit Stutter(int size);
-
-      /**
-       * @brief Constructeur de copie.
-       */
       Stutter(const Stutter& other);
-
-      /**
-       * @brief Destructeur.
-       */
       ~Stutter() override;
 
-      /**
-       * @brief Clone le stutter.
-       * @return Un pointeur vers une nouvelle instance copi�e.
-       */
       [[nodiscard]] Processor* clone() const override { return new Stutter(*this); }
-
-      /**
-       * @brief Applique l'effet stutter sur la banque audio d'entrée.
-       *
-       * Utilise la mémoire interne pour capturer et rejouer les fenêtres
-       * audio selon les paramètres de fréquence et rééchantillonnage.
-       */
       void process() override;
 
     protected:
-      /**
-       * @brief Démarre le rééchantillonnage pour une nouvelle fenêtre.
-       * @param sample_period Période en échantillons pour la fenêtre.
-       */
-      void startResampling(mopo_float sample_period) {
+      void startResampling(double sample_period) {
         resampling_ = true;
         resample_countdown_ = sample_period;
-        offset_ = 0.0f;
-        memory_offset_ = 0.0f;
+        offset_ = 0.0;
+        memory_offset_ = 0.0;
+        repeat_count_ = 0;
+        read_pos_ = 0.0;
       }
 
       Memory* memory_ = nullptr;
       int size_ = 0;
-      mopo_float offset_ = 0.0f;
-      mopo_float memory_offset_ = 0.0f;
-      mopo_float resample_countdown_ = 0.0f;
-      mopo_float last_stutter_period_ = 0.0f;
-      mopo_float last_amplitude_ = 0.0f;
+      double offset_ = 0.0;
+      double memory_offset_ = 0.0;
+      double resample_countdown_ = 0.0;
+      double last_stutter_period_ = 0.0;
+      double last_amplitude_ = 0.0;
       bool resampling_ = true;
+
+      int repeat_count_ = 0;
+      double read_pos_ = 0.0;
   };
 } // namespace mopo
 

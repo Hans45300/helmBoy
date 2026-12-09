@@ -20,6 +20,7 @@
 
 #include "startup.h"
 #include "load_save.h"
+#include "preset_catalog.h"
 #include <JuceHeader.h>
 #include "synth_base.h"
 
@@ -60,6 +61,7 @@ void Startup::doStartupChecks(MidiManager* midi_manager) {
     copyFactoryPatches();
     LoadSave::saveVersionConfig();
     LoadSave::saveLastAskedForMoney();
+    PresetCatalog::instance().refresh();
   }
   else
     LoadSave::loadConfig(midi_manager);
@@ -169,13 +171,14 @@ void Startup::updateAllPatches(SynthBase* synth,
       if (author.isEmpty())
         author = patch.getParentDirectory().getParentDirectory().getFileName();
 
-      std::map<std::string, String> gui_state;
-      gui_state["author"] = author;
-      gui_state["patch_name"] = patch.getFileNameWithoutExtension();
-      gui_state["folder_name"] = patch.getParentDirectory().getFileName();
+      auto saved_metadata = *gui_state;
+      saved_metadata["author"] = author;
+      saved_metadata["patch_name"] = patch.getFileNameWithoutExtension();
+      saved_metadata["folder_name"] = patch.getParentDirectory().getFileName();
 
-      var save_var = LoadSave::stateToVar(synth, gui_state, critical_section);
-      patch.replaceWithText(JSON::toString(save_var));
+      var save_var = LoadSave::stateToVar(synth, saved_metadata, critical_section);
+      if (PresetCatalog::writeJson(patch, save_var))
+        PresetCatalog::instance().update(patch);
     }
   }
 }

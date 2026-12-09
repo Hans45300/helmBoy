@@ -373,5 +373,14 @@
       }
     ],
     "lfo_tempo_index_version": 2
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "astra"
+      ],
+      "comment": ""
+    }
   }
 }

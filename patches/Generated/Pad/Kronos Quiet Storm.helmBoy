@@ -32,7 +32,7 @@
     "osc_feedback_tune": 0.102,
     "osc_2_feedback_tune": -0.051,
     "sub_noise_feedback_tune": 0.051,
-    "cutoff": 80.97,
+    "cutoff": 80.969999999999999,
     "resonance": 0.2593,
     "filter_on": 1,
     "filter_style": 1,
@@ -143,5 +143,14 @@
         "amount": -0.0293
       }
     ]
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "kronos"
+      ],
+      "comment": ""
+    }
   }
 }

@@ -36,7 +36,7 @@ namespace mopo {
 
   Value* HelmBoyModule::createBaseControl(std::string_view name, bool smooth_value) {
     std::string name_str{name}; // Convert to string for map key
-    mopo_float default_value = Parameters::getDetails(name_str).default_value;
+    double default_value = Parameters::getDetails(name_str).default_value;
     Value* val = 0;
     if (smooth_value) {
       val = new cr::SmoothValue(default_value);
@@ -53,7 +53,7 @@ namespace mopo {
 
   ValueSwitch* HelmBoyModule::createBaseSwitchControl(std::string_view name) {
     std::string name_str{name}; // Convert to string for map key
-    mopo_float default_value = Parameters::getDetails(name_str).default_value;
+    double default_value = Parameters::getDetails(name_str).default_value;
 
     ValueSwitch* val = new ValueSwitch(default_value);
     getMonoRouter()->addIdleProcessor(val);
@@ -479,7 +479,7 @@ namespace mopo {
     return all_readouts;
   }
 
-  void HelmBoyModule::correctToTime(mopo_float samples) {
+  void HelmBoyModule::correctToTime(double samples) {
     for (HelmBoyModule* sub_module : sub_modules_)
       sub_module->correctToTime(samples);
   }

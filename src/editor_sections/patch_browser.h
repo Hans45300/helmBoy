@@ -32,6 +32,7 @@
 #include "file_list_box_model.h"
 #include "overlay.h"
 #include "save_section.h"
+#include "preset_catalog.h"
 class PatchSelector;
 
 class PatchBrowser : public Overlay,
@@ -40,7 +41,9 @@ class PatchBrowser : public Overlay,
                      public KeyListener,
                      public Button::Listener,
                      public SaveSection::Listener,
-                     public DeleteSection::Listener {
+                     public DeleteSection::Listener,
+                     public ListBoxModel,
+                     public ChangeListener {
   public:
     class PatchSelectedListener {
       public:
@@ -82,6 +85,12 @@ class PatchBrowser : public Overlay,
     void fileDeleted(File deleted_file) override;
 
     void buttonClicked(Button* clicked_button) override;
+    int getNumRows() override;
+    void paintListBoxItem(int row, Graphics& graphics, int width, int height, bool selected) override;
+    void selectedRowsChanged(int row) override;
+    void changeListenerCallback(ChangeBroadcaster*) override;
+    /** Refresh displayed metadata after editing the current patch. */
+    void refreshPatchInfo();
 
     bool isPatchSelected();
     File getSelectedPatch();
@@ -98,13 +107,15 @@ class PatchBrowser : public Overlay,
   private:
     void ensureInitialScan();
     void loadSelectedPatch();
-    bool loadFromFile(File& patch);
+    bool loadFromFile(File& patch, bool discard_metadata = false);
     void setPatchInfo(File& patch);
     void scanBanks();
     void scanFolders();
     void scanPatches();
     void scanAll();
     void updateExportButtonState();
+    void updateTags();
+    void applyTags();
     float getBanksWidth();
     float getFoldersWidth();
     float getPatchesWidth();
@@ -120,6 +131,30 @@ class PatchBrowser : public Overlay,
     std::unique_ptr<FileListBoxModel> patches_model_;
 
     std::unique_ptr<TextEditor> search_box_;
+    std::unique_ptr<ListBox> tags_view_;
+    TextEditor tag_editor_;
+    TextEditor comment_view_;
+
+    TextButton apply_tags_button_ { TRANS("Apply Tags") };
+    TextButton clear_tags_button_ { TRANS("Clear Tags") };
+    TextButton refresh_button_ { TRANS("Refresh") };
+    TextButton favorites_only_ { TRANS("Favorites only") };
+    TextButton save_as_button_ { TRANS("Save Patch As") };
+    TextButton move_rename_patch_button_ { TRANS("Move / Rename Patch") };
+    TextButton delete_patch_button_ { TRANS("Delete Patch") };
+    TextButton import_bank_button_ { TRANS("Import Bank") };
+    TextButton export_bank_button_ { TRANS("Export Bank") };
+    TextButton preset_root_button_ { TRANS("Preset Root...") };
+    TextButton hide_button_ { TRANS("X") };
+    TextButton done_button_ { TRANS("Done") };
+
+    Label favorite_status_;
+    Label catalog_status_;
+    StringArray available_tags_;
+    StringArray selected_tags_;
+    StringArray favorite_paths_;
+    std::vector<PresetCatalog::Entry> catalog_entries_;
+    Array<File> catalog_directories_;
 
     PatchSelectedListener* listener_;
     std::unique_ptr<HyperlinkButton> cc_license_link_;
@@ -127,16 +162,7 @@ class PatchBrowser : public Overlay,
 
     SaveSection* save_section_;
     DeleteSection* delete_section_;
-    std::unique_ptr<TextButton> save_as_button_;
-    std::unique_ptr<TextButton> move_rename_patch_button_;
-    std::unique_ptr<TextButton> delete_patch_button_;
-    std::unique_ptr<TextButton> import_bank_button_;
-    std::unique_ptr<TextButton> export_bank_button_;
-    std::unique_ptr<TextButton> preset_root_button_;
-
-    std::unique_ptr<TextButton> hide_button_;
-    std::unique_ptr<TextButton> done_button_;
-
+  
     PatchSelector* selector_ = nullptr;
 
     File external_patch_;

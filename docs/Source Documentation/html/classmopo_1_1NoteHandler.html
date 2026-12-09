@@ -124,8 +124,8 @@ Collaboration diagram for mopo::NoteHandler:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a650e6ec7db85b2bf6392989b6464dac1" id="r_a650e6ec7db85b2bf6392989b6464dac1"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="#a650e6ec7db85b2bf6392989b6464dac1">~NoteHandler</a> ()</td></tr>
 <tr class="memitem:a4fac5639ab6d19ba99551f5c50618167" id="r_a4fac5639ab6d19ba99551f5c50618167"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a4fac5639ab6d19ba99551f5c50618167">allNotesOff</a> (int sample=0)=0</td></tr>
-<tr class="memitem:a1168e5009391ea471d351547ec90b59f" id="r_a1168e5009391ea471d351547ec90b59f"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a1168e5009391ea471d351547ec90b59f">noteOn</a> (<a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a> note, <a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a> velocity=1, int sample=0, int channel=0)=0</td></tr>
-<tr class="memitem:a8a38d497d9042b35aae2b498bd618156" id="r_a8a38d497d9042b35aae2b498bd618156"><td class="memItemLeft">virtual <a class="el" href="namespacemopo.html#adaafa66e0f2cb1ae402a85934e14f0c9">VoiceEvent</a>&#160;</td><td class="memItemRight"><a class="el" href="#a8a38d497d9042b35aae2b498bd618156">noteOff</a> (<a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a> note, int sample=0)=0</td></tr>
+<tr class="memitem:a1168e5009391ea471d351547ec90b59f" id="r_a1168e5009391ea471d351547ec90b59f"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a1168e5009391ea471d351547ec90b59f">noteOn</a> (<a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a> note, <a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a> velocity=1, int sample=0, int channel=0)=0</td></tr>
+<tr class="memitem:a8a38d497d9042b35aae2b498bd618156" id="r_a8a38d497d9042b35aae2b498bd618156"><td class="memItemLeft">virtual <a class="el" href="namespacemopo.html#adaafa66e0f2cb1ae402a85934e14f0c9">VoiceEvent</a>&#160;</td><td class="memItemRight"><a class="el" href="#a8a38d497d9042b35aae2b498bd618156">noteOff</a> (<a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a> note, int sample=0)=0</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Interface for handling MIDI note events in synthesis modules. </p>
@@ -153,7 +153,7 @@ Usage Example</h1>
 <div class="fragment"><div class="line"><span class="comment">// Typical usage in a synthesizer voice manager</span></div>
 <div class="line"><span class="keyword">class </span>VoiceManager : <span class="keyword">public</span> <a class="code hl_class" href="classmopo_1_1NoteHandler.html">NoteHandler</a> {</div>
 <div class="line"><span class="keyword">public</span>:</div>
-<div class="line">  <span class="keywordtype">void</span> <a class="code hl_function" href="#a1168e5009391ea471d351547ec90b59f">noteOn</a>(<a class="code hl_typedef" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a> note, <a class="code hl_typedef" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a> velocity, <span class="keywordtype">int</span> sample, <span class="keywordtype">int</span> channel)<span class="keyword"> override </span>{</div>
+<div class="line">  <span class="keywordtype">void</span> <a class="code hl_function" href="#a1168e5009391ea471d351547ec90b59f">noteOn</a>(<a class="code hl_typedef" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a> note, <a class="code hl_typedef" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a> velocity, <span class="keywordtype">int</span> sample, <span class="keywordtype">int</span> channel)<span class="keyword"> override </span>{</div>
 <div class="line">    <a class="code hl_class" href="classmopo_1_1Voice.html">Voice</a>* voice = allocateVoice();</div>
 <div class="line">    voice-&gt;setNote(note);</div>
 <div class="line">    voice-&gt;setVelocity(velocity);</div>
@@ -161,9 +161,9 @@ Usage Example</h1>
 <div class="line">  }</div>
 <div class="line">};</div>
 <div class="ttc" id="aclassmopo_1_1NoteHandler_html"><div class="ttname"><a href="classmopo_1_1NoteHandler.html">mopo::NoteHandler</a></div><div class="ttdoc">Interface for handling MIDI note events in synthesis modules.</div><div class="ttdef"><b>Definition</b> <a href="note__handler_8h_source.html#l00078">note_handler.h:78</a></div></div>
-<div class="ttc" id="aclassmopo_1_1NoteHandler_html_a1168e5009391ea471d351547ec90b59f"><div class="ttname"><a href="#a1168e5009391ea471d351547ec90b59f">mopo::NoteHandler::noteOn</a></div><div class="ttdeci">virtual void noteOn(mopo_float note, mopo_float velocity=1, int sample=0, int channel=0)=0</div></div>
+<div class="ttc" id="aclassmopo_1_1NoteHandler_html_a1168e5009391ea471d351547ec90b59f"><div class="ttname"><a href="#a1168e5009391ea471d351547ec90b59f">mopo::NoteHandler::noteOn</a></div><div class="ttdeci">virtual void noteOn(double note, double velocity=1, int sample=0, int channel=0)=0</div></div>
 <div class="ttc" id="aclassmopo_1_1Voice_html"><div class="ttname"><a href="classmopo_1_1Voice.html">mopo::Voice</a></div><div class="ttdoc">Gestionnaire d&#39;une voix individuelle (�tat, aftertouch, etc.).</div><div class="ttdef"><b>Definition</b> <a href="voice__handler_8h_source.html#l00055">voice_handler.h:55</a></div></div>
-<div class="ttc" id="anamespacemopo_html_a803c4a400ea753edd96120a9c53f3949"><div class="ttname"><a href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo::mopo_float</a></div><div class="ttdeci">double mopo_float</div><div class="ttdef"><b>Definition</b> <a href="common_8h_source.html#l00118">common.h:118</a></div></div>
+<div class="ttc" id="anamespacemopo_html_a803c4a400ea753edd96120a9c53f3949"><div class="ttname"><a href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a></div><div class="ttdeci">double double</div><div class="ttdef"><b>Definition</b> <a href="common_8h_source.html#l00118">common.h:118</a></div></div>
 </div><!-- fragment --><dl class="section see"><dt>See also</dt><dd><a class="el" href="namespacemopo.html#adaafa66e0f2cb1ae402a85934e14f0c9">VoiceEvent</a> </dd>
 <dd>
 <a class="el" href="classmopo_1_1HelmBoyVoiceHandler.html">HelmBoyVoiceHandler</a> </dd>
@@ -239,7 +239,7 @@ Usage Example</h1>
         <tr>
           <td class="memname">virtual <a class="el" href="namespacemopo.html#adaafa66e0f2cb1ae402a85934e14f0c9">VoiceEvent</a> mopo::NoteHandler::noteOff </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a></td>          <td class="paramname"><span class="paramname"><em>note</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a></td>          <td class="paramname"><span class="paramname"><em>note</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -270,12 +270,12 @@ Usage Example</h1>
         <tr>
           <td class="memname">virtual void mopo::NoteHandler::noteOn </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a></td>          <td class="paramname"><span class="paramname"><em>note</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a></td>          <td class="paramname"><span class="paramname"><em>note</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">mopo_float</a></td>          <td class="paramname"><span class="paramname"><em>velocity</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1</span>, </td>
+          <td class="paramtype"><a class="el" href="namespacemopo.html#a803c4a400ea753edd96120a9c53f3949">double</a></td>          <td class="paramname"><span class="paramname"><em>velocity</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1</span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>

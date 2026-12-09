@@ -82,11 +82,11 @@ namespace mopo {
        * @param i Indice de l'échantillon.
        */
       inline void tick(int i) {
-        mopo_float frequency = input(static_cast<int>(Inputs::Frequency))->at(i);
-        mopo_float phase = input(static_cast<int>(Inputs::Phase))->at(i);
+        double frequency = input(static_cast<int>(Inputs::Frequency))->at(i);
+        double phase = input(static_cast<int>(Inputs::Phase))->at(i);
 
         offset_ += frequency / sample_rate_;
-        mopo_float integral;
+        double integral;
         offset_ = utils::mod(offset_, &integral);
         output(static_cast<int>(Outputs::OscPhase))->buffer[i] = offset_;
         output(static_cast<int>(Outputs::Audio))->buffer[i] =
@@ -94,7 +94,7 @@ namespace mopo {
       }
 
     protected:
-      mopo_float offset_;
+      double offset_;
       Wave::Type waveform_;
   };
 } // namespace mopo

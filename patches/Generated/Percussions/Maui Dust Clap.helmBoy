@@ -30,5 +30,14 @@
   "author": "HelmBoy Generated",
   "patch_name": "Maui Dust Clap",
   "folder_name": "Percussions",
-  "synth_version": "1.1.1"
+  "synth_version": "1.1.1",
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "maui"
+      ],
+      "comment": ""
+    }
+  }
 }

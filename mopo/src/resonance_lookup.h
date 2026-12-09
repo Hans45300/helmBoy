@@ -53,16 +53,16 @@ namespace mopo {
        * @param magnitude Magnitude normalis�e.
        * @return Valeur Q interpol�e.
        */
-      [[nodiscard]] mopo_float qLookup(mopo_float magnitude) const {
-        mopo_float index = Q_RESOLUTION * utils::clamp(magnitude, 0.0, 1.0);
+      [[nodiscard]] double qLookup(double magnitude) const {
+        double index = Q_RESOLUTION * utils::clamp(magnitude, 0.0, 1.0);
         int int_index = static_cast<int>(index);
-        mopo_float fraction = index - int_index;
+        double fraction = index - int_index;
         return utils::interpolate(q_lookup_[int_index],
                                   q_lookup_[int_index + 1], fraction);
       }
 
     private:
-      mopo_float q_lookup_[Q_RESOLUTION + 2] = {};
+      double q_lookup_[Q_RESOLUTION + 2] = {};
   };
 
   /**
@@ -75,7 +75,7 @@ namespace mopo {
        * @param magnitude Magnitude normalis�e.
        * @return Valeur Q interpol�e.
        */
-      [[nodiscard]] static mopo_float qLookup(mopo_float magnitude) {
+      [[nodiscard]] static double qLookup(double magnitude) {
         return lookup_.qLookup(magnitude);
       }
 

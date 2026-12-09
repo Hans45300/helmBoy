@@ -22,10 +22,12 @@
 #include <JuceHeader.h>
 #include <cmath>
 #include <memory>
+#include <limits>
 #include <functional>
 #include "helmBoy_common.h"
 #include "midi_manager.h"
 #include "patch_bank_archive.h"
+#include "preset_catalog.h"
 #include "synth_base.h"
 
 #define LINUX_FACTORY_PATCH_DIRECTORY "/usr/share/helmBoy/patches"
@@ -99,6 +101,120 @@ namespace {
       return true;
 
     return file.getFileNameWithoutExtension().containsIgnoreCase(trimmed_filter);
+  }
+
+  constexpr int kPresetMetadataVersion = 1;
+  constexpr int kPresetTagMaxCount = 32;
+  constexpr int kPresetTagMaxLength = 32;
+  constexpr int kPresetCommentMaxLength = 512;
+  constexpr const char* kPresetMetadataKey = "metadata";
+  constexpr const char* kPresetMetadataNamespace = "helmboy";
+
+  String normalizePresetTag(const String& raw_tag) {
+    String tag = raw_tag.trim();
+    if (tag.isEmpty())
+      return {};
+
+    tag = tag.replaceCharacters("\n", " ");
+    tag = tag.replaceCharacters("\r", " ");
+    tag = tag.replaceCharacters("\t", " ");
+    tag = tag.replaceCharacters("/", " ");
+    tag = tag.replaceCharacters("\\", " ");
+    tag = tag.replaceCharacter(',', ' ');
+    while (tag.contains("  "))
+      tag = tag.replace("  ", " ");
+    tag = tag.trim();
+    if (tag.length() > kPresetTagMaxLength)
+      tag = tag.substring(0, kPresetTagMaxLength).trimEnd();
+    return tag.toLowerCase();
+  }
+
+  String normalizePresetComment(const String& raw_comment) {
+    String comment = raw_comment.trim();
+    if (comment.length() > kPresetCommentMaxLength)
+      comment = comment.substring(0, kPresetCommentMaxLength).trimEnd();
+    return comment;
+  }
+
+  StringArray parsePresetTagsFromVar(const var& value) {
+    StringArray tags;
+    if (value.isString()) {
+      const auto raw = value.toString();
+      for (const auto& part : StringArray::fromTokens(raw, ",", "")) {
+        const auto normalized = normalizePresetTag(part);
+        if (normalized.isNotEmpty() && !tags.contains(normalized))
+          tags.add(normalized);
+        if (tags.size() == kPresetTagMaxCount)
+          break;
+      }
+      return tags;
+    }
+
+    Array<var>* raw_array = value.getArray();
+    if (raw_array == nullptr)
+      return tags;
+
+    for (const auto& item : *raw_array) {
+      if (!item.isString())
+        continue;
+      const auto normalized = normalizePresetTag(item.toString());
+      if (normalized.isNotEmpty() && !tags.contains(normalized))
+        tags.add(normalized);
+      if (tags.size() == kPresetTagMaxCount)
+        break;
+    }
+    return tags;
+  }
+
+  DynamicObject* getNestedMetadataObject(DynamicObject* object_state) {
+    if (object_state == nullptr)
+      return nullptr;
+
+    if (object_state->hasProperty(kPresetMetadataKey)) {
+      DynamicObject* metadata = object_state->getProperty(kPresetMetadataKey).getDynamicObject();
+      if (metadata != nullptr && metadata->hasProperty(kPresetMetadataNamespace)) {
+        DynamicObject* namespaced = metadata->getProperty(kPresetMetadataNamespace).getDynamicObject();
+        if (namespaced != nullptr && namespaced->getProperty("version").isInt()
+            && static_cast<int>(namespaced->getProperty("version")) == kPresetMetadataVersion)
+          return namespaced;
+      }
+    }
+
+    if (object_state->hasProperty("helmboy_metadata")) {
+      DynamicObject* namespaced = object_state->getProperty("helmboy_metadata").getDynamicObject();
+      if (namespaced != nullptr && namespaced->getProperty("version").isInt()
+          && static_cast<int>(namespaced->getProperty("version")) == kPresetMetadataVersion)
+        return namespaced;
+    }
+
+    return nullptr;
+  }
+
+  juce::var createPresetMetadataObject(const StringArray& tags, const String& comment) {
+    StringArray normalized_tags;
+    for (const auto& tag : tags) {
+      const auto normalized = normalizePresetTag(tag);
+      if (normalized.isNotEmpty() && !normalized_tags.contains(normalized))
+        normalized_tags.add(normalized);
+    }
+    while (normalized_tags.size() > kPresetTagMaxCount)
+      normalized_tags.remove(normalized_tags.size() - 1);
+
+    const String normalized_comment = normalizePresetComment(comment);
+    if (normalized_tags.isEmpty() && normalized_comment.isEmpty())
+      return {};
+
+    auto* namespaced = new DynamicObject();
+    namespaced->setProperty("version", kPresetMetadataVersion);
+    Array<var> serialized_tags;
+    for (const auto& tag : normalized_tags)
+      serialized_tags.add(tag);
+    namespaced->setProperty("tags", serialized_tags);
+    namespaced->setProperty("comment", normalized_comment);
+
+    auto* metadata_root = new DynamicObject();
+    metadata_root->setProperty(kPresetMetadataNamespace, juce::var(namespaced));
+    return juce::var(metadata_root);
   }
 
   Array<var> serializeMidiLearnMap(const MidiManager::midi_map& midi_learn_map) {
@@ -194,15 +310,29 @@ var LoadSave::stateToVar(SynthBase* synth,
   settings_object->setProperty("modulations", modulation_states);
   settings_object->setProperty("lfo_tempo_index_version", kLfoTempoIndexVersion);
 
-  DynamicObject* state_object = new DynamicObject();
+  var preserved;
+  JSON::parse(save_info["preset_properties"], preserved);
+  var state = preserved.isObject() ? preserved.clone() : var(new DynamicObject());
+  DynamicObject* state_object = state.getDynamicObject();
   String author = save_info["author"];
   state_object->setProperty("license", createPatchLicense(author));
   state_object->setProperty("synth_version", ProjectInfo::versionString);
   state_object->setProperty("patch_name", save_info["patch_name"]);
   state_object->setProperty("folder_name", save_info["folder_name"]);
   state_object->setProperty("author", author);
+
+  const StringArray tags = parsePresetTagsFromVar(save_info["preset_tags"]);
+  const String comment = normalizePresetComment(save_info["preset_comment"]);
   state_object->setProperty("settings", settings_object);
-  return state_object;
+  var current = withPresetMetadata(state, tags, comment);
+  var original_settings;
+  if (preserved.isObject() && JSON::parse(save_info["preset_original_settings"], original_settings).wasOk()
+      && original_settings.isObject()) {
+    var original = preserved.clone();
+    original.getDynamicObject()->setProperty("settings", original_settings);
+    return preserveUnchangedMusicalContent(original, current);
+  }
+  return current;
 }
 
 void LoadSave::loadControls(SynthBase* synth,
@@ -213,7 +343,7 @@ void LoadSave::loadControls(SynthBase* synth,
     mopo::ValueDetails details = mopo::Parameters::getDetails(name.toStdString());
 
     bool has_preset_value = false;
-    mopo::mopo_float value = details.default_value;
+    double value = details.default_value;
     if (properties.contains(name)) {
       value = properties[name];
       has_preset_value = true;
@@ -233,7 +363,7 @@ void LoadSave::loadControls(SynthBase* synth,
       value = details.default_value;
     }
 
-    mopo::mopo_float clamped = jlimit(details.min, details.max, value);
+    double clamped = jlimit(details.min, details.max, value);
     if (clamped != value) {
       String source = has_preset_value ? "preset" : "default";
       logPresetWarning("Control '" + name + "' from " + source +
@@ -286,7 +416,7 @@ void LoadSave::loadModulations(SynthBase* synth,
       continue;
     }
 
-    mopo::mopo_float amount = amount_value;
+    double amount = amount_value;
     if (!std::isfinite(static_cast<double>(amount))) {
       logPresetWarning("Ignored modulation '" + source_name + " -> " + destination_name +
                        "' because amount is non-finite.");
@@ -295,7 +425,7 @@ void LoadSave::loadModulations(SynthBase* synth,
 
     const mopo::ValueDetails destination_details =
         mopo::Parameters::getDetails(destination_name.toStdString());
-    const mopo::mopo_float clamped_amount =
+    const double clamped_amount =
         mopo::clampModulationAmount(destination_details, amount);
     if (clamped_amount != amount) {
       logPresetWarning("Clamped modulation '" + source_name + " -> " + destination_name +
@@ -317,6 +447,14 @@ void LoadSave::loadSaveState(std::map<std::string, String>& state,
     state["patch_name"] = properties["patch_name"];
   if (properties.contains("folder_name"))
     state["folder_name"] = properties["folder_name"];
+  if (properties.contains("preset_tags"))
+    state["preset_tags"] = properties["preset_tags"];
+  else if (properties.contains("tags"))
+    state["preset_tags"] = properties["tags"];
+  if (properties.contains("preset_comment"))
+    state["preset_comment"] = properties["preset_comment"];
+  else if (properties.contains("comment"))
+    state["preset_comment"] = properties["comment"];
 }
 
 void LoadSave::initSynth(SynthBase* synth, std::map<std::string, String>& save_info) {
@@ -332,6 +470,11 @@ void LoadSave::initSynth(SynthBase* synth, std::map<std::string, String>& save_i
   save_info["author"] = "";
   save_info["patch_name"] = TRANS("init");
   save_info["folder_name"] = "";
+  save_info["preset_tags"] = "";
+  save_info["preset_comment"] = "";
+  save_info["preset_properties"] = "";
+  save_info["preset_original_settings"] = "";
+  synth->presetStateLoaded();
 }
 
 LoadSave::PreparedSynthState LoadSave::prepareState(var state) {
@@ -339,6 +482,11 @@ LoadSave::PreparedSynthState LoadSave::prepareState(var state) {
   if (!state.isObject())
     return prepared;
 
+  const String original_settings = JSON::toString(state["settings"]);
+  var retained = state.clone();
+  retained.getDynamicObject()->removeProperty("settings");
+  const String original_properties = JSON::toString(retained);
+  state = state.clone();
   DynamicObject* object_state = state.getDynamicObject();
   NamedValueSet properties = object_state->getProperties();
 
@@ -385,7 +533,7 @@ LoadSave::PreparedSynthState LoadSave::prepareState(var state) {
         continue;
       settings_properties.set(
           control_name,
-          mopo::migrateLegacyLfoTempoIndex(static_cast<mopo::mopo_float>(old_value)));
+          mopo::migrateLegacyLfoTempoIndex(static_cast<double>(old_value)));
       migrated_lfo_tempo = true;
     }
     if (migrated_lfo_tempo)
@@ -454,7 +602,7 @@ LoadSave::PreparedSynthState LoadSave::prepareState(var state) {
 
     // Fix control control values.
     if (settings_properties.contains("osc_mix")) {
-      mopo::mopo_float osc_mix = settings_properties["osc_mix"];
+      double osc_mix = settings_properties["osc_mix"];
       settings_properties.set("osc_1_volume", sqrt(1.0f - osc_mix));
       settings_properties.set("osc_2_volume", sqrt(osc_mix));
       settings_properties.remove("osc_mix");
@@ -470,7 +618,7 @@ LoadSave::PreparedSynthState LoadSave::prepareState(var state) {
 
       if (destination == "osc_mix") {
         String source = mod->getProperty("source").toString();
-        mopo::mopo_float amount = mod->getProperty("amount");
+        double amount = mod->getProperty("amount");
         old_modulations.add(mod);
 
         DynamicObject* osc_1_mod = new DynamicObject();
@@ -504,33 +652,33 @@ LoadSave::PreparedSynthState LoadSave::prepareState(var state) {
 
   if (compareVersionStrings(version, "0.8.6") <= 0) {
     // Fix unison and volume change.
-    mopo::mopo_float voices1 = settings_properties["osc_1_unison_voices"];
-    mopo::mopo_float voices2 = settings_properties["osc_2_unison_voices"];
+    double voices1 = settings_properties["osc_1_unison_voices"];
+    double voices2 = settings_properties["osc_2_unison_voices"];
 
-    mopo::mopo_float old_volume1 = settings_properties["osc_1_volume"];
-    mopo::mopo_float old_volume2 = settings_properties["osc_2_volume"];
+    double old_volume1 = settings_properties["osc_1_volume"];
+    double old_volume2 = settings_properties["osc_2_volume"];
     old_volume1 *= old_volume1;
     old_volume2 *= old_volume2;
 
-    mopo::mopo_float ratio1 = (voices1 + 1.0) / 2.0;
-    mopo::mopo_float ratio2 = (voices2 + 1.0) / 2.0;
-    mopo::mopo_float new_volume1 = old_volume1 * sqrt(0.5 / ratio1);
-    mopo::mopo_float new_volume2 = old_volume2 * sqrt(0.5 / ratio2);
+    double ratio1 = (voices1 + 1.0) / 2.0;
+    double ratio2 = (voices2 + 1.0) / 2.0;
+    double new_volume1 = old_volume1 * sqrt(0.5 / ratio1);
+    double new_volume2 = old_volume2 * sqrt(0.5 / ratio2);
     settings_properties.set("osc_1_volume", sqrt(new_volume1));
     settings_properties.set("osc_2_volume", sqrt(new_volume2));
 
-    mopo::mopo_float sub_volume = settings_properties["sub_volume"];
+    double sub_volume = settings_properties["sub_volume"];
     settings_properties.set("sub_volume", sqrt(0.5) * sub_volume);
 
     if (compareVersionStrings(version, "0.5.0") <= 0) {
       settings_properties.set("sub_octave", 1.0);
-      mopo::mopo_float cutoff = settings_properties["cutoff"];
-      mopo::mopo_float keytrack = settings_properties["keytrack"];
+      double cutoff = settings_properties["cutoff"];
+      double keytrack = settings_properties["keytrack"];
       settings_properties.set("cutoff", cutoff - keytrack * mopo::NOTES_PER_OCTAVE);
     }
 
     // Map to new filter styles.
-    mopo::mopo_float filter_type = settings_properties["filter_type"];
+    double filter_type = settings_properties["filter_type"];
     if (filter_type >= 6.0)
       settings_properties.set("filter_on", 0.0);
     else if (filter_type >= 3.0) {
@@ -558,7 +706,7 @@ LoadSave::PreparedSynthState LoadSave::prepareState(var state) {
     settings_properties.set("distortion_on", 1.0);
     settings_properties.set("distortion_type", 0.0);
     settings_properties.set("distortion_mix", 1.0);
-    mopo::mopo_float saturation = settings_properties["filter_saturation"];
+    double saturation = settings_properties["filter_saturation"];
 
     if (filter_type >= 6.0)
       settings_properties.set("distortion_drive", saturation);
@@ -580,26 +728,26 @@ LoadSave::PreparedSynthState LoadSave::prepareState(var state) {
     }
 
     // Fixing reverb and delay mixing ratios.
-    mopo::mopo_float volume = settings_properties["volume"];
-    mopo::mopo_float delay_wet = settings_properties["delay_dry_wet"];
-    mopo::mopo_float delay_on = settings_properties["delay_on"];
+    double volume = settings_properties["volume"];
+    double delay_wet = settings_properties["delay_dry_wet"];
+    double delay_on = settings_properties["delay_on"];
 
     if (delay_on && delay_wet != 0.0 && delay_wet != 1.0) {
-      mopo::mopo_float ratio = delay_wet / (1.0 - delay_wet);
-      mopo::mopo_float new_ratio = ratio * ratio;
-      mopo::mopo_float new_wet = 1.0 - 1.0 / (1.0 + new_ratio);
+      double ratio = delay_wet / (1.0 - delay_wet);
+      double new_ratio = ratio * ratio;
+      double new_wet = 1.0 - 1.0 / (1.0 + new_ratio);
       settings_properties.set("delay_dry_wet", new_wet);
 
       volume *= sqrt(delay_wet / sqrt(new_wet));
     }
 
-    mopo::mopo_float reverb_wet = settings_properties["reverb_dry_wet"];
-    mopo::mopo_float reverb_on = settings_properties["reverb_on"];
+    double reverb_wet = settings_properties["reverb_dry_wet"];
+    double reverb_on = settings_properties["reverb_on"];
 
     if (reverb_on && reverb_wet != 0.0 && reverb_wet != 1.0) {
-      mopo::mopo_float ratio = reverb_wet / (1.0 - reverb_wet);
-      mopo::mopo_float new_ratio = ratio * ratio;
-      mopo::mopo_float new_wet = 1.0 - 1.0 / (1.0 + new_ratio);
+      double ratio = reverb_wet / (1.0 - reverb_wet);
+      double new_ratio = ratio * ratio;
+      double new_wet = 1.0 - 1.0 / (1.0 + new_ratio);
       settings_properties.set("reverb_dry_wet", new_wet);
 
       volume *= sqrt(reverb_wet / sqrt(new_wet));
@@ -608,7 +756,7 @@ LoadSave::PreparedSynthState LoadSave::prepareState(var state) {
     settings_properties.set("volume", volume);
 
     // Fixing bpm.
-    mopo::mopo_float old_bpm = settings_properties["beats_per_minute"];
+    double old_bpm = settings_properties["beats_per_minute"];
     settings_properties.set("beats_per_minute", old_bpm / 60.0);
   }
 
@@ -678,7 +826,7 @@ LoadSave::PreparedSynthState LoadSave::prepareState(var state) {
   for (const auto& [name, details] : all_details) {
     String control_name(name);
     bool has_preset_value = false;
-    mopo::mopo_float value = details.default_value;
+    double value = details.default_value;
     if (settings_properties.contains(control_name)) {
       value = settings_properties[control_name];
       has_preset_value = true;
@@ -697,7 +845,7 @@ LoadSave::PreparedSynthState LoadSave::prepareState(var state) {
       value = details.default_value;
     }
 
-    mopo::mopo_float clamped = jlimit(details.min, details.max, value);
+    double clamped = jlimit(details.min, details.max, value);
     if (clamped != value) {
       String source = has_preset_value ? "preset" : "default";
       logPresetWarning("Control '" + control_name + "' from '" + source +
@@ -731,7 +879,7 @@ LoadSave::PreparedSynthState LoadSave::prepareState(var state) {
       continue;
     }
 
-    mopo::mopo_float amount = amount_value;
+    double amount = amount_value;
     if (!std::isfinite(static_cast<double>(amount))) {
       logPresetWarning("Ignored modulation '" + source_name + " -> " + destination_name +
                        "' because amount is non-finite.");
@@ -740,7 +888,7 @@ LoadSave::PreparedSynthState LoadSave::prepareState(var state) {
 
     const mopo::ValueDetails& destination_details =
         mopo::Parameters::getDetails(destination_name.toStdString());
-    const mopo::mopo_float clamped_amount =
+    const double clamped_amount =
         mopo::clampModulationAmount(destination_details, amount);
     if (clamped_amount != amount) {
       logPresetWarning("Clamped modulation '" + source_name + " -> " + destination_name +
@@ -751,6 +899,11 @@ LoadSave::PreparedSynthState LoadSave::prepareState(var state) {
 
   std::map<std::string, String> metadata;
   loadSaveState(metadata, properties);
+  const auto shared_metadata = getPresetMetadata(state);
+  metadata["preset_tags"] = shared_metadata.tags.joinIntoString(",");
+  metadata["preset_comment"] = shared_metadata.comment;
+  metadata["preset_properties"] = original_properties;
+  metadata["preset_original_settings"] = original_settings;
   prepared.metadata.reserve(metadata.size());
   for (auto& entry : metadata)
     prepared.metadata.push_back(entry);
@@ -783,6 +936,7 @@ bool LoadSave::applyPreparedState(SynthBase* synth,
 
   for (const auto& [name, value] : prepared.metadata)
     save_info[name] = value;
+  synth->presetStateLoaded();
   return true;
 }
 
@@ -791,6 +945,163 @@ void LoadSave::varToState(SynthBase* synth,
                           var state) {
   PreparedSynthState prepared = prepareState(std::move(state));
   applyPreparedState(synth, save_info, prepared);
+}
+
+StringArray LoadSave::getPresetTags(var state) {
+  return getPresetMetadata(state).tags;
+}
+
+String LoadSave::getPresetComment(var state) {
+  return getPresetMetadata(state).comment;
+}
+
+LoadSave::PresetMetadata LoadSave::getPresetMetadata(var state) {
+  PresetMetadata result;
+  auto* metadata = getNestedMetadataObject(state.getDynamicObject());
+  if (metadata == nullptr)
+    return result;
+  result.tags = parsePresetTagsFromVar(metadata->getProperty("tags"));
+  const var comment = metadata->getProperty("comment");
+  result.comment = comment.isString() ? normalizePresetComment(comment.toString()) : String();
+  return result;
+}
+
+var LoadSave::preserveUnchangedMusicalContent(var original, var current) {
+  if (!original.isObject() || !original["settings"].isObject() || !current["settings"].isObject())
+    return current;
+  const auto baseline = prepareState(original.clone());
+  if (!baseline.valid)
+    return current;
+  const auto& settings = current["settings"].getDynamicObject()->getProperties();
+  for (const auto& control : baseline.controls) {
+    const Identifier name(String(control.first));
+    if (settings.contains(name) && static_cast<double>(settings[name]) != control.second)
+      return current;
+  }
+  std::map<std::pair<std::string, std::string>, double> expected_modulations;
+  for (const auto& modulation : baseline.modulations)
+    expected_modulations[{ modulation.source, modulation.destination }] = modulation.amount;
+  std::map<std::pair<std::string, std::string>, double> current_modulations;
+  if (const auto* modulations = settings["modulations"].getArray())
+    for (const auto& modulation : *modulations)
+      current_modulations[{ modulation["source"].toString().toStdString(),
+                             modulation["destination"].toString().toStdString() }] =
+          static_cast<double>(modulation["amount"]);
+  if (expected_modulations != current_modulations)
+    return current;
+  current = current.clone();
+  auto* result = current.getDynamicObject();
+  result->setProperty("settings", original["settings"].clone());
+  result->setProperty("synth_version", original["synth_version"]);
+  if (original["author"].toString() == current["author"].toString()
+      && original.getDynamicObject()->hasProperty("license"))
+    result->setProperty("license", original["license"]);
+  return current;
+}
+
+var LoadSave::createPresetMetadataVar(const StringArray& tags, const String& comment) {
+  return createPresetMetadataObject(tags, comment);
+}
+
+var LoadSave::withPresetMetadata(var state, const StringArray& tags, const String& comment) {
+  if (!state.isObject())
+    return {};
+  state = state.clone();
+  auto* root = state.getDynamicObject();
+  var metadata = root->getProperty(kPresetMetadataKey).clone();
+  if (!metadata.isObject())
+    metadata = new DynamicObject();
+  var namespaced = metadata[kPresetMetadataNamespace].clone();
+  if (!namespaced.isObject())
+    namespaced = root->getProperty("helmboy_metadata").clone();
+  if (namespaced.isObject() && (!namespaced["version"].isInt()
+      || static_cast<int>(namespaced["version"]) != kPresetMetadataVersion))
+    return state;
+  if (!namespaced.isObject())
+    namespaced = new DynamicObject();
+  const var normalized = createPresetMetadataObject(tags, comment);
+  auto* fields = namespaced.getDynamicObject();
+  fields->setProperty("version", kPresetMetadataVersion);
+  fields->setProperty("tags", normalized.isObject()
+      ? normalized[kPresetMetadataNamespace]["tags"] : var(Array<var>()));
+  fields->setProperty("comment", normalized.isObject()
+      ? normalized[kPresetMetadataNamespace]["comment"] : var(String()));
+  if (tags.isEmpty() && comment.isEmpty() && !root->hasProperty(kPresetMetadataKey)
+      && !root->hasProperty("helmboy_metadata"))
+    return state;
+  metadata.getDynamicObject()->setProperty(kPresetMetadataNamespace, namespaced);
+  root->setProperty(kPresetMetadataKey, metadata);
+  return state;
+}
+
+namespace {
+bool writePresetMetadata(const File& file, const StringArray& tags,
+                         const String* comment, const StringArray* expected_tags, String& error) {
+  static CriticalSection metadata_mutex;
+  const ScopedLock local_lock(metadata_mutex);
+  InterProcessLock process_lock("HelmBoyPresetMetadata-" + String::toHexString(PresetCatalog::key(file).hashCode64()));
+  if (!process_lock.enter(0)) {
+    error = TRANS("The preset is being edited by another instance. Please retry.");
+    return false;
+  }
+  var state;
+  if (!file.hasWriteAccess() || !LoadSave::readPresetFile(file, state)) {
+    error = TRANS("The preset is unavailable, invalid or read-only. Use Save As for a user copy.");
+    return false;
+  }
+  const var metadata = state["metadata"]["helmboy"].isObject()
+      ? state["metadata"]["helmboy"] : state["helmboy_metadata"];
+  if (metadata.isObject() && (!metadata["version"].isInt()
+      || static_cast<int>(metadata["version"]) != kPresetMetadataVersion)) {
+    error = TRANS("This preset uses an unsupported metadata version; it was not changed.");
+    return false;
+  }
+  const auto current = LoadSave::getPresetMetadata(state);
+  if (expected_tags != nullptr && current.tags != *expected_tags) {
+    error = TRANS("The preset tags changed in another instance. Refresh the library before editing again.");
+    return false;
+  }
+  if (!PresetCatalog::writeJson(file, LoadSave::withPresetMetadata(state, tags,
+      comment != nullptr ? *comment : current.comment))) {
+    error = TRANS("Unable to write preset metadata. The previous preset was retained.");
+    return false;
+  }
+  PresetCatalog::instance().update(file);
+  return true;
+}
+}
+
+bool LoadSave::savePresetMetadata(const File& file, const StringArray& tags,
+                                  const String& comment, String& error) {
+  return writePresetMetadata(file, tags, &comment, nullptr, error);
+}
+
+bool LoadSave::savePresetTags(const File& file, const StringArray& tags,
+                              const StringArray& expected_tags, String& error) {
+  return writePresetMetadata(file, tags, nullptr, &expected_tags, error);
+}
+
+bool LoadSave::readPresetFile(const File& file, var& state, int maximum_bytes) {
+  FileInputStream stream(file);
+  if (!stream.openedOk() || maximum_bytes < 0
+      || (maximum_bytes > 0 && stream.getTotalLength() > maximum_bytes))
+    return false;
+  MemoryBlock bytes;
+  stream.readIntoMemoryBlock(bytes, maximum_bytes > 0 ? static_cast<int64>(maximum_bytes) + 1 : -1);
+  if (bytes.getSize() == 0 || bytes.getSize() > static_cast<size_t>(std::numeric_limits<int>::max())
+      || (maximum_bytes > 0 && bytes.getSize() > static_cast<size_t>(maximum_bytes)))
+    return false;
+  const auto* data = static_cast<const char*>(bytes.getData());
+  const int length = static_cast<int>(bytes.getSize());
+  const bool valid_utf8 = CharPointer_UTF8::isValidString(data, length);
+  const auto text = String::createStringFromData(data, length);
+  if (JSON::parse(text, state).failed() || !state.isObject())
+    return false;
+  if (!valid_utf8) {
+    state.getDynamicObject()->removeProperty("metadata");
+    state.getDynamicObject()->removeProperty("helmboy_metadata");
+  }
+  return true;
 }
 
 String LoadSave::getAuthor(var state) {
@@ -841,6 +1152,29 @@ var LoadSave::getConfigVar() {
     return var();
 
   return config_state;
+}
+
+StringArray LoadSave::getFavoritePatchPaths() {
+  return PresetCatalog::instance().favorites();
+}
+
+void LoadSave::saveFavoritePatchPaths(const StringArray& paths) {
+  const auto current = getFavoritePatchPaths();
+  for (const auto& path : current)
+    if (!paths.contains(path))
+      setFavoritePatch(File(path), false);
+  for (const auto& path : paths)
+    if (File::isAbsolutePath(path) && !current.contains(path))
+      setFavoritePatch(File(path), true);
+}
+
+bool LoadSave::isFavoritePatch(const File& patch) {
+  return PresetCatalog::instance().isFavorite(patch);
+}
+
+void LoadSave::setFavoritePatch(const File& patch, bool favorite) {
+  if (!PresetCatalog::instance().setFavorite(patch, favorite))
+    Logger::writeToLog("[Presets] Unable to persist favorite status.");
 }
 
 void LoadSave::saveVarToConfig(var config_state) {
@@ -1089,9 +1423,7 @@ bool LoadSave::wasUpgraded() {
   if (!config_object->hasProperty("synth_version"))
     return true;
 
-  Array<File> patches;
-  findPatchFiles(getBankDirectory(), patches, true);
-  if (patches.size() == 0)
+  if (!getBankDirectory().isDirectory())
     return true;
 
   return compareVersionStrings(config_object->getProperty("synth_version"),
@@ -1373,11 +1705,14 @@ void LoadSave::importBank(std::function<void()> completion) {
         auto import = [source, destination, is_archive,
                        completion](bool overwrite_existing) {
           String error;
+          Array<File> installed;
           const bool imported = is_archive
               ? PatchBankArchive::importArchive(source, destination,
-                                                overwrite_existing, error)
+                                                overwrite_existing, error, &installed)
               : PatchBankArchive::importPatch(source, destination,
-                                              overwrite_existing, error);
+                                              overwrite_existing, error, &installed);
+          if (!installed.isEmpty())
+            PresetCatalog::instance().update(installed);
           if (!imported) {
             AlertWindow::showMessageBoxAsync(AlertWindow::WarningIcon,
                 TRANS("Import Failed"), error);
@@ -1401,10 +1736,21 @@ void LoadSave::importBank(std::function<void()> completion) {
         if (conflicts.size() > 5)
           message += TRANS("- ... and more\n");
         message += "\n" + TRANS("Do you want to continue?");
-        NativeMessageBox::showOkCancelBox(
-            AlertWindow::WarningIcon, TRANS("Overwrite Confirmation"), message,
-            nullptr, ModalCallbackFunction::create(
-                [import](int result) { if (result == 1) import(true); }));
+
+        constexpr int okResult = 1;
+        constexpr int cancelResult = 0;
+
+        auto options = MessageBoxOptions()
+            .withIconType(MessageBoxIconType::WarningIcon)
+            .withTitle(TRANS("Overwrite Confirmation"))
+            .withMessage(message)
+            .withButton(MessageBoxButtonOptions(TRANS("OK"), okResult))
+            .withButton(MessageBoxButtonOptions(TRANS("Cancel"), cancelResult));
+
+        AlertWindow::showAsync(options, [import](int result) {
+          if (result == okResult)
+            import(true);
+        });
       });
 }
 
@@ -1513,6 +1859,6 @@ File LoadSave::loadPatch(int bank_index, int folder_index, int patch_index,
 void LoadSave::loadPatchFile(File file, SynthBase* synth,
                              std::map<std::string, String>& save_info) {
   var parsed_json_state;
-  if (JSON::parse(file.loadFileAsString(), parsed_json_state).wasOk())
+  if (readPresetFile(file, parsed_json_state))
     varToState(synth, save_info, parsed_json_state);
 }

@@ -73,11 +73,11 @@ namespace mopo {
       void process() override;
 
     private:
-      void waitTrigger(mopo_float trigger_value);
+      void waitTrigger(double trigger_value);
       void sendTrigger(int trigger_offset);
 
       bool waiting_ = false;
-      mopo_float trigger_value_ = 0.0f;
+      double trigger_value_ = 0.0f;
   };
 
   /**
@@ -94,7 +94,7 @@ namespace mopo {
        * @brief Constructeur avec seuil de filtrage.
        * @param filter Valeur de filtre appliquée aux triggers.
        */
-      explicit TriggerFilter(mopo_float filter = 0.0f);
+      explicit TriggerFilter(double filter = 0.0f);
       ~TriggerFilter() override = default;
 
       [[nodiscard]] Processor* clone() const override {
@@ -107,7 +107,7 @@ namespace mopo {
       void process() override;
 
     private:
-      mopo_float trigger_filter_ = 0.0f;
+      double trigger_filter_ = 0.0f;
   };
 
   /**
@@ -124,7 +124,7 @@ namespace mopo {
        * @brief Constructeur avec valeur cible d'égalité.
        * @param value Valeur cible pour déclencher.
        */
-      explicit TriggerEquals(mopo_float value)
+      explicit TriggerEquals(double value)
         : Processor(static_cast<int>(Inputs::NumInputs), 1), value_(value) { }
 
       [[nodiscard]] Processor* clone() const override {
@@ -137,7 +137,7 @@ namespace mopo {
       void process() override;
 
     private:
-      mopo_float value_ = 0.0f;
+      double value_ = 0.0f;
   };
 
   /**
@@ -194,7 +194,7 @@ namespace mopo {
       void process() override;
 
     private:
-      mopo_float last_value_ = 0.0f;
+      double last_value_ = 0.0f;
   };
 
   /**

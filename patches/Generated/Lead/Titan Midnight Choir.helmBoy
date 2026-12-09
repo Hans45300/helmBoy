@@ -17,7 +17,7 @@
     "sub_phase_stretch": 0.565,
     "osc_1_unison_voices": 1,
     "osc_2_unison_voices": 1,
-    "osc_1_unison_detune": 8.38,
+    "osc_1_unison_detune": 8.380000000000001,
     "osc_2_unison_detune": 19.43,
     "osc_1_transpose": 0,
     "osc_2_transpose": 12,
@@ -32,7 +32,7 @@
     "osc_feedback_tune": 0.034,
     "osc_2_feedback_tune": -0.044,
     "sub_noise_feedback_tune": -0.008,
-    "cutoff": 86.65,
+    "cutoff": 86.650000000000006,
     "resonance": 0.1895,
     "filter_on": 1,
     "filter_style": 0,
@@ -148,5 +148,14 @@
         "amount": 0.1752
       }
     ]
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "titan"
+      ],
+      "comment": ""
+    }
   }
 }

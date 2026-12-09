@@ -17,7 +17,7 @@
     "sub_phase_stretch": 0.7465,
     "osc_1_unison_voices": 5,
     "osc_2_unison_voices": 1,
-    "osc_1_unison_detune": 13.7,
+    "osc_1_unison_detune": 13.699999999999999,
     "osc_2_unison_detune": 2.25,
     "osc_1_transpose": 0,
     "osc_2_transpose": 0,
@@ -32,7 +32,7 @@
     "osc_feedback_tune": 0.065,
     "osc_2_feedback_tune": 0.087,
     "sub_noise_feedback_tune": 0.03,
-    "cutoff": 111.26,
+    "cutoff": 111.260000000000005,
     "resonance": 0.7047,
     "filter_on": 1,
     "filter_style": 0,
@@ -47,12 +47,12 @@
     "fil_decay": 1.0056,
     "fil_sustain": 0.5095,
     "fil_release": 0.2077,
-    "fil_env_depth": 20.97,
+    "fil_env_depth": 20.969999999999999,
     "chorus_on": 1,
     "chorus_mix": 0.3444,
     "chorus_depth": 0.2723,
     "chorus_rate": 1.791,
-    "chorus_delay": 8.47,
+    "chorus_delay": 8.470000000000001,
     "chorus_feedback": 0.1036,
     "chorus_stereo_width": 0.7145,
     "delay_on": 0,
@@ -148,5 +148,14 @@
         "amount": 0.0745
       }
     ]
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "titan"
+      ],
+      "comment": ""
+    }
   }
 }

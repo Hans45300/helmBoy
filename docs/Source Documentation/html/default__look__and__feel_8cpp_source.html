@@ -132,24 +132,24 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno"><a class="line" href="default__look__and__feel_8cpp.html#a82625177f50b69ebc1174fd34a716036">   29</a></span><span class="preprocessor">#define POWER_ARC_ANGLE 2.5</span></div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
 <div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="keyword">namespace </span>{</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>  <span class="comment">// Gradient colors: 0% saphir, 25% émeraude, 50% jaune citron, 75% orange, 100% rubis</span></div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>  <span class="comment">// Gradient colors: 0% saphir, 25% ï¿½meraude, 50% jaune citron, 75% orange, 100% rubis</span></div>
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>  Colour getGradientColour(<span class="keywordtype">float</span> position) {</div>
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    <span class="comment">// Clamp position entre 0 et 1</span></div>
 <div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    position = jlimit(0.0f, 1.0f, position);</div>
 <div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span> </div>
 <div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
 <div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    <span class="keywordflow">if</span> (position &lt;= 0.20f) {</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>      <span class="comment">// Interpolation entre améthyste et saphir</span></div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>      <span class="comment">// Interpolation entre amï¿½thyste et saphir</span></div>
 <div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>      <span class="keywordtype">float</span> t = position / 0.20f;</div>
 <div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>      <span class="keywordflow">return</span> <a class="code hl_variable" href="classColors.html#a9a0fe5820a95c5c318fc2b2485748777">Colors::amethyst</a>.interpolatedWith(<a class="code hl_variable" href="classColors.html#aebf08ebc117f99264cdc2f6bb4fbc6ea">Colors::sapphire</a>, t);</div>
 <div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    }</div>
 <div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span> (position &lt;= 0.40f) {</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>      <span class="comment">// Interpolation entre saphir et émeraude</span></div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>      <span class="comment">// Interpolation entre saphir et ï¿½meraude</span></div>
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>      <span class="keywordtype">float</span> t = (position - 0.20f) / 0.20f;</div>
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>      <span class="keywordflow">return</span> <a class="code hl_variable" href="classColors.html#aebf08ebc117f99264cdc2f6bb4fbc6ea">Colors::sapphire</a>.interpolatedWith(<a class="code hl_variable" href="classColors.html#ab78b8857a2cee35e37176bbbcb90170a">Colors::emerald</a>, t);</div>
 <div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    }</div>
 <div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span> (position &lt;= 0.60f) {</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>      <span class="comment">// Interpolation entre émeraude et jaune citron</span></div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>      <span class="comment">// Interpolation entre ï¿½meraude et jaune citron</span></div>
 <div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>      <span class="keywordtype">float</span> t = (position - 0.40f) / 0.20f;</div>
 <div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>      <span class="keywordflow">return</span> <a class="code hl_variable" href="classColors.html#ab78b8857a2cee35e37176bbbcb90170a">Colors::emerald</a>.interpolatedWith(<a class="code hl_variable" href="classColors.html#a0f08412389007dce29f086e1d9c8f88e">Colors::topaze</a>, t);</div>
 <div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    }</div>
@@ -241,18 +241,18 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>        <span class="keywordtype">float</span> gradient_pos;</div>
 <div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>        <span class="keywordflow">if</span> (bipolar) {</div>
 <div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>          <span class="comment">// Pour bipolaire, mapper x1 dans [start_x, end_x] vers la plage [0, 1]</span></div>
-<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>          <span class="comment">// où la plage totale va du centre (w/2) à l&#39;extrême appropriée</span></div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>          <span class="comment">// oï¿½ la plage totale va du centre (w/2) ï¿½ l&#39;extrï¿½me appropriï¿½e</span></div>
 <div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>          <span class="keywordtype">float</span> center = w / 2.0f;</div>
 <div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>          <span class="keywordtype">float</span> max_extent = (pos &gt; center) ? w : 0.0f;</div>
 <div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>          gradient_pos = std::abs(x1 - center) / std::abs(max_extent - center);</div>
 <div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>        }</div>
 <div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>        <span class="keywordflow">else</span> <span class="keywordflow">if</span> (flip_coloring) {</div>
-<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>          <span class="comment">// Pour flip, inverser le gradient : pos?w devrait aller de 100% à 0%</span></div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>          <span class="comment">// Pour flip, inverser le gradient : pos?w devrait aller de 100% ï¿½ 0%</span></div>
 <div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>          <span class="comment">// x1 va de pos vers w, mapper sur [1, 0]</span></div>
 <div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>          gradient_pos = 1.0f - ((x1 - pos) / (w - pos));</div>
 <div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>        }</div>
 <div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>        <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>          <span class="comment">// Pour normal, mapper depuis le début</span></div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>          <span class="comment">// Pour normal, mapper depuis le dï¿½but</span></div>
 <div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>          gradient_pos = x1 / w;</div>
 <div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>        }</div>
 <div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span> </div>
@@ -304,17 +304,17 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>        <span class="keywordtype">float</span> y1 = start_y + i * segment_height;</div>
 <div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>        <span class="keywordtype">float</span> y2 = start_y + (i + 1) * segment_height;</div>
 <div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span> </div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>        <span class="comment">// Gérer le cas où on dessine &quot;en arrière&quot; (segment_height négatif)</span></div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>        <span class="comment">// Gï¿½rer le cas oï¿½ on dessine &quot;en arriï¿½re&quot; (segment_height nï¿½gatif)</span></div>
 <div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>        <span class="keywordtype">float</span> rect_y = std::min(y1, y2);</div>
 <div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>        <span class="keywordtype">float</span> rect_height = std::abs(y2 - y1);</div>
 <div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span> </div>
 <div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>        <span class="keywordtype">float</span> gradient_pos;</div>
 <div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>        <span class="keywordflow">if</span> (bipolar) {</div>
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>          <span class="comment">// Pour bipolaire vertical, mapper depuis le centre vers l&#39;extrême approprié</span></div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>          <span class="comment">// On veut saphir au centre et rubis à l&#39;extrême (haut ou bas)</span></div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>          <span class="comment">// Pour bipolaire vertical, mapper depuis le centre vers l&#39;extrï¿½me appropriï¿½</span></div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>          <span class="comment">// On veut saphir au centre et rubis ï¿½ l&#39;extrï¿½me (haut ou bas)</span></div>
 <div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>          <span class="keywordtype">float</span> center = h / 2.0f;</div>
 <div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>          <span class="keywordtype">float</span> max_extent = (pos &gt; center) ? h : 0.0f;</div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>          <span class="comment">// Utiliser rect_y (position réelle du segment) au lieu de y1</span></div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>          <span class="comment">// Utiliser rect_y (position rï¿½elle du segment) au lieu de y1</span></div>
 <div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>          <span class="keywordtype">float</span> segment_center = rect_y + rect_height / 2.0f;</div>
 <div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>          gradient_pos = std::abs(segment_center - center) / std::abs(max_extent - center);</div>
 <div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>        }</div>
@@ -416,7 +416,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>      <span class="keywordtype">float</span> center_angle = 0.0f;</div>
 <div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>      <span class="keywordtype">float</span> arc_span = current_angle - 2.0f * <a class="code hl_variable" href="namespacemopo.html#a045572b71db43446b6b28afcf3dac98e">mopo::PI</a> - center_angle;</div>
 <div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>      <span class="keywordtype">float</span> half_total_span = (end_angle - start_angle) / 2.0f;</div>
-<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>      <span class="comment">// Déterminer l&#39;extrême approprié selon la direction</span></div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>      <span class="comment">// Dï¿½terminer l&#39;extrï¿½me appropriï¿½ selon la direction</span></div>
 <div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>      <span class="keywordtype">float</span> max_angle_extent = (current_angle &gt; center_angle) ? end_angle : start_angle;</div>
 <div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span> </div>
 <div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>      <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; num_segments; ++i) {</div>
@@ -426,11 +426,11 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>        <span class="keywordtype">float</span> angle1 = center_angle + t1 * arc_span;</div>
 <div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>        <span class="keywordtype">float</span> angle2 = center_angle + t2 * arc_span;</div>
 <div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span> </div>
-<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>        <span class="comment">// Pour bipolaire : gradient symétrique</span></div>
-<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>        <span class="comment">// Rubis à -max ? améthyste au centre ? rubis à +max</span></div>
-<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>        <span class="comment">// Utiliser la distance depuis le centre normalisée sur la demi-plage totale</span></div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>        <span class="comment">// Pour bipolaire : gradient symï¿½trique</span></div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>        <span class="comment">// Rubis ï¿½ -max ? amï¿½thyste au centre ? rubis ï¿½ +max</span></div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>        <span class="comment">// Utiliser la distance depuis le centre normalisï¿½e sur la demi-plage totale</span></div>
 <div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>        <span class="keywordtype">float</span> distance_from_center = std::abs(angle1 - center_angle);</div>
-<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>        <span class="comment">// Mapper sur [0, 1] où 0=centre (améthyste) et 1=extrêmes (rubis)</span></div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>        <span class="comment">// Mapper sur [0, 1] oï¿½ 0=centre (amï¿½thyste) et 1=extrï¿½mes (rubis)</span></div>
 <div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>        <span class="keywordtype">float</span> gradient_pos = distance_from_center / half_total_span;</div>
 <div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span> </div>
 <div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>        Path segment;</div>
@@ -453,7 +453,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>        <span class="keywordtype">float</span> angle1 = start_angle + t1 * arc_span;</div>
 <div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>        <span class="keywordtype">float</span> angle2 = start_angle + t2 * arc_span;</div>
 <div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span> </div>
-<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>        <span class="comment">// Mapper angle1 dans [start_angle, current_angle] vers [0, 1] où 1 correspond à end_angle</span></div>
+<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>        <span class="comment">// Mapper angle1 dans [start_angle, current_angle] vers [0, 1] oï¿½ 1 correspond ï¿½ end_angle</span></div>
 <div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>        <span class="keywordtype">float</span> gradient_pos = (angle1 - start_angle) / total_arc_span;</div>
 <div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span> </div>
 <div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>        Path segment;</div>
@@ -725,8 +725,8 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div class="ttc" id="adefault__look__and__feel_8h_html"><div class="ttname"><a href="default__look__and__feel_8h.html">default_look_and_feel.h</a></div></div>
 <div class="ttc" id="afonts_8h_html"><div class="ttname"><a href="fonts_8h.html">fonts.h</a></div></div>
 <div class="ttc" id="amodulation__look__and__feel_8h_html"><div class="ttname"><a href="modulation__look__and__feel_8h.html">modulation_look_and_feel.h</a></div></div>
-<div class="ttc" id="anamespacemopo_html_a045572b71db43446b6b28afcf3dac98e"><div class="ttname"><a href="namespacemopo.html#a045572b71db43446b6b28afcf3dac98e">mopo::PI</a></div><div class="ttdeci">const constexpr mopo_float PI</div><div class="ttdef"><b>Definition</b> <a href="common_8h_source.html#l00120">common.h:120</a></div></div>
-<div class="ttc" id="asynth__button_8h_html"><div class="ttname"><a href="synth__button_8h.html">synth_button.h</a></div><div class="ttdoc">Boutons stylisés pour l&#39;interface (toggle, contextual labels).</div></div>
+<div class="ttc" id="anamespacemopo_html_a045572b71db43446b6b28afcf3dac98e"><div class="ttname"><a href="namespacemopo.html#a045572b71db43446b6b28afcf3dac98e">mopo::PI</a></div><div class="ttdeci">const constexpr double PI</div><div class="ttdef"><b>Definition</b> <a href="common_8h_source.html#l00120">common.h:120</a></div></div>
+<div class="ttc" id="asynth__button_8h_html"><div class="ttname"><a href="synth__button_8h.html">synth_button.h</a></div><div class="ttdoc">Boutons stylisï¿½s pour l&#39;interface (toggle, contextual labels).</div></div>
 <div class="ttc" id="asynth__slider_8h_html"><div class="ttname"><a href="synth__slider_8h.html">synth_slider.h</a></div></div>
 <div class="ttc" id="autils_8h_html"><div class="ttname"><a href="utils_8h.html">utils.h</a></div></div>
 </div><!-- fragment --></div><!-- contents -->

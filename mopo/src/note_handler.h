@@ -21,7 +21,7 @@
 #pragma once
 /**
  * @file note_handler.h
- * @brief Interface pour le traitement des événements MIDI (note on/off, all notes off).
+ * @brief Interface pour le traitement des ï¿½vï¿½nements MIDI (note on/off, all notes off).
  */
 #ifndef NOTE_HANDLER_H
 #define NOTE_HANDLER_H
@@ -62,7 +62,7 @@ namespace mopo {
    * // Typical usage in a synthesizer voice manager
    * class VoiceManager : public NoteHandler {
    * public:
-   *   void noteOn(mopo_float note, mopo_float velocity, int sample, int channel) override {
+   *   void noteOn(double note, double velocity, int sample, int channel) override {
    *     Voice* voice = allocateVoice();
    *     voice->setNote(note);
    *     voice->setVelocity(velocity);
@@ -79,9 +79,9 @@ namespace mopo {
     public:
       virtual ~NoteHandler() { }
       virtual void allNotesOff(int sample = 0) = 0;
-      virtual void noteOn(mopo_float note, mopo_float velocity = 1,
+      virtual void noteOn(double note, double velocity = 1,
                           int sample = 0, int channel = 0) = 0;
-      virtual VoiceEvent noteOff(mopo_float note, int sample = 0) = 0;
+      virtual VoiceEvent noteOff(double note, int sample = 0) = 0;
   };
 } // namespace mopo
 

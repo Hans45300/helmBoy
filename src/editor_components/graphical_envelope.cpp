@@ -64,29 +64,34 @@ GraphicalEnvelope::~GraphicalEnvelope() {
   }
 }
 
-void GraphicalEnvelope::paint(Graphics& g) {
+void GraphicalEnvelope::paint(Graphics &g)
+{
   const float ratio = getHeight() / 100.0f;
   const float line_width = 1.0f * getHeight() / 150.0f;
   const PathStrokeType stroke(line_width, PathStrokeType::beveled, PathStrokeType::rounded);
   static const DropShadow shadow(Colour(Colors::Color_bb000000), 5, Point<int>(0, 0));
 
+  auto bounds = getLocalBounds().toFloat();
   g.fillAll(Colour(Colors::Color_ff424242));
 
-  g.setColour(Colour(Colors::Color_ff4a4a4a));
-  for (int x = 0; x < getWidth(); x += GRID_CELL_WIDTH)
-    g.drawLine(x, 0, x, getHeight());
-  for (int y = 0; y < getHeight(); y += GRID_CELL_WIDTH)
-    g.drawLine(0, y, getWidth(), y);
-
+  // 1. Ombre et remplissage de la forme de référence (contraste renforcé face à #424242)
   shadow.drawForPath(g, envelope_line_);
-  g.setColour(Colors::graph_fill);
+  Colors::setGradient(g, Colors::referenceGradient, bounds, true);
   g.fillPath(envelope_line_);
 
-  if (effective_shape_differs_) {
-    g.setColour(Colors::modulation.withAlpha(0.5f));
+  // 2. Remplissage translucide de la forme modulée
+  if (effective_shape_differs_)
+  {
+    auto modFill = Colors::modulationGradient;
+    modFill.point1 = bounds.getTopLeft();
+    modFill.point2 = bounds.getBottomLeft();
+    modFill.multiplyOpacity(0.5f);
+
+    g.setGradientFill(modFill);
     g.fillPath(effective_envelope_line_);
   }
 
+  // Lignes de séparation verticales (Delay, Attack, Hold, Decay)
   g.setColour(Colour(Colors::Color_ff505050));
   if (delay_slider_ != nullptr)
     g.drawLine(getDelayX(), 0.0f, getDelayX(), getHeight());
@@ -95,26 +100,17 @@ void GraphicalEnvelope::paint(Graphics& g) {
     g.drawLine(getHoldX(), 0.0f, getHoldX(), getHeight());
   g.drawLine(getDecayX(), getSustainY(), getDecayX(), getHeight());
 
-  g.setColour(Colors::modulation);
+  // 3. Contours avec dégradés (référence en gris clair, modulation en gradient vibrant)
+  Colors::setGradient(g, Colors::referenceGradient, bounds, true);
   g.strokePath(envelope_line_, stroke);
-  if (effective_shape_differs_)
-    g.strokePath(effective_envelope_line_, stroke);
 
-  const float phase = telemetry_values_[0];
-  const float amplitude = telemetry_values_[1];
-    const auto geometry = geometry_snapshot_.load(std::memory_order_acquire);
-    if (geometry != nullptr && synth_ != nullptr && telemetry_indices_[0] >= 0 && telemetry_indices_[1] >= 0 &&
-      (amplitude > 0.0f || static_cast<int>(phase) ==
-          static_cast<int>(mopo::Envelope::State::Delaying))) {
-    const Point<float> marker = valuesToPosition(
-      *geometry, phase, amplitude, telemetry_values_[2]);
-    if (marker.x >= -1.0f && marker.x <= 1.0f) {
-      const float x = (marker.x + 1.0f) * getWidth() * 0.5f;
-      g.setColour(Colour(Colors::Color_77ffffff));
-      g.fillRect(x - MARKER_WIDTH * ratio * 0.5f, 0.0f,
-                 MARKER_WIDTH * ratio, static_cast<float>(getHeight()));
-    }
+  if (effective_shape_differs_)
+  {
+    Colors::setGradient(g, Colors::vibrantModulationGradient, bounds, true);
+    g.strokePath(effective_envelope_line_, stroke);
   }
+
+  // ... (conservez la suite inchangée pour le marqueur de télémétrie et les lignes de survol) ...
 
   float hover_line_x = -20;
   if (delay_hover_)
@@ -148,7 +144,6 @@ void GraphicalEnvelope::paint(Graphics& g) {
     g.setColour(Colour(Colors::Color_11ffffff));
     g.fillRect(hover_line_x - 10.0f, 0.0f, 20.0f, 1.0f * getHeight());
   }
-
 }
 
 void GraphicalEnvelope::resized() {

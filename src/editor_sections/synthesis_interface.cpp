@@ -64,16 +64,17 @@ SynthesisInterface::SynthesisInterface(
   addSubSection((distortion_section_ = std::make_unique<DistortionSection>("DISTORTION")).get());
   addSubSection((step_sequencer_section_ = std::make_unique<StepSequencerSection>("STEP SEQUENCER")).get());
   addSubSection((stutter_section_ = std::make_unique<StutterSection>("STUTTER")).get());
-  addSubSection((sub_section_ = std::make_unique<SubSection>("SUB / NOISE")).get());
+  addSubSection((sub_section_ = std::make_unique<SubSection>("SUB")).get());
+  addSubSection((noise_section_ = std::make_unique<NoiseSection>("NOISE")).get());
   addSubSection((voice_section_ = std::make_unique<VoiceSection>("VOICE")).get());
 
-  keyboard_->setColour(MidiKeyboardComponent::whiteNoteColourId, Colour(Colors::Color_ff444444));
-  keyboard_->setColour(MidiKeyboardComponent::blackNoteColourId, Colour(Colors::Color_ff222222));
+  keyboard_->setColour(MidiKeyboardComponent::whiteNoteColourId, Colour(Colors::Color_ff888888));
+  keyboard_->setColour(MidiKeyboardComponent::blackNoteColourId, Colour(Colors::Color_ff111111));
   keyboard_->setColour(MidiKeyboardComponent::keySeparatorLineColourId, Colour(Colors::Color_00000000));
   keyboard_->setColour(MidiKeyboardComponent::shadowColourId, Colour(Colors::Color_00000000));
   keyboard_->setColour(MidiKeyboardComponent::upDownButtonBackgroundColourId, Colour(Colors::Color_ff222222));
-  keyboard_->setColour(MidiKeyboardComponent::keyDownOverlayColourId, Colors::audio);
-  keyboard_->setColour(MidiKeyboardComponent::mouseOverKeyOverlayColourId, Colour(Colors::Color_4403a9f4));
+  keyboard_->setColour(MidiKeyboardComponent::keyDownOverlayColourId, Colors::orange.darker(0.5f));
+  keyboard_->setColour(MidiKeyboardComponent::mouseOverKeyOverlayColourId, Colour(Colors::Color_ff888888.withAlpha(0.5f)));
   keyboard_->setLowestVisibleKey(36);
 
   setAllValues(controls);
@@ -115,6 +116,7 @@ SynthesisInterface::~SynthesisInterface() {
   step_sequencer_section_ = nullptr;
   stutter_section_ = nullptr;
   sub_section_ = nullptr;
+  noise_section_ = nullptr;
   voice_section_ = nullptr;
 }
 
@@ -169,24 +171,26 @@ void SynthesisInterface::resized() {
   int sub_width = 0.53125f * section_one_width_;
   int mixer_width = section_one_width_ - padding_ - sub_width;
 
-  int audio_height = size_ratio_ * 290.0f;
   int oscillators_height = size_ratio_ * 180.0f;
-  int sub_mixer_height = audio_height - oscillators_height - padding_;
   int envelopes_height = size_ratio_ * 105.0f;
   int step_lfo_height = size_ratio_ * 148.0f;
-  int dynamics_height = size_ratio_ * 64.0f;
-  int keyboard_mod_height = dynamics_height + padding_;
   int keyboard_padding = size_ratio_ * 5.0f;
+
+  // 1. Alignement de audio_height sur le bas des mono LFO 3 et 4 (2 LFOs + 1 padding)
+  int audio_height = 2 * step_lfo_height + padding_;
+  int sub_mixer_height = audio_height - oscillators_height - padding_;
   int effect_height = (audio_height - 2 * padding_) / 3;
   int last_effect_gap = audio_height - 3 * effect_height - padding_;
   int feedback_height = effect_height;
   int filter_height = audio_height - feedback_height - padding_;
 
+  // Placement des blocs supérieurs (colonnes 1 à 4)
+  // Placement des blocs supérieurs (colonnes 1 à 4)
   oscillator_section_->setBounds(column_1_x, padding_, section_one_width_, oscillators_height);
   sub_section_->setBounds(column_1_x, oscillator_section_->getBottom() + padding_,
                           sub_width, sub_mixer_height);
-  mixer_section_->setBounds(sub_section_->getRight() + padding_, sub_section_->getY(),
-                            mixer_width, sub_mixer_height);
+  noise_section_->setBounds(sub_section_->getRight() + padding_, sub_section_->getY(),
+                          mixer_width, sub_mixer_height);
   amplitude_envelope_section_->setBounds(column_1_x, sub_section_->getBottom() + padding_,
                                          section_one_width_, envelopes_height);
 
@@ -196,34 +200,28 @@ void SynthesisInterface::resized() {
   filter_envelope_section_->setBounds(column_1_x, amplitude_envelope_section_->getBottom() + padding_,
                                       section_one_width_, envelopes_height);
 
-  int lfo_width = 0.421875f * section_one_width_;
-  int step_sequencer_width = section_one_width_ + section_two_width_ + padding_ -
-                             3 * (lfo_width + padding_);
-
+  // 2. Hauteur du Step Sequencer et du Keyboard (compense automatiquement l'agrandissement du haut)
   int step_lfo_y = filter_envelope_section_->getBottom() + padding_;
-
-  // Calculer hauteur: 2/3 pour step_sequencer, 1/3 pour keyboard (r�duit de moiti�)
   int available_height = getHeight() - step_lfo_y - 2 * padding_;
   int sequencer_height = ((available_height - padding_) * 2 / 3);
   int keyboard_height = ((available_height - padding_) / 3);
 
-  // Step sequencer �tendu sur 3 colonnes
+  // Step sequencer étendu sur 3 colonnes
   step_sequencer_section_->setBounds(column_1_x, step_lfo_y,
                                      column_3_x + section_three_width_ - column_1_x, sequencer_height);
 
   distortion_section_->setBounds(column_4_x, padding_,
-                 section_three_right_width, effect_height);
+                                 section_three_right_width, effect_height);
   delay_section_->setBounds(column_4_x, distortion_section_->getBottom() + padding_,
-               section_three_right_width, effect_height);
+                            section_three_right_width, effect_height);
   reverb_section_->setBounds(column_4_x, delay_section_->getBottom() + last_effect_gap,
-                section_three_right_width, effect_height);
+                             section_three_right_width, effect_height);
 
-  // LFOs dans la nouvelle colonne 5 (2 par ligne)
+  // LFOs dans la colonne 5 (2 par ligne)
   mono_lfo_1_section_->setBounds(column_5_x, padding_,
                                  section_four_half_width, step_lfo_height);
   mono_lfo_2_section_->setBounds(mono_lfo_1_section_->getRight() + padding_, padding_,
                                  section_four_half_width, step_lfo_height);
-  // Ligne 2 de LFOs mono: mono_lfo_3 et mono_lfo_4
   mono_lfo_3_section_->setBounds(column_5_x, mono_lfo_1_section_->getBottom() + padding_,
                                  section_four_half_width, step_lfo_height);
   mono_lfo_4_section_->setBounds(mono_lfo_3_section_->getRight() + padding_,
@@ -238,7 +236,6 @@ void SynthesisInterface::resized() {
   poly_lfo_1_section_->setBounds(column_5_x,
                                  mono_lfo_5_section_->getBottom() + padding_,
                                  section_four_half_width, step_lfo_height);
-
   poly_lfo_2_section_->setBounds(poly_lfo_1_section_->getRight() + padding_,
                                  poly_lfo_1_section_->getY(),
                                  section_four_half_width, step_lfo_height);
@@ -260,21 +257,35 @@ void SynthesisInterface::resized() {
   mod_envelope_4_section_->setBounds(column_3_x, second_mod_envelope_y,
                                      section_three_width_, envelopes_height);
 
-  // Leave one LFO-height gap before the poly LFO row, then compact the lower controls.
-  extra_mod_section_->setBounds(column_5_x, poly_lfo_1_section_->getBottom() + padding_,
-                                section_four_width_, keyboard_mod_height);
-  int voice_dynamic_y = extra_mod_section_->getBottom() + padding_;
-  voice_section_->setBounds(column_5_x, voice_dynamic_y,
-                            section_four_half_width, dynamics_height);
-  dynamic_section_->setBounds(voice_section_->getRight() + padding_, voice_dynamic_y,
-                              section_four_half_width, dynamics_height);
+    // Mixer en bas à gauche, suivi du Keyboard raccourci sur les colonnes 1 à 3
+  int bottom_row_y = step_sequencer_section_->getBottom() + padding_;
+  int bottom_mixer_width = static_cast<int>(0.65f * section_one_width_);
 
-  // Keyboard �tendu sur les 3 colonnes d'origine, sous le step sequencer (1/3 de hauteur)
-  int keyboard_y = step_sequencer_section_->getBottom() + padding_;
-  keyboard_->setBounds(column_1_x, keyboard_y + keyboard_padding,
-                       column_3_x + section_three_width_ - column_1_x - keyboard_padding,
+  mixer_section_->setBounds(column_1_x, bottom_row_y,
+                            bottom_mixer_width, keyboard_height);
+
+  int keyboard_x = mixer_section_->getRight() + padding_;
+  int keyboard_right = column_3_x + section_three_width_ - keyboard_padding;
+  keyboard_->setBounds(keyboard_x, bottom_row_y + keyboard_padding,
+                       std::max(0, keyboard_right - keyboard_x),
                        keyboard_height - 2 * keyboard_padding);
   keyboard_->setKeyWidth(size_ratio_ * 16.0f);
 
+  // 3. Keyboard Mod (extra_mod_section_) placé juste sous les Poly LFO 1 et 2
+  int extra_mod_y = poly_lfo_1_section_->getBottom() + padding_;
+  int extra_mod_height = static_cast<int>(size_ratio_ * 84.0f);
+  extra_mod_section_->setBounds(column_5_x, extra_mod_y,
+                                section_four_width_, extra_mod_height);
+
+  // 4. Portamento (voice) et Dynamic placés sous Keyboard Mod, alignés sur le bas du Mixer/Keyboard
+  int voice_dynamic_y = extra_mod_section_->getBottom() + padding_;
+  int bottom_target = std::max(voice_dynamic_y + static_cast<int>(size_ratio_ * 40.0f),
+                               mixer_section_->getBottom());
+  int aligned_dynamics_height = bottom_target - voice_dynamic_y;
+
+  voice_section_->setBounds(column_5_x, voice_dynamic_y,
+                            section_four_half_width, aligned_dynamics_height);
+  dynamic_section_->setBounds(voice_section_->getRight() + padding_, voice_dynamic_y,
+                              section_four_half_width, aligned_dynamics_height);
   SynthSection::resized();
 }

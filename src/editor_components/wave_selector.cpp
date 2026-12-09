@@ -78,7 +78,10 @@ namespace {
 } // namespace
 
 WaveSelector::WaveSelector(String name, WaveSelectorKind kind)
-  : SynthSlider(name), kind_(kind) { }
+  : SynthSlider(name), kind_(kind) {
+  selected_color_ = Colors::orange;
+  unselected_color_ = Colors::Color_ffaaaaaa;
+}
 
 void WaveSelector::paint(Graphics& g) {
   static const PathStrokeType stroke(1.000f, PathStrokeType::curved, PathStrokeType::rounded);
@@ -116,7 +119,7 @@ void WaveSelector::paintCommonWaveforms(Graphics& g, int selected,
                     &three_step_, &four_step_, &eight_step_, &three_pyramid_,
                     &five_pyramid_, &nine_pyramid_ };
   for (int index = 0; index < static_cast<int>(std::size(paths)); ++index) {
-    g.setColour(selected == index ? Colour(Colors::emerald) : Colors::Color_ffaaaaaa);
+    g.setColour(selected == index ? Colour(selected_color_) : Colour(unselected_color_));
     g.strokePath(*paths[index], stroke);
   }
 }
@@ -124,7 +127,7 @@ void WaveSelector::paintCommonWaveforms(Graphics& g, int selected,
 void WaveSelector::paintOscillatorWaveforms(Graphics& g, int selected,
                                              const PathStrokeType& stroke) {
   const int index = mopo::FixedPointWaveLookup::kSawMobius;
-  g.setColour(selected == index ? Colour(Colors::emerald) : Colors::Color_ffaaaaaa);
+  g.setColour(selected == index ? Colour(selected_color_) : Colour(unselected_color_) );
   g.strokePath(saw_mobius_, stroke);
 }
 
@@ -133,13 +136,13 @@ void WaveSelector::paintLfoWaveforms(Graphics& g, int selected,
   const int sample_and_hold_index = static_cast<int>(mopo::Wave::Type::WhiteNoise);
   const int sample_and_glide_index = static_cast<int>(mopo::Wave::Type::SampleAndGlide);
   const int smooth_random_index = static_cast<int>(mopo::Wave::Type::SmoothRandom);
-  g.setColour(selected == sample_and_hold_index ? Colour(Colors::emerald)
+  g.setColour(selected == sample_and_hold_index ? Colour(selected_color_)
                                                  : Colors::Color_ffaaaaaa);
   g.strokePath(sample_and_hold_, stroke);
-  g.setColour(selected == sample_and_glide_index ? Colour(Colors::emerald)
+  g.setColour(selected == sample_and_glide_index ? Colour(selected_color_)
                                                   : Colors::Color_ffaaaaaa);
   g.strokePath(noise_, stroke);
-  g.setColour(selected == smooth_random_index ? Colour(Colors::emerald)
+  g.setColour(selected == smooth_random_index ? Colour(selected_color_)
                                               : Colors::Color_ffaaaaaa);
   g.strokePath(smooth_random_, stroke);
 }
@@ -233,11 +236,11 @@ void WaveSelector::mouseEvent(const juce::MouseEvent &e)
 
 void WaveSelector::mouseDown(const juce::MouseEvent &e) {
   if (e.mods.isPopupMenu()) {
-    // Laisser SynthSlider gérer le menu contextuel (MIDI assignment, etc.)
+    // Laisser SynthSlider gï¿½rer le menu contextuel (MIDI assignment, etc.)
     SynthSlider::mouseDown(e);
   }
   else {
-    // Comportement normal de sélection de waveform
+    // Comportement normal de sï¿½lection de waveform
     mouseEvent(e);
   }
 }

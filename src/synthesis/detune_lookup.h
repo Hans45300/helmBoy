@@ -35,9 +35,9 @@ namespace mopo {
  */
 
   namespace {
-    const mopo_float MIN_LOOKUP_CENTS = -100.0;
-    const mopo_float MAX_LOOKUP_CENTS = 100.0;
-    const mopo_float CENTS_RANGE = MAX_LOOKUP_CENTS - MIN_LOOKUP_CENTS;
+    const double MIN_LOOKUP_CENTS = -100.0;
+    const double MAX_LOOKUP_CENTS = 100.0;
+    const double CENTS_RANGE = MAX_LOOKUP_CENTS - MIN_LOOKUP_CENTS;
     const int DETUNE_LOOKUP_RESOLUTION = 2046;
   } // namespace
 
@@ -45,29 +45,29 @@ namespace mopo {
     public:
       DetuneLookupSingleton() {
         for (auto i = 0; i < DETUNE_LOOKUP_RESOLUTION + 2; ++i) {
-          mopo_float t = (1.0 * i) / DETUNE_LOOKUP_RESOLUTION;
-          mopo_float cents = utils::interpolate(MIN_LOOKUP_CENTS, MAX_LOOKUP_CENTS, t);
+          double t = (1.0 * i) / DETUNE_LOOKUP_RESOLUTION;
+          double cents = utils::interpolate(MIN_LOOKUP_CENTS, MAX_LOOKUP_CENTS, t);
           detune_lookup_[i] = utils::centsToRatio(cents);
         }
       }
 
-      mopo_float detuneLookup(mopo_float cents) const {
-        mopo_float t = (cents - MIN_LOOKUP_CENTS) / CENTS_RANGE;
-        mopo_float index = DETUNE_LOOKUP_RESOLUTION * utils::clamp(t, 0.0, 1.0);
+      double detuneLookup(double cents) const {
+        double t = (cents - MIN_LOOKUP_CENTS) / CENTS_RANGE;
+        double index = DETUNE_LOOKUP_RESOLUTION * utils::clamp(t, 0.0, 1.0);
         int int_index = index;
-        mopo_float fraction = index - int_index;
+        double fraction = index - int_index;
 
         return utils::interpolate(detune_lookup_[int_index],
                                   detune_lookup_[int_index + 1], fraction);
       }
 
     private:
-      mopo_float detune_lookup_[DETUNE_LOOKUP_RESOLUTION + 2];
+      double detune_lookup_[DETUNE_LOOKUP_RESOLUTION + 2];
   };
 
   class DetuneLookup {
     public:
-      static mopo_float detuneLookup(mopo_float cents) {
+      static double detuneLookup(double cents) {
         return lookup_.detuneLookup(cents);
       }
 

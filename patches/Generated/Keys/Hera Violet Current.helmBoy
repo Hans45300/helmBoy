@@ -32,7 +32,7 @@
     "osc_feedback_tune": -0.086,
     "osc_2_feedback_tune": 0.097,
     "sub_noise_feedback_tune": 0.005,
-    "cutoff": 94.22,
+    "cutoff": 94.219999999999999,
     "resonance": 0.3572,
     "filter_on": 1,
     "filter_style": 0,
@@ -140,5 +140,14 @@
         "amount": 0.0329
       }
     ]
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "hera"
+      ],
+      "comment": ""
+    }
   }
 }

@@ -5,23 +5,22 @@
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This work is based on bepzi's Helm project, <https://github.com/bepzi/helm>,
- * itself based on Matt Tytel's Helm <https://tytel.org/helm/>
+ * This work is based on bepzi's Helm project, <https://github.com>,
+ * itself based on Matt Tytel's Helm <https://tytel.org>
  *
  * mopo is distributed in the hope that it will be useful,
-
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with mopo.  If not, see <http://www.gnu.org/licenses/>.
+ * along with mopo.  If not, see <http://gnu.org>.
  */
 
 #pragma once
-#/**
+/**
  * @file processor_router.h
- * @brief Gestion d'un graphe de processors, routage et ordonnancement.
+ * @brief Graph management, routing, and topological scheduling of processors.
  */
 #ifndef PROCESSOR_ROUTER_H
 #define PROCESSOR_ROUTER_H
@@ -37,126 +36,124 @@ namespace mopo {
 
   class ProcessorRouter : public Processor {
     public:
-      /** @brief Routeur de processeurs capable d'ordonner et d'exécuter un graphe. */
       /**
-       * @brief Constructeur.
-       * @param num_inputs Nombre d'entrées initiales.
-       * @param num_outputs Nombre de sorties initiales.
+       * @brief Construct a processor router capable of ordering and executing a graph.
+       * @param num_inputs Initial number of input ports.
+       * @param num_outputs Initial number of output ports.
        */
       ProcessorRouter(int num_inputs = 0, int num_outputs = 0);
+
       /**
-       * @brief Constructeur de copie.
+       * @brief Copy constructor (creates a voice clone sharing topology metadata).
        */
       ProcessorRouter(const ProcessorRouter& original);
 
       /**
-       * @brief Destructeur.
+       * @brief Destructor.
        */
       virtual ~ProcessorRouter();
 
-      virtual Processor* clone() const override {
+      [[nodiscard]] Processor* clone() const override {
         return new ProcessorRouter(*this);
       }
 
       /**
-       * @brief Détruit et nettoie les ressources internes du routeur.
+       * @brief Destroy and clean up shared internal resources of the router.
        */
-      virtual void destroy() override;
-      /**
-       * @brief Exécute le traitement des processeurs dans l'ordre approprié.
-       */
-      virtual void process() override;
-      /** Reset child processors and feedback buffers at the current block boundary. */
-      void resetState() override;
-      /**
-       * @brief Définit la fréquence d'échantillonnage pour tous les processeurs.
-        * @param sample_rate Fréquence d'échantillonnage en Hz.
-        */
-            virtual void setSampleRate(int sample_rate) override;
-      /**
-       * @brief Définit la taille de buffer pour tous les processeurs.
-        * @param buffer_size Taille du buffer en échantillons.
-        */
-            virtual void setBufferSize(int buffer_size) override;
+      void destroy() override;
 
       /**
-       * @brief Ajoute un processeur au routeur principal.
-       * @param processor Pointeur vers le processeur à intégrer.
+       * @brief Execute processing of child processors in topological order.
+       */
+      void process() override;
+
+      /**
+       * @brief Reset child processors and feedback buffers at the current block boundary.
+       */
+      void resetState() override;
+
+      /**
+       * @brief Set the sample rate for all child processors.
+       * @param sample_rate Sample rate in Hz.
+       */
+      void setSampleRate(int sample_rate) override;
+
+      /**
+       * @brief Set the buffer size for all child processors.
+       * @param buffer_size Buffer size in samples.
+       */
+      void setBufferSize(int buffer_size) override;
+
+      /**
+       * @brief Add a processor to the router graph.
+       * @param processor Pointer to the processor to integrate.
        */
       virtual void addProcessor(Processor* processor);
+
       /**
-       * @brief Ajoute un processeur inactif (traité séparément).
+       * @brief Add an idle processor (managed for lifetime/reset, not processed in main loop).
        */
       virtual void addIdleProcessor(Processor* processor);
+
       /**
-       * @brief Retire un processeur du routeur et nettoie ses dépendances.
-       * @param processor Pointeur constant vers le processeur à retirer.
+       * @brief Remove a processor from the router and clean up its dependencies.
+       * @param processor Pointer to the processor to remove.
        */
       virtual void removeProcessor(const Processor* processor);
 
-      // Any time new dependencies are added into the ProcessorRouter graph, we
-      // should call _connect_ on the destination Processor and source Output.
       /**
-       * @brief Connecte une sortie source à l'entrée d'un processeur destination.
-        * @param destination Processeur destinataire de la connexion.
-        * @param source Sortie source utilisée pour la connexion.
-        * @param index Index de l'entrée ciblée sur le processeur destination.
+       * @brief Connect a source output to a destination processor input.
+       * @param destination Target processor.
+       * @param source Source output port.
+       * @param index Target input index on destination.
        */
-            void connect(Processor* destination, const Output* source, int index);
+      void connect(Processor* destination, const Output* source, int index);
+
       /**
-       * @brief Déconnecte une source d'une destination.
-        * @param destination Processeur destinataire de la déconnexion.
-        * @param source Sortie source à déconnecter.
+       * @brief Disconnect a source output from a destination processor.
+       * @param destination Target processor.
+       * @param source Source output port to disconnect.
        */
       void disconnect(const Processor* destination, const Output* source);
+
       /**
-       * @brief Indique si `second` est en aval de `first` dans le graphe.
+       * @brief Check if `second` is downstream of `first` in the graph.
        */
       bool isDownstream(const Processor* first, const Processor* second) const;
+
       /**
-       * @brief Indique si deux processeurs ont un ordre déterminé.
+       * @brief Check if two processors have a determined execution order.
        */
       bool areOrdered(const Processor* first, const Processor* second) const;
 
       /**
-       * @brief Indique si un processeur est polyphonique dans ce routeur.
-        * @param processor Processeur à tester.
-        * @return true si le processeur est considéré polyphonique ici.
+       * @brief Check if a processor is polyphonic within this router.
        */
       virtual bool isPolyphonic(const Processor* processor) const;
 
       /**
-       * @brief Retourne le routeur mono (pour routage mono).
-        * @return Pointeur vers le routeur mono associé, ou nullptr.
+       * @brief Return the mono router associated with this hierarchy.
        */
       virtual ProcessorRouter* getMonoRouter();
+
       /**
-       * @brief Retourne le routeur poly (pour routage polyphonique).
-        * @return Pointeur vers le routeur poly associé, ou nullptr.
+       * @brief Return the polyphonic router associated with this hierarchy.
        */
       virtual ProcessorRouter* getPolyRouter();
 
     protected:
-      // When we create a cycle into the ProcessorRouter graph, we must insert
-      // a Feedback node and add it here.
       virtual void addFeedback(Feedback* feedback);
       virtual void removeFeedback(Feedback* feedback);
 
-      // Makes sure _processor_ runs in a topologically sorted order in
-      // relation to all other Processors in _this_.
       void reorder(Processor* processor);
-
-      // Ensures we have all copies of all processors and feedback processors.
       virtual void updateAllProcessors();
 
-      // Returns the ancestor of _processor_ which is a child of _this_.
-      // Returns null if _processor_ is not a descendant of _this_.
       const Processor* getContext(const Processor* processor) const;
-      std::set<const Processor*>
-          getDependencies(const Processor* processor) const;
+      std::set<const Processor*> getDependencies(const Processor* processor) const;
 
       std::vector<const Processor*>* global_order_;
       std::vector<Processor*> local_order_;
+      std::vector<Processor*> enabled_processors_;
       std::map<const Processor*, Processor*> processors_;
       std::vector<Processor*> idle_processors_;
 

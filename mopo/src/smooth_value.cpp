@@ -37,17 +37,17 @@ namespace mopo {
    * @brief Constructeur de SmoothValue.
    * @param value Valeur initiale.
    */
-  SmoothValue::SmoothValue(mopo_float value)
+  SmoothValue::SmoothValue(double value)
     : Value(value), target_value_(value), decay_(1.0f) { }
 
   void SmoothValue::setSampleRate(int sample_rate) {
     sample_rate_ = sample_rate;
-    decay_ = 1.0f - std::exp(-2.0f * PI * SMOOTH_CUTOFF / static_cast<mopo_float>(sample_rate_));
+    decay_ = 1.0f - std::exp(-2.0f * PI * SMOOTH_CUTOFF / static_cast<double>(sample_rate_));
   }
 
   void SmoothValue::process() {
-    std::atomic_ref<const mopo_float> atomic_target(target_value_);
-    mopo_float current_target = atomic_target.load(std::memory_order_acquire);
+    std::atomic_ref<double> atomic_target(target_value_);
+    double current_target = atomic_target.load(std::memory_order_acquire);
 
     if (value_ == current_target && value_ == output()->buffer[0] &&
         value_ == output()->buffer[buffer_size_ - 1]) [[likely]] {
@@ -58,15 +58,15 @@ namespace mopo {
   }
 
   inline void SmoothValue::tick(int i) {
-    std::atomic_ref<mopo_float> atomic_target(target_value_);
-    mopo_float current_target = atomic_target.load(std::memory_order_acquire);
+    std::atomic_ref<double> atomic_target(target_value_);
+    double current_target = atomic_target.load(std::memory_order_acquire);
     value_ = utils::interpolate(value_, current_target, decay_);
     output()->buffer[i] = value_;
   }
 
   namespace cr {
 
-    SmoothValue::SmoothValue(mopo_float value)
+    SmoothValue::SmoothValue(double value)
       : Value(value), target_value_(value), decay_(1.0f), num_samples_(1) { }
 
     void SmoothValue::setSampleRate(int sample_rate) {
@@ -81,14 +81,14 @@ namespace mopo {
     }
 
     void SmoothValue::process() {
-      std::atomic_ref<mopo_float> atomic_target(target_value_);
-      mopo_float current_target = atomic_target.load(std::memory_order_acquire);
+      std::atomic_ref<double> atomic_target(target_value_);
+      double current_target = atomic_target.load(std::memory_order_acquire);
       value_ = utils::interpolate(value_, current_target, decay_);
       output()->buffer[0] = value_;
     }
 
     void SmoothValue::computeDecay() {
-      decay_ = 1.0f - std::exp(-2.0f * PI * SMOOTH_CUTOFF * static_cast<mopo_float>(num_samples_) / static_cast<mopo_float>(sample_rate_));
+      decay_ = 1.0f - std::exp(-2.0f * PI * SMOOTH_CUTOFF * static_cast<double>(num_samples_) / static_cast<double>(sample_rate_));
     }
   } // namespace cr
 } // namespace mopo

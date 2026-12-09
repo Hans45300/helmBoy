@@ -83,7 +83,7 @@
       {
         "source": "channel_aftertouch",
         "destination": "pan",
-        "amount": 0.42000000000000004
+        "amount": 0.42
       },
       {
         "source": "mono_lfo_1",
@@ -96,5 +96,14 @@
   "author": "HelmBoy Generated",
   "patch_name": "Astra Fifth Signal",
   "folder_name": "Lead",
-  "synth_version": "1.1.1"
+  "synth_version": "1.1.1",
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "astra"
+      ],
+      "comment": ""
+    }
+  }
 }

@@ -34,7 +34,7 @@ namespace mopo {
  * Manages phase bases, unison detune and buffer generation used by the
  * synth voice engine.
  */
-  const mopo_float HelmBoyOscillators::scales[] = {
+  const double HelmBoyOscillators::scales[] = {
       1.0, 1.0,
       sqrt(1.0 / 2.0), sqrt(1.0 / 2.0),
       sqrt(1.0 / 3.0), sqrt(1.0 / 3.0),
@@ -69,6 +69,17 @@ namespace mopo {
     }
   }
 
+  void HelmBoyOscillators::setSampleRate(int sample_rate) {
+    Processor::setSampleRate(sample_rate);
+    oscillator1_shaper_.setSampleRate(sample_rate);
+    oscillator2_shaper_.setSampleRate(sample_rate);
+  }
+
+  void HelmBoyOscillators::resetState() {
+    oscillator1_shaper_.resetState();
+    oscillator2_shaper_.resetState();
+  }
+
   void HelmBoyOscillators::reset(int i) {
     oscillator1_cross_mods_[i] = 0;
     oscillator2_cross_mods_[i] = 0;
@@ -94,8 +105,8 @@ namespace mopo {
     int* dest1 = oscillator1_phase_diffs_;
     int* dest2 = oscillator2_phase_diffs_;
 
-    const mopo_float* src1 = input(kOscillator1PhaseInc)->source->buffer;
-    const mopo_float* src2 = input(kOscillator2PhaseInc)->source->buffer;
+    const double* src1 = input(kOscillator1PhaseInc)->source->buffer;
+    const double* src2 = input(kOscillator2PhaseInc)->source->buffer;
 
     VECTORIZE_LOOP
     for (auto i = 0; i < samples; ++i) {
@@ -111,23 +122,23 @@ namespace mopo {
 
   void HelmBoyOscillators::computeDetuneRatios(std::span<int> detune_diffs,
                                             int oscillator_diff,
-                                            bool harmonize, mopo_float detune,
+                                            bool harmonize, double detune,
                                             int voices) {
     int harmonize_mult = harmonize ? 1 : 0;
     for (auto v = 0; v < MAX_UNISON; ++v) {
-      mopo_float amount = (detune * ((v + 1) / 2)) / ((voices + 1) / 2);
+      double amount = (detune * ((v + 1) / 2)) / ((voices + 1) / 2);
 
       if (v % 2)
         amount = -amount;
 
-      mopo_float harmonic = harmonize_mult * v;
+      double harmonic = harmonize_mult * v;
 
-      mopo_float detune_ratio = harmonic + DetuneLookup::detuneLookup(amount);
+      double detune_ratio = harmonic + DetuneLookup::detuneLookup(amount);
       detune_diffs[v] = detune_ratio * oscillator_diff - oscillator_diff;
     }
   }
 
-  void HelmBoyOscillators::prepareBuffers(mopo_float** wave_buffers,
+  void HelmBoyOscillators::prepareBuffers(double** wave_buffers,
                                        std::span<const int> detune_diffs,
                                        std::span<const int> oscillator_phase_diffs,
                                        int waveform) {
@@ -144,17 +155,25 @@ namespace mopo {
       utils::phaseToFixedPoint(input(kOscillator1PhaseOffset)->at(0));
     const unsigned int oscillator2_phase_offset =
       utils::phaseToFixedPoint(input(kOscillator2PhaseOffset)->at(0));
+    oscillator1_shaper_.setTargets(input(kOscillator1Bend)->at(0),
+        input(kOscillator1FoldAmount)->at(0), input(kOscillator1FoldThreshold)->at(0));
+    oscillator2_shaper_.setTargets(input(kOscillator2Bend)->at(0),
+        input(kOscillator2FoldAmount)->at(0), input(kOscillator2FoldThreshold)->at(0));
+    const auto* reset = input(kReset)->source;
+    const int reset_offset = reset->triggered ? reset->trigger_offset : -1;
     for (int i = 0; i < buffer_size_; ++i) {
       oscillator1_phase_offsets_[i] = oscillator1_phase_offset;
       oscillator2_phase_offsets_[i] = oscillator2_phase_offset;
+      oscillator1_shapes_[i] = oscillator1_shaper_.next(i == reset_offset);
+      oscillator2_shapes_[i] = oscillator2_shaper_.next(i == reset_offset);
     }
 
     int voices1 = utils::iclamp(input(kUnisonVoices1)->source->buffer[0], 1, MAX_UNISON);
     int voices2 = utils::iclamp(input(kUnisonVoices2)->source->buffer[0], 1, MAX_UNISON);
-    mopo_float detune1 = input(kUnisonDetune1)->source->buffer[0];
-    mopo_float detune2 = input(kUnisonDetune2)->source->buffer[0];
-    mopo_float harmonize1 = input(kHarmonize1)->source->buffer[0];
-    mopo_float harmonize2 = input(kHarmonize2)->source->buffer[0];
+    double detune1 = input(kUnisonDetune1)->source->buffer[0];
+    double detune2 = input(kUnisonDetune2)->source->buffer[0];
+    double harmonize1 = input(kHarmonize1)->source->buffer[0];
+    double harmonize2 = input(kHarmonize2)->source->buffer[0];
 
   computeDetuneRatios(std::span<int>(detune_diffs1_, MAX_UNISON), oscillator1_phase_diffs_[0],
             harmonize1, detune1, voices1);
@@ -165,14 +184,16 @@ namespace mopo {
     int wave2 = static_cast<int>(input(kOscillator2Waveform)->source->buffer[0] + 0.5);
     wave1 = utils::iclamp(wave1, 0, FixedPointWaveLookup::kWhiteNoise - 1);
     wave2 = utils::iclamp(wave2, 0, FixedPointWaveLookup::kWhiteNoise - 1);
+    oscillator1_waveform_ = wave1;
+    oscillator2_waveform_ = wave2;
 
   prepareBuffers(wave_buffers1_, std::span<const int>(detune_diffs1_, MAX_UNISON), std::span<const int>(oscillator1_phase_diffs_, MAX_BUFFER_SIZE), wave1);
   prepareBuffers(wave_buffers2_, std::span<const int>(detune_diffs2_, MAX_UNISON), std::span<const int>(oscillator2_phase_diffs_, MAX_BUFFER_SIZE), wave2);
   }
 
   void HelmBoyOscillators::processCrossMod() {
-    mopo_float cross_mod = input(kCrossMod)->at(0);
-    mopo_float fm_amount = input(kFM_amount)->at(0);
+    double cross_mod = input(kCrossMod)->at(0);
+    double fm_amount = input(kFM_amount)->at(0);
     const int* phase_diffs1 = oscillator1_phase_diffs_;
     const int* phase_diffs2 = oscillator2_phase_diffs_;
     int* dest_cross_mod2 = oscillator2_cross_mods_;
@@ -215,11 +236,11 @@ namespace mopo {
   void HelmBoyOscillators::processVoices() {
     int voices1 = utils::iclamp(input(kUnisonVoices1)->source->buffer[0], 1, MAX_UNISON);
     int voices2 = utils::iclamp(input(kUnisonVoices2)->source->buffer[0], 1, MAX_UNISON);
-    mopo_float stretch1 = input(kPhaseStretch1)->source->buffer[0];
-    mopo_float stretch2 = input(kPhaseStretch2)->source->buffer[0];
+    double stretch1 = input(kPhaseStretch1)->source->buffer[0];
+    double stretch2 = input(kPhaseStretch2)->source->buffer[0];
 
-  utils::zeroBuffer(std::span<mopo_float>(oscillator1_totals_, buffer_size_));
-  utils::zeroBuffer(std::span<mopo_float>(oscillator2_totals_, buffer_size_));
+  utils::zeroBuffer(std::span<double>(oscillator1_totals_, buffer_size_));
+  utils::zeroBuffer(std::span<double>(oscillator2_totals_, buffer_size_));
 
     if (input(kHardSync)->at(0) >= 0.5) {
       processHardSyncVoices(voices1, voices2, stretch1, stretch2);
@@ -240,7 +261,7 @@ namespace mopo {
       tickInitialVoices(j, stretch1, stretch2);
 
     for (int v = 1; v < voices1; ++v) {
-      const mopo_float* wave_buffer = wave_buffers1_[v];
+      const double* wave_buffer = wave_buffers1_[v];
       unsigned int start_phase = oscillator1_phases_[v];
       int detune = detune_diffs1_[v];
 
@@ -258,7 +279,7 @@ namespace mopo {
     }
 
     for (int v = 1; v < voices2; ++v) {
-      const mopo_float* wave_buffer = wave_buffers2_[v];
+      const double* wave_buffer = wave_buffers2_[v];
       unsigned int start_phase = oscillator2_phases_[v];
       int detune = detune_diffs2_[v];
 
@@ -278,8 +299,8 @@ namespace mopo {
   }
 
   void HelmBoyOscillators::processHardSyncVoices(int voices1, int voices2,
-                                                  mopo_float stretch1,
-                                                  mopo_float stretch2) {
+                                                  double stretch1,
+                                                  double stretch2) {
     int trigger_offset = -1;
     if (input(kReset)->source->triggered)
       trigger_offset = input(kReset)->source->trigger_offset;
@@ -331,9 +352,11 @@ namespace mopo {
       unsigned int warped_phase1 = remapPhase(phase1, stretch1);
       unsigned int warped_phase2 = remapPhase(phase2, stretch2);
       oscillator1_totals_[sample_index] +=
-          FixedPointWave::interpretWave(wave_buffers1_[0], warped_phase1);
+          readShapedWave(oscillator1_waveform_, wave_buffers1_[0], warped_phase1,
+                         oscillator1_shapes_[sample_index], oscillator1_shaper_,0);
       oscillator2_totals_[sample_index] +=
-          FixedPointWave::interpretWave(wave_buffers2_[0], warped_phase2);
+          readShapedWave(oscillator2_waveform_, wave_buffers2_[0], warped_phase2,
+                         oscillator2_shapes_[sample_index], oscillator2_shaper_,0);
     }
 
     oscillator2_phases_[0] = oscillator2_phase_base +
@@ -341,7 +364,7 @@ namespace mopo {
         oscillator2_phase_diff_origin + oscillator2_sync_offset;
 
     for (int voice_index = 1; voice_index < voices1; ++voice_index) {
-      const mopo_float* wave_buffer = wave_buffers1_[voice_index];
+      const double* wave_buffer = wave_buffers1_[voice_index];
       unsigned int start_phase = oscillator1_phases_[voice_index];
       int detune = detune_diffs1_[voice_index];
 
@@ -358,7 +381,7 @@ namespace mopo {
     }
 
     for (int voice_index = 1; voice_index < HelmBoyOscillators::MAX_UNISON; ++voice_index) {
-      const mopo_float* wave_buffer = wave_buffers2_[voice_index];
+      const double* wave_buffer = wave_buffers2_[voice_index];
       unsigned int phase_base = oscillator2_phases_[voice_index];
       unsigned int phase_diff_origin = 0;
       unsigned int sync_offset = 0;
@@ -390,7 +413,8 @@ namespace mopo {
           phase += sync_offset;
           unsigned int warped_phase = remapPhase(phase, stretch2);
           oscillator2_totals_[sample_index] +=
-              FixedPointWave::interpretWave(wave_buffer, warped_phase);
+              readShapedWave(oscillator2_waveform_, wave_buffer, warped_phase,
+                             oscillator2_shapes_[sample_index], oscillator2_shaper_, voice_index);
         }
       }
 
@@ -406,19 +430,30 @@ namespace mopo {
 
   void HelmBoyOscillators::finishVoices(int voices1, int voices2,
                                          bool oscillator2_phases_updated) {
-    mopo_float scale1 = scales[voices1];
-    mopo_float scale2 = scales[voices2];
+    double scale1 = scales[voices1];
+    double scale2 = scales[voices2];
 
-    mopo_float* dest = output(0)->buffer;
-    mopo_float* oscillator1_output = output(1)->buffer;
-    mopo_float* oscillator2_output = output(2)->buffer;
-    const mopo_float* amp1 = input(kOscillator1Amplitude)->source->buffer;
-    const mopo_float* amp2 = input(kOscillator2Amplitude)->source->buffer;
-    const mopo_float* ring_mod_amp1 = input(kRingModOscillator1Amplitude)->source->buffer;
-    const mopo_float* ring_mod_amp2 = input(kRingModOscillator2Amplitude)->source->buffer;
-    const mopo_float* oscillator1_totals = oscillator1_totals_;
-    const mopo_float* oscillator2_totals = oscillator2_totals_;
-    mopo_float ring_mod_amount = input(kRingMod)->at(0);
+    const auto* reset = input(kReset)->source;
+    const int reset_offset = reset->triggered ? reset->trigger_offset : -1;
+    for (int i = 0; i < buffer_size_; ++i) {
+      if (i == reset_offset) {
+        oscillator1_shaper_.resetDc();
+        oscillator2_shaper_.resetDc();
+      }
+      oscillator1_totals_[i] = oscillator1_shaper_.blockDc(oscillator1_totals_[i], oscillator1_shapes_[i]);
+      oscillator2_totals_[i] = oscillator2_shaper_.blockDc(oscillator2_totals_[i], oscillator2_shapes_[i]);
+    }
+
+    double* dest = output(0)->buffer;
+    double* oscillator1_output = output(1)->buffer;
+    double* oscillator2_output = output(2)->buffer;
+    const double* amp1 = input(kOscillator1Amplitude)->source->buffer;
+    const double* amp2 = input(kOscillator2Amplitude)->source->buffer;
+    const double* ring_mod_amp1 = input(kRingModOscillator1Amplitude)->source->buffer;
+    const double* ring_mod_amp2 = input(kRingModOscillator2Amplitude)->source->buffer;
+    const double* oscillator1_totals = oscillator1_totals_;
+    const double* oscillator2_totals = oscillator2_totals_;
+    double ring_mod_amount = input(kRingMod)->at(0);
 
     VECTORIZE_LOOP
     for (auto j = 0; j < buffer_size_; ++j)

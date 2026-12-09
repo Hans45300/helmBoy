@@ -23,6 +23,7 @@
 #define OSCILLATOR_SECTION_H
 
 #include <JuceHeader.h>
+#include "oscillator_shape_controls.h"
 #include "synth_section.h"
 #include "wave_selector.h"
 #include "wave_viewer.h"
@@ -40,6 +41,7 @@ class OscillatorSection : public SynthSection {
 
     /** @brief Paint the oscillator controls and wave viewers. */
     void paintBackground(Graphics& g) override;
+    void paint(Graphics& g) override;
 
     /** @brief Layout the oscillator controls. */
     void resized() override;
@@ -48,6 +50,8 @@ class OscillatorSection : public SynthSection {
     void reset() override;
 
   private:
+    OscillatorShapeControls shape_controls_1_ { "osc_1" };
+    OscillatorShapeControls shape_controls_2_ { "osc_2" };
     std::unique_ptr<WaveViewer> wave_viewer_1_;
     std::unique_ptr<WaveViewer> wave_viewer_2_;
     std::unique_ptr<SynthSlider> wave_selector_1_;
@@ -66,10 +70,6 @@ class OscillatorSection : public SynthSection {
     std::unique_ptr<SynthSlider> cross_modulation_;
     std::unique_ptr<SynthSlider> fm_amount_;
     std::unique_ptr<SynthSlider> ring_mod_;
-    std::unique_ptr<SynthSlider> phase_stretch_1_;
-    std::unique_ptr<SynthSlider> phase_stretch_2_;
-    std::unique_ptr<SynthSlider> phase_offset_1_;
-    std::unique_ptr<SynthSlider> phase_offset_2_;
 
     Path top_left_cross_path_;
     Path top_right_cross_path_;

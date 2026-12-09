@@ -44,7 +44,7 @@ namespace mopo {
   void StepGenerator::process() {
     using enum Inputs;
     using enum Outputs;
-    static mopo_float integral;
+    static double integral;
     unsigned int num_steps = static_cast<unsigned int>(input(static_cast<int>(Inputs::NumSteps))->at(0));
     num_steps = static_cast<unsigned int>(utils::iclamp(static_cast<int>(num_steps), 1, static_cast<int>(max_steps_)));
 
@@ -61,12 +61,12 @@ namespace mopo {
     current_step_ = (current_step_ + num_steps) % num_steps;
 
     output(static_cast<int>(Outputs::Value))->buffer[0] = input(static_cast<int>(Inputs::Steps) + static_cast<int>(current_step_))->source->buffer[0];
-    output(static_cast<int>(Outputs::Step))->buffer[0] = static_cast<mopo_float>(current_step_);
+    output(static_cast<int>(Outputs::Step))->buffer[0] = static_cast<double>(current_step_);
   }
 
-  void StepGenerator::correctToTime(mopo_float samples) {
+  void StepGenerator::correctToTime(double samples) {
     using enum Inputs;
-    static mopo_float integral;
+    static double integral;
 
     unsigned int num_steps = static_cast<unsigned int>(input(static_cast<int>(Inputs::NumSteps))->at(0));
     num_steps = static_cast<unsigned int>(utils::iclamp(static_cast<int>(num_steps), 1, static_cast<int>(max_steps_)));

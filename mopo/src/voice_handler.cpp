@@ -1,4 +1,26 @@
+/* Copyright 2025 Marc Scheffer
+ *
+ * mopo is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This work is based on bepzi's Helm project, <https://github.com/bepzi/helm>,
+ * itself based on Matt Tytel's Helm <https://tytel.org/helm/>
+ *
+ * mopo is distributed in the hope that it will be useful,
+
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with mopo.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+// Toujours inclure le header d'abord pour garantir la coh�rence des membres et de l'espace de noms
 #include "voice_handler.h"
+#include "utils.h"
 
 namespace mopo {
 
@@ -11,8 +33,8 @@ namespace mopo {
  * higher-level synth logic. It ensures sample-accurate note scheduling.
  */
 
-void Voice::activate(mopo::mopo_float note, mopo::mopo_float velocity,
-                     mopo::mopo_float last_note, int note_pressed,
+void Voice::activate(double note, double velocity,
+                     double last_note, int note_pressed,
                      int sample, int channel) {
   state_.event = mopo::kVoiceOn;
   state_.note = note;
@@ -38,12 +60,12 @@ bool Voice::hasNewAftertouch() {
   return this->aftertouch_sample_ >= 0;
 }
 
-void Voice::setAftertouch(mopo::mopo_float aftertouch, int sample) {
+void Voice::setAftertouch(double aftertouch, int sample) {
   this->aftertouch_ = aftertouch;
   this->aftertouch_sample_ = sample;
 }
 
-void Voice::setChannelAftertouch(mopo::mopo_float aftertouch, int sample) {
+void Voice::setChannelAftertouch(double aftertouch, int sample) {
   this->channel_aftertouch_ = aftertouch;
   this->channel_aftertouch_sample_ = sample;
 }
@@ -72,32 +94,6 @@ void Voice::sustain() {
   this->key_state_ = mopo::Voice::KeyState::Sustained;
 }
 } // namespace mopo
-/* Copyright 2025 Marc Scheffer
- *
- * mopo is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This work is based on bepzi's Helm project, <https://github.com/bepzi/helm>,
- * itself based on Matt Tytel's Helm <https://tytel.org/helm/>
- *
- * mopo is distributed in the hope that it will be useful,
-
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with mopo.  If not, see <http://www.gnu.org/licenses/>.
- */
-
-
-// Toujours inclure le header d'abord pour garantir la coh�rence des membres et de l'espace de noms
-#include "voice_handler.h"
-#include "utils.h"
-
-
 
 mopo::Voice::Voice(mopo::Processor* processor)
   : event_sample_(-1),
@@ -188,19 +184,19 @@ void mopo::VoiceHandler::processVoice(mopo::Voice* voice) {
 
 void mopo::VoiceHandler::clearAccumulatedOutputs() {
   for (auto& output : accumulated_outputs_)
-  utils::zeroBuffer(std::span<mopo_float>(output.second->buffer, mopo::MAX_BUFFER_SIZE));
+  utils::zeroBuffer(std::span<double>(output.second->buffer, mopo::MAX_BUFFER_SIZE));
 }
 
 void mopo::VoiceHandler::clearNonaccumulatedOutputs() {
   for (auto& output : last_voice_outputs_)
-  utils::zeroBuffer(std::span<mopo_float>(output.second->buffer, mopo::MAX_BUFFER_SIZE));
+  utils::zeroBuffer(std::span<double>(output.second->buffer, mopo::MAX_BUFFER_SIZE));
 }
 
 void mopo::VoiceHandler::accumulateOutputs() {
   for (auto& output : accumulated_outputs_) {
     int buffer_size = output.first->owner->getBufferSize();
-    mopo::mopo_float* dest = output.second->buffer;
-    const mopo::mopo_float* source = output.first->buffer;
+    double* dest = output.second->buffer;
+    const double* source = output.first->buffer;
 
     VECTORIZE_LOOP
     for (int i = 0; i < buffer_size; ++i)
@@ -211,11 +207,11 @@ void mopo::VoiceHandler::accumulateOutputs() {
 void mopo::VoiceHandler::writeNonaccumulatedOutputs() {
   for (auto& output : last_voice_outputs_) {
     int buffer_size = output.first->owner->getBufferSize();
-    mopo::mopo_float* dest = output.second->buffer;
-    const mopo::mopo_float* source = output.first->buffer;
+    double* dest = output.second->buffer;
+    const double* source = output.first->buffer;
     utils::copyBuffer(
-      std::span<mopo_float>(dest, buffer_size),
-      std::span<const mopo_float>(source, buffer_size)
+      std::span<double>(dest, buffer_size),
+      std::span<const double>(source, buffer_size)
     );
   }
 }
@@ -250,7 +246,7 @@ void mopo::VoiceHandler::process() {
 
     // Remove voice if the right processor has a full silent buffer.
     if (voice_killer_ && voice->state().event != mopo::kVoiceOn &&
-  utils::isSilent(std::span<const mopo_float>(voice_killer_->buffer, buffer_size_))) {
+  utils::isSilent(std::span<const double>(voice_killer_->buffer, buffer_size_))) {
       free_voices_.push_back(voice);
       iter = active_voices_.erase(iter);
     } else {
@@ -284,7 +280,7 @@ int mopo::VoiceHandler::getNumActiveVoices() {
   return static_cast<int>(active_voices_.size());
 }
 
-bool mopo::VoiceHandler::isNotePlaying(mopo::mopo_float note) {
+bool mopo::VoiceHandler::isNotePlaying(double note) {
   for (mopo::Voice* voice : active_voices_) {
     if (voice->state().note == note)
       return true;
@@ -398,7 +394,7 @@ mopo::Voice* mopo::VoiceHandler::getVoiceToKill() {
   return nullptr;
 }
 
-void mopo::VoiceHandler::noteOn(mopo::mopo_float note, mopo::mopo_float velocity, int sample, int channel) {
+void mopo::VoiceHandler::noteOn(double note, double velocity, int sample, int channel) {
   MOPO_ASSERT(sample >= 0 && sample < buffer_size_);
   MOPO_ASSERT(channel >= 0 && channel < mopo::NUM_MIDI_CHANNELS);
   mopo::Voice* voice = grabVoice();
@@ -411,7 +407,7 @@ void mopo::VoiceHandler::noteOn(mopo::mopo_float note, mopo::mopo_float velocity
   last_played_note_ = note;
 }
 
-mopo::VoiceEvent mopo::VoiceHandler::noteOff(mopo::mopo_float note, int sample) {
+mopo::VoiceEvent mopo::VoiceHandler::noteOff(double note, int sample) {
   pressed_notes_.removeAll(note);
   mopo::VoiceEvent voice_event = mopo::kVoiceOff;
   for (mopo::Voice* voice : active_voices_) {
@@ -423,7 +419,7 @@ mopo::VoiceEvent mopo::VoiceHandler::noteOff(mopo::mopo_float note, int sample) 
           voice->kill();
           mopo::Voice* new_voice = grabVoice();
           active_voices_.push_back(new_voice);
-          mopo::mopo_float old_note = pressed_notes_.back();
+          double old_note = pressed_notes_.back();
           pressed_notes_.pop_back();
           pressed_notes_.push_front(old_note);
           new_voice->activate(old_note, voice->state().velocity, last_played_note_,
@@ -439,7 +435,7 @@ mopo::VoiceEvent mopo::VoiceHandler::noteOff(mopo::mopo_float note, int sample) 
   return voice_event;
 }
 
-void mopo::VoiceHandler::setAftertouch(mopo::mopo_float note, mopo::mopo_float aftertouch,
+void mopo::VoiceHandler::setAftertouch(double note, double aftertouch,
                                        int sample, int channel) {
   for (mopo::Voice* voice : active_voices_) {
     if (voice->state().note == note &&
@@ -448,7 +444,7 @@ void mopo::VoiceHandler::setAftertouch(mopo::mopo_float note, mopo::mopo_float a
   }
 }
 
-void mopo::VoiceHandler::setChannelAftertouch(int channel, mopo::mopo_float aftertouch, int sample) {
+void mopo::VoiceHandler::setChannelAftertouch(int channel, double aftertouch, int sample) {
   for (mopo::Voice* voice : active_voices_) {
     if (voice->state().channel == channel)
       voice->setChannelAftertouch(aftertouch, sample);
@@ -470,7 +466,7 @@ void mopo::VoiceHandler::setPolyphony(size_t polyphony) {
   polyphony_ = polyphony;
 }
 
- mopo::mopo_float mopo::VoiceHandler::getLastActiveNote() const {
+ double mopo::VoiceHandler::getLastActiveNote() const {
   if (active_voices_.size())
     return active_voices_.back()->state().note;
   return 0.0;

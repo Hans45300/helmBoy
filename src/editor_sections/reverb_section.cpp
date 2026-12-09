@@ -34,15 +34,19 @@ ReverbSection::ReverbSection(String name) : SynthSection(name) {
 
   addSlider((feedback_ = std::make_unique<SynthSlider>("reverb_feedback")).get());
   feedback_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
+  feedback_->setTooltip(TRANS("Room Size"));
 
   addSlider((damping_ = std::make_unique<SynthSlider>("reverb_damping")).get());
   damping_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
+  damping_->setTooltip(TRANS("Reverb Damping"));
 
   addSlider((dry_wet_ = std::make_unique<SynthSlider>("reverb_dry_wet")).get());
   dry_wet_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
+  dry_wet_->setTooltip(TRANS("Reverb Dry/Wet"));
 
   addSlider((stereo_width_ = std::make_unique<SynthSlider>("reverb_stereo_width")).get());
   stereo_width_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
+  stereo_width_->setTooltip(TRANS("Reverb Stereo Width"));
 
   addButton((on_ = std::make_unique<SynthButton>("reverb_on")).get());
   setActivator(on_.get());
@@ -51,6 +55,13 @@ ReverbSection::ReverbSection(String name) : SynthSection(name) {
   freeze_->setLookAndFeel(TextLookAndFeel::instance());
   freeze_->setButtonText("");
   freeze_->setTooltip(TRANS("Freeze reverb tail"));
+  
+addSlider((type_ = std::make_unique<TextSelector>("reverb_type")).get());
+type_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
+type_->setLookAndFeel(TextLookAndFeel::instance());
+type_->setStringLookup(mopo::strings::reverb_type_short);
+type_->setLongStringLookup(mopo::strings::reverb_type_long);
+type_->setTooltip(TRANS("Select reverb algorithm"));
 }
 
 ReverbSection::~ReverbSection() {
@@ -60,6 +71,7 @@ ReverbSection::~ReverbSection() {
   damping_ = nullptr;
   dry_wet_ = nullptr;
   stereo_width_ = nullptr;
+  type_ = nullptr;
 }
 
 void ReverbSection::paintBackground(Graphics& g) {
@@ -74,11 +86,11 @@ void ReverbSection::paintBackground(Graphics& g) {
 
   const auto freeze_bounds = freeze_->getBounds();
   g.drawFittedText(TRANS("FREEZE"), freeze_bounds.getRight() + size_ratio_ * 3.0f,
-                   freeze_bounds.getY(), getWidth() - freeze_bounds.getRight() - size_ratio_ * 3.0f,
-                   freeze_bounds.getHeight(), Justification::centredLeft, 1, 0.65f);
+                  freeze_bounds.getY(), getWidth() - freeze_bounds.getRight() - size_ratio_ * 3.0f,
+                  freeze_bounds.getHeight(), Justification::centredLeft, 1, 0.65f);
 
   const SynthSlider* controls[] = {feedback_.get(), damping_.get(), dry_wet_.get(), stereo_width_.get()};
-  const String labels[] = {TRANS("FEEDB"), TRANS("DAMP"), TRANS("MIX"), TRANS("WIDTH")};
+  const String labels[] = {TRANS("SIZE"), TRANS("DAMP"), TRANS("MIX"), TRANS("WIDTH")};
   for (int index = 0; index < 4; ++index) {
     g.drawFittedText(labels[index], index * slot_width, controls[index]->getBottom() + size_ratio_ * 2.0f,
                      slot_width, label_height, Justification::centred, 1, 0.65f);
@@ -91,6 +103,10 @@ void ReverbSection::resized() {
   int knob_width = getSmallKnobSize();
   int freeze_y = title_width + size_ratio_ * 2.0f;
   freeze_->setBounds(size_ratio_ * 2.0f, freeze_y, title_width, title_width);
+
+  int selector_width = title_width * 2.8f;
+  int type_x = getWidth() - selector_width - size_ratio_ * 2.0f;
+  type_->setBounds(type_x, freeze_y, selector_width, title_width);
 
   int label_height = size_ratio_ * 10.0f;
   int knob_y = getHeight() - knob_width - label_height - size_ratio_ * 3.0f;

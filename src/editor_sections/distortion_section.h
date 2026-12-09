@@ -52,7 +52,8 @@ class DistortionSection : public SynthSection {
     std::unique_ptr<TextSelector> type_;
     std::unique_ptr<SynthSlider> drive_;
     std::unique_ptr<SynthSlider> mix_;
-
+    std::unique_ptr<SynthSlider> tone_;
+    
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(DistortionSection)
 };
 

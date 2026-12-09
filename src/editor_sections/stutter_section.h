@@ -32,7 +32,7 @@
 #include "synth_section.h"
 #include "synth_slider.h"
 #include "tempo_selector.h"
-
+#include "text_selector.h"
 class StutterSection : public SynthSection {
   public:
     /** @brief Construct the stutter/resample section. */
@@ -62,6 +62,9 @@ class StutterSection : public SynthSection {
 
     std::unique_ptr<SynthSlider> stutter_softness_;
     std::unique_ptr<SynthButton> on_;
+
+    std::unique_ptr<TextSelector> stutter_type_;
+    std::unique_ptr<SynthSlider> stutter_pitch_;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(StutterSection)
 };

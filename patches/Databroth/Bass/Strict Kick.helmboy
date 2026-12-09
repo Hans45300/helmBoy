@@ -10,8 +10,8 @@
     "amp_attack": 0.109545,
     "amp_decay": 1.5,
     "amp_hold": 0.0,
-    "amp_release": 0.42693014705882354,
-    "amp_sustain": 0.20341222426470587,
+    "amp_release": 0.426930147058824,
+    "amp_sustain": 0.203412224264706,
     "arp_frequency": 2,
     "arp_gate": 0.5,
     "arp_octaves": 1,
@@ -42,7 +42,7 @@
     "distortion_on": 1,
     "distortion_type": 2,
     "fil_attack": 0,
-    "fil_decay": 1.4260249619011924,
+    "fil_decay": 1.426024961901192,
     "fil_env_depth": 0,
     "fil_hold": 0.0,
     "fil_release": 1.5,
@@ -79,7 +79,7 @@
     "mod_4_release": 1.5,
     "mod_4_sustain": 0.5,
     "mod_attack": 0,
-    "mod_decay": 0.32766544117647056,
+    "mod_decay": 0.327665441176471,
     "mod_delay": 0.0,
     "mod_hold": 0.0,
     "mod_release": 1.5,
@@ -134,7 +134,7 @@
     "osc_1_tune": 0,
     "osc_1_unison_detune": 10,
     "osc_1_unison_voices": 1,
-    "osc_1_volume": 0.7085433467741935,
+    "osc_1_volume": 0.708543346774194,
     "osc_1_waveform": 0,
     "osc_2_feedback_amount": 0.0,
     "osc_2_feedback_transpose": 0.0,
@@ -347,5 +347,14 @@
         "amount": 11.599687500000002
       }
     ]
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "kick"
+      ],
+      "comment": ""
+    }
   }
 }

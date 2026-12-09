@@ -42,7 +42,7 @@ namespace mopo {
     private:
       void setSource(int source);
 
-      mopo_float* original_buffer_;
+      double* original_buffer_;
   };
 /**
  * @file gate.h

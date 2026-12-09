@@ -31,7 +31,7 @@
     "osc_feedback_tune": -0.13,
     "osc_2_feedback_tune": -0.094,
     "sub_noise_feedback_tune": -0.089,
-    "cutoff": 94.56,
+    "cutoff": 94.560000000000002,
     "resonance": 0.723,
     "filter_on": 1,
     "filter_style": 4,
@@ -166,5 +166,14 @@
         "amount": -0.13
       }
     ]
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "hermes"
+      ],
+      "comment": ""
+    }
   }
 }

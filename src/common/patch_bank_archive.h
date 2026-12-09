@@ -14,9 +14,12 @@ namespace PatchBankArchive {
   juce::StringArray getImportConflicts(const juce::File& archive,
                                        const juce::File& destination_root);
   bool importArchive(const juce::File& archive, const juce::File& destination_root,
-                     bool overwrite_existing, juce::String& error);
+                     bool overwrite_existing, juce::String& error,
+                     juce::Array<juce::File>* installed_files = nullptr);
+  /** installed_files receives successfully committed files, including on partial failure. */
   bool importPatch(const juce::File& source, const juce::File& destination_folder,
-                   bool overwrite_existing, juce::String& error);
+                   bool overwrite_existing, juce::String& error,
+                   juce::Array<juce::File>* installed_files = nullptr);
 }
 
 #endif // PATCH_BANK_ARCHIVE_H

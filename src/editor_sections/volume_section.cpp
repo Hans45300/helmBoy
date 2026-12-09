@@ -32,6 +32,54 @@ namespace {
 constexpr float kMaximumGain = 2.0f;
 constexpr int kGradientSegments = 100;
 
+struct VolumeLayout {
+  int title_width;
+  int meter_height;
+  int meter_gap;
+  int label_width;
+  int controls_y;
+  int controls_height;
+  int knob_size;
+  int controls_gap;
+  int icon_box_width;
+  int left_col_width;
+  int right_col_x;
+  int width_knob_y;
+  int pan_knob_y;
+};
+
+VolumeLayout computeVolumeLayout(int width, int height, int title_width, float size_ratio, int small_knob_size) {
+  VolumeLayout l {};
+  l.title_width = title_width;
+  const int inner_height = height - title_width;
+  const int top_row_height = inner_height / 2;
+  const int bottom_row_height = inner_height - top_row_height;
+
+  l.meter_gap = juce::roundToInt(size_ratio * 2.0f);
+  l.meter_height = (top_row_height - l.meter_gap) / 2;
+  l.controls_y = title_width + top_row_height;
+  l.controls_height = bottom_row_height;
+  l.label_width = juce::roundToInt(size_ratio * 9.0f);
+  l.controls_gap = juce::roundToInt(size_ratio * 4.0f);
+  l.icon_box_width = juce::roundToInt(size_ratio * 24.0f);
+
+  // Taille identique pour les deux knobs, adaptée à la hauteur de chaque rangée
+  l.knob_size = std::min({ small_knob_size, top_row_height, bottom_row_height });
+
+  // Colonne de droite : 1 seul knob + gap + icône (exactement la largeur qu'occupait PAN seul auparavant)
+  const int right_col_width = l.knob_size + l.controls_gap + l.icon_box_width;
+
+  // Colonne de gauche : tout le reste de la largeur pour Peak Meters + Volume
+  l.left_col_width = width - right_col_width - l.controls_gap;
+  l.right_col_x = l.left_col_width + l.controls_gap;
+
+  // Centrage vertical de chaque knob dans sa rangée respective (haut = Stereo Width, bas = Pan)
+  l.width_knob_y = title_width + (top_row_height - l.knob_size) / 2;
+  l.pan_knob_y = l.controls_y + (bottom_row_height - l.knob_size) / 2;
+
+  return l;
+}
+
 class CpuPeakMeter : public Component, private Timer {
   public:
     explicit CpuPeakMeter(bool left) : left_(left) { startTimerHz(30); }
@@ -52,14 +100,11 @@ class CpuPeakMeter : public Component, private Timer {
 
       const float fill_width = width * std::sqrt(
           std::clamp(peak_ / kMaximumGain, 0.0f, 1.0f));
-      for (int segment = 0; segment < kGradientSegments; ++segment) {
-        const float left = width * segment / kGradientSegments;
-        if (left >= fill_width)
-          break;
-        const float right = std::min(width * (segment + 1) / kGradientSegments,
-                                     fill_width);
-        g.setColour(Colors::getSliderGradientColour(left / width));
-        g.fillRect(left, 0.0f, right - left, height);
+
+      if (fill_width > 0.0f) {
+        g.setGradientFill(juce::ColourGradient::horizontal(Colors::sliderBase, 0.0f,
+                                                        Colors::sliderMax, width));
+        g.fillRect(0.0f, 0.0f, fill_width, height);
       }
     }
 
@@ -96,67 +141,72 @@ class CpuPeakMeter : public Component, private Timer {
 
 VolumeSection::VolumeSection(String name) : SynthSection(name) {
   addSlider((volume_ = std::make_unique<SynthSlider>("volume")).get());
+  volume_->setTooltip(TRANS("Volume"));
   addSlider((pan_ = std::make_unique<SynthSlider>("pan")).get());
+  addSlider((stereo_width_ = std::make_unique<SynthSlider>("stereo_width")).get());
   addAndMakeVisible((peak_meter_left_ = std::make_unique<CpuPeakMeter>(true)).get());
   addAndMakeVisible((peak_meter_right_ = std::make_unique<CpuPeakMeter>(false)).get());
   volume_->setSliderStyle(Slider::LinearBar);
   volume_->setPopupPlacement(BubbleComponent::below, 0);
   pan_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
+  pan_->setTooltip(TRANS("Pan"));
+  stereo_width_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
+  stereo_width_->setTooltip(TRANS("Stereo Width"));
+
 }
 
 VolumeSection::~VolumeSection() {
   volume_ = nullptr;
   pan_ = nullptr;
+  stereo_width_ = nullptr;
 }
 
 void VolumeSection::paintBackground(Graphics& g) {
   SynthSection::paintBackground(g);
 
-  const int title_width = getTitleWidth();
-  const int meter_area_height = (getHeight() - title_width) / 2;
-  const int meter_gap = size_ratio_ * 2.0f;
-  const int meter_height = (meter_area_height - meter_gap) / 2;
-  const int label_width = size_ratio_ * 9.0f;
-  const int controls_y = title_width + meter_area_height;
-  const int controls_height = getHeight() - controls_y;
-  const int pan_size = std::min(static_cast<int>(getSmallKnobSize()), controls_height);
-  const int controls_gap = size_ratio_ * 4.0f;
-  const int pan_label_width = size_ratio_ * 30.0f;
-  const int volume_width = getWidth() - pan_size - pan_label_width - 2 * controls_gap;
-  const int pan_x = volume_width + controls_gap;
+  const auto l = computeVolumeLayout(getWidth(), getHeight(), getTitleWidth(),
+                                     size_ratio_, static_cast<int>(getSmallKnobSize()));
 
   g.setColour(Colors::control_label_text);
   g.setFont(Fonts::instance()->proportional_regular().withPointHeight(size_ratio_ * 8.0f));
-  g.drawText("L", 0, title_width, label_width, meter_height, Justification::centred, false);
-  g.drawText("R", 0, title_width + meter_height + meter_gap,
-             label_width, meter_height, Justification::centred, false);
-  g.drawText("PAN", pan_x + pan_size + controls_gap, controls_y,
-             pan_label_width, controls_height, Justification::centred, false);
+  g.drawText("L", 0, l.title_width, l.label_width, l.meter_height, Justification::centred, false);
+  g.drawText("R", 0, l.title_width + l.meter_height + l.meter_gap,
+             l.label_width, l.meter_height, Justification::centred, false);
+
+  const float icon_height = size_ratio_ * 9.0f;
+  const float icon_width = size_ratio_ * 15.0f;
+  const float icon_x = l.right_col_x + l.knob_size + l.controls_gap +
+                       (l.icon_box_width - icon_width) * 0.5f;
+
+  // Icône STEREO WIDTH en haut à droite (centrée verticalement sur le knob du haut)
+  Path width_path = Drawable::parseSVGPath("M 11,6 L 11,16 L 2,16 Z M 13,6 L 13,16 L 22,16 Z");
+  const float width_icon_y = l.width_knob_y + (l.knob_size - icon_height) * 0.5f;
+  width_path.applyTransform(width_path.getTransformToScaleToFit(
+      icon_x, width_icon_y, icon_width, icon_height, true));
+  g.fillPath(width_path);
+
+  // Icône PAN en bas à droite (centrée verticalement sur le knob du bas)
+  Path pan_path = Drawable::parseSVGPath("M 2,6 L 2,16 L 11,16 Z M 22,6 L 22,16 L 13,16 Z");
+  const float pan_icon_y = l.pan_knob_y + (l.knob_size - icon_height) * 0.5f;
+  pan_path.applyTransform(pan_path.getTransformToScaleToFit(
+      icon_x, pan_icon_y, icon_width, icon_height, true));
+  g.fillPath(pan_path);
 }
 
 void VolumeSection::resized() {
-  int title_width = getTitleWidth();
-  int height = getHeight() - title_width;
-  int meter_area_height = height / 2;
-  int meter_gap = size_ratio_ * 2.0f;
-  int meter_height = (meter_area_height - meter_gap) / 2;
-  int controls_y = title_width + meter_area_height;
-  int controls_height = height - meter_area_height;
-  int label_width = size_ratio_ * 9.0f;
-  int pan_size = std::min(static_cast<int>(getSmallKnobSize()), controls_height);
-  int controls_gap = size_ratio_ * 4.0f;
-  int pan_label_width = size_ratio_ * 30.0f;
-  int volume_width = getWidth() - pan_size - pan_label_width - 2 * controls_gap;
-  int pan_x = volume_width + controls_gap;
+  const auto l = computeVolumeLayout(getWidth(), getHeight(), getTitleWidth(),
+                                     size_ratio_, static_cast<int>(getSmallKnobSize()));
 
-  peak_meter_left_->setBounds(label_width, title_width,
-                              getWidth() - label_width, meter_height);
-  peak_meter_right_->setBounds(label_width, title_width + meter_height + meter_gap,
-                               getWidth() - label_width, meter_height);
+  // Peak meters et Volume alignés sur toute la colonne de gauche
+  peak_meter_left_->setBounds(l.label_width, l.title_width,
+                              l.left_col_width - l.label_width, l.meter_height);
+  peak_meter_right_->setBounds(l.label_width, l.title_width + l.meter_height + l.meter_gap,
+                               l.left_col_width - l.label_width, l.meter_height);
+  volume_->setBounds(0, l.controls_y, l.left_col_width, l.controls_height);
 
-  volume_->setBounds(0, controls_y, volume_width, controls_height);
-  pan_->setBounds(pan_x, controls_y + (controls_height - pan_size) / 2,
-                  pan_size, pan_size);
+  // Les deux knobs empilés verticalement dans la colonne de droite
+  stereo_width_->setBounds(l.right_col_x, l.width_knob_y, l.knob_size, l.knob_size);
+  pan_->setBounds(l.right_col_x, l.pan_knob_y, l.knob_size, l.knob_size);
 
   SynthSection::resized();
 }

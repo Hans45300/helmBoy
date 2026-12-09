@@ -48,8 +48,8 @@ namespace mopo {
     MOPO_ASSERT(inputMatchesBufferSize());
 
   utils::copyBuffer(
-    std::span<mopo_float>(output()->buffer, buffer_size_),
-    std::span<const mopo_float>(input()->source->buffer, buffer_size_)
+    std::span<double>(output()->buffer, buffer_size_),
+    std::span<const double>(input()->source->buffer, buffer_size_)
   );
 
     output()->triggered = input()->source->triggered;
@@ -60,13 +60,13 @@ namespace mopo {
   void Clamp::process() {
     MOPO_ASSERT(inputMatchesBufferSize());
 
-    mopo_float* dest = output()->buffer;
-    const mopo_float* source = input()->source->buffer;
+    double* dest = output()->buffer;
+    const double* source = input()->source->buffer;
 #ifdef USE_APPLE_ACCELERATE
     vDSP_vclipD(source, 1, &min_, &max_, dest, 1, buffer_size_);
 #else
     #include <xsimd/xsimd.hpp>
-    using batch = xsimd::batch<mopo_float>;
+    using batch = xsimd::batch<double>;
     constexpr std::size_t simd_size = batch::size;
     int simd_end = buffer_size_ - (buffer_size_ % simd_size);
     batch minv = batch(min_);
@@ -86,13 +86,13 @@ namespace mopo {
   void Negate::process() {
     MOPO_ASSERT(inputMatchesBufferSize());
 
-    mopo_float* dest = output()->buffer;
-    const mopo_float* source = input()->source->buffer;
+    double* dest = output()->buffer;
+    const double* source = input()->source->buffer;
 #ifdef USE_APPLE_ACCELERATE
     vDSP_vnegD(source, 1, dest, 1, buffer_size_);
 #else
     #include <xsimd/xsimd.hpp>
-    using batch = xsimd::batch<mopo_float>;
+    using batch = xsimd::batch<double>;
     constexpr std::size_t simd_size = batch::size;
     int simd_end = buffer_size_ - (buffer_size_ % simd_size);
     int i = 0;
@@ -109,13 +109,13 @@ namespace mopo {
   void LinearScale::process() {
     MOPO_ASSERT(inputMatchesBufferSize());
 
-    mopo_float* dest = output()->buffer;
-    const mopo_float* source = input()->source->buffer;
+    double* dest = output()->buffer;
+    const double* source = input()->source->buffer;
 #ifdef USE_APPLE_ACCELERATE
     vDSP_vsmulD(source, 1, &scale_, dest, 1, buffer_size_);
 #else
     #include <xsimd/xsimd.hpp>
-    using batch = xsimd::batch<mopo_float>;
+    using batch = xsimd::batch<double>;
     constexpr std::size_t simd_size = batch::size;
     int simd_end = buffer_size_ - (buffer_size_ % simd_size);
     batch scalev = batch(scale_);
@@ -134,12 +134,12 @@ namespace mopo {
     MOPO_ASSERT(inputMatchesBufferSize(0));
     MOPO_ASSERT(inputMatchesBufferSize(1));
 
-    mopo_float* dest = output()->buffer;
-    const mopo_float* source_left = input(0)->source->buffer;
-    const mopo_float* source_right = input(1)->source->buffer;
+    double* dest = output()->buffer;
+    const double* source_left = input(0)->source->buffer;
+    const double* source_right = input(1)->source->buffer;
 
     #include <xsimd/xsimd.hpp>
-    using batch = xsimd::batch<mopo_float>;
+    using batch = xsimd::batch<double>;
     constexpr std::size_t simd_size = batch::size;
     int simd_end = buffer_size_ - (buffer_size_ % simd_size);
     int i = 0;
@@ -173,12 +173,12 @@ namespace mopo {
     MOPO_ASSERT(inputMatchesBufferSize(0));
     MOPO_ASSERT(inputMatchesBufferSize(1));
 
-    mopo_float* dest = output()->buffer;
-    const mopo_float* source_left = input(0)->source->buffer;
-    const mopo_float* source_right = input(1)->source->buffer;
+    double* dest = output()->buffer;
+    const double* source_left = input(0)->source->buffer;
+    const double* source_right = input(1)->source->buffer;
 
     #include <xsimd/xsimd.hpp>
-    using batch = xsimd::batch<mopo_float>;
+    using batch = xsimd::batch<double>;
     constexpr std::size_t simd_size = batch::size;
     int simd_end = buffer_size_ - (buffer_size_ % simd_size);
     int i = 0;
@@ -198,13 +198,13 @@ namespace mopo {
     MOPO_ASSERT(inputMatchesBufferSize(1));
     MOPO_ASSERT(inputMatchesBufferSize(2));
 
-    mopo_float* dest = output()->buffer;
-  const mopo_float* from = input(static_cast<int>(Interpolate::Inputs::From))->source->buffer;
-  const mopo_float* to = input(static_cast<int>(Interpolate::Inputs::To))->source->buffer;
-  const mopo_float* fractional = input(static_cast<int>(Interpolate::Inputs::Fractional))->source->buffer;
+    double* dest = output()->buffer;
+  const double* from = input(static_cast<int>(Interpolate::Inputs::From))->source->buffer;
+  const double* to = input(static_cast<int>(Interpolate::Inputs::To))->source->buffer;
+  const double* fractional = input(static_cast<int>(Interpolate::Inputs::Fractional))->source->buffer;
 
     #include <xsimd/xsimd.hpp>
-    using batch = xsimd::batch<mopo_float>;
+    using batch = xsimd::batch<double>;
     constexpr std::size_t simd_size = batch::size;
     int simd_end = buffer_size_ - (buffer_size_ % simd_size);
     int i = 0;
@@ -232,7 +232,7 @@ namespace mopo {
       MOPO_ASSERT(inputMatchesBufferSize(i));
 #endif
 
-    mopo_float* dest = output()->buffer;
+    double* dest = output()->buffer;
 
     if (isControlRate()) {
       dest[0] = 0.0;
@@ -252,7 +252,7 @@ namespace mopo {
                      output()->buffer, 1,
                      output()->buffer, 1, buffer_size_);
 #else
-          const mopo_float* source = input(i)->source->buffer;
+          const double* source = input(i)->source->buffer;
 
           VECTORIZE_LOOP
           for (int s = 0; s < buffer_size_; ++s)
@@ -266,7 +266,7 @@ namespace mopo {
 
   void FrequencyToPhase::process() {
 #ifdef USE_APPLE_ACCELERATE
-    mopo_float sample_rate = sample_rate_;
+    double sample_rate = sample_rate_;
     vDSP_vsdivD(input()->source->buffer, 1, &sample_rate,
                 output()->buffer, 1, buffer_size_);
 #else
@@ -280,7 +280,7 @@ namespace mopo {
     MOPO_ASSERT(inputMatchesBufferSize());
 
 #ifdef USE_APPLE_ACCELERATE
-    mopo_float sample_rate = sample_rate_;
+    double sample_rate = sample_rate_;
     vDSP_svdivD(&sample_rate, input()->source->buffer, 1,
                 output()->buffer, 1, buffer_size_);
 #else
@@ -294,7 +294,7 @@ namespace mopo {
     MOPO_ASSERT(inputMatchesBufferSize());
 
 #ifdef USE_APPLE_ACCELERATE
-    mopo_float sample_rate = sample_rate_;
+    double sample_rate = sample_rate_;
     vDSP_vsmulD(input()->source->buffer, 1, &sample_rate,
                 output()->buffer, 1, buffer_size_);
 #else
@@ -305,8 +305,8 @@ namespace mopo {
   }
 
   void SampleAndHoldBuffer::process() {
-    mopo_float value = input()->source->buffer[0];
-    mopo_float* dest = output()->buffer;
+    double value = input()->source->buffer[0];
+    double* dest = output()->buffer;
     if (value == dest[0])
       return;
 
@@ -317,14 +317,14 @@ namespace mopo {
   }
 
   void LinearSmoothBuffer::process() {
-  mopo_float new_value = input(static_cast<int>(LinearSmoothBuffer::Inputs::Value))->source->buffer[0];
-    mopo_float* dest = output()->buffer;
+  double new_value = input(static_cast<int>(LinearSmoothBuffer::Inputs::Value))->source->buffer[0];
+    double* dest = output()->buffer;
 
     if (input(static_cast<int>(LinearSmoothBuffer::Inputs::Trigger))->source->triggered) {
       int trigger_samples = input(static_cast<int>(LinearSmoothBuffer::Inputs::Trigger))->source->trigger_offset;
       int i = 0;
 
-      mopo_float val = last_value_;
+      double val = last_value_;
       VECTORIZE_LOOP
       for (; i < trigger_samples; ++i)
         dest[i] = val;
@@ -343,8 +343,8 @@ namespace mopo {
       return;
     }
     else {
-      mopo_float inc = (new_value - last_value_) / buffer_size_;
-      mopo_float val = last_value_ + inc;
+      double inc = (new_value - last_value_) / buffer_size_;
+      double val = last_value_ + inc;
 
       VECTORIZE_LOOP
       for (int i = 0; i < buffer_size_; ++i)

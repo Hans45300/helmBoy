@@ -37,11 +37,11 @@ class ValueBridge : public AudioProcessorParameterWithID {
       public:
         virtual ~Listener() { }
         /** Synchronous callback; name is owned by the bridge and must not outlive it. */
-        virtual void parameterChanged(const std::string& name, mopo::mopo_float value) = 0;
+        virtual void parameterChanged(const std::string& name, double value) = 0;
     };
 
     ValueBridge(std::string name, mopo::Value* value,
-                const std::atomic<mopo::mopo_float>* snapshot = nullptr) :
+                const std::atomic<double>* snapshot = nullptr) :
         AudioProcessorParameterWithID(
             ParameterID(String("helmboy_") + String(name), 0), String(name)),
         name_(name), value_(value), snapshot_(snapshot), listener_(nullptr) {
@@ -58,7 +58,7 @@ class ValueBridge : public AudioProcessorParameterWithID {
     void setValue(float value) override {
       if (listener_ && !isNotifyingOnThisThread()) {
         NotificationScope scope(*this);
-        mopo::mopo_float synth_value = convertToSynthValue(value);
+        double synth_value = convertToSynthValue(value);
         listener_->parameterChanged(details_.name, synth_value);
       }
     }
@@ -113,7 +113,7 @@ class ValueBridge : public AudioProcessorParameterWithID {
         if (static_cast<double>(index) >= details_.min &&
             static_cast<double>(index) <= details_.max &&
             number.equalsIgnoreCase(String(text_lookup_[index])))
-          return convertToPluginValue(static_cast<mopo::mopo_float>(index));
+          return convertToPluginValue(static_cast<double>(index));
       }
 
       const String units(details_.display_units);
@@ -144,15 +144,15 @@ class ValueBridge : public AudioProcessorParameterWithID {
     }
 
     // Converts internal value to value from 0.0 to 1.0.
-    float convertToPluginValue(mopo::mopo_float synth_value) const {
+    float convertToPluginValue(double synth_value) const {
       return (synth_value - details_.min) / span_;
     }
 
     // Converts from value from 0.0 to 1.0 to internal synth value.
-    float convertToSynthValue(mopo::mopo_float plugin_value) const {
-      mopo::mopo_float percent = plugin_value;
+    float convertToSynthValue(double plugin_value) const {
+      double percent = plugin_value;
       if (details_.steps) {
-        mopo::mopo_float max_step = details_.steps - 1;
+        double max_step = details_.steps - 1;
         percent = floor(percent * max_step + 0.5) / max_step;
       }
 
@@ -206,6 +206,12 @@ class ValueBridge : public AudioProcessorParameterWithID {
         return mopo::strings::arp_patterns;
       if (name == "distortion_type")
         return mopo::strings::distortion_types_short;
+      if (name =="reverb_type")
+        return mopo::strings::reverb_type_short;
+      if (name =="delay_type")
+        return mopo::strings::delay_type_short;
+      if (name == "stutter_type")
+        return mopo::strings::stutter_type_short;
       if (name == "portamento_type")
         return mopo::strings::off_auto_on;
       if (name == "filter_style")
@@ -222,9 +228,9 @@ class ValueBridge : public AudioProcessorParameterWithID {
     String name_;
     mopo::ValueDetails details_;
     std::span<const std::string> text_lookup_;
-    mopo::mopo_float span_;
+    double span_;
     mopo::Value* value_;
-    const std::atomic<mopo::mopo_float>* snapshot_;
+    const std::atomic<double>* snapshot_;
     Listener* listener_;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ValueBridge)

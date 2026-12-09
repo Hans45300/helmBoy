@@ -17,7 +17,7 @@
     "sub_volume": 0.102,
     "osc_1_unison_voices": 9,
     "osc_2_unison_voices": 3,
-    "osc_1_unison_detune": 32.95,
+    "osc_1_unison_detune": 32.950000000000003,
     "osc_2_unison_detune": 8.57,
     "osc_2_transpose": 7,
     "osc_1_tune": 0.069,
@@ -31,7 +31,7 @@
     "osc_feedback_tune": -0.021,
     "osc_2_feedback_tune": 0.103,
     "sub_noise_feedback_tune": 0.052,
-    "cutoff": 67.44,
+    "cutoff": 67.439999999999998,
     "resonance": 0.14,
     "filter_on": 1,
     "filter_style": 0,
@@ -46,7 +46,7 @@
     "fil_decay": 1.4736,
     "fil_sustain": 0.1876,
     "fil_release": 1.4955,
-    "fil_env_depth": 42.95,
+    "fil_env_depth": 42.950000000000003,
     "chorus_on": 0,
     "chorus_mix": 0.6567,
     "chorus_depth": 0.7973,
@@ -154,7 +154,7 @@
       {
         "source": "amp_envelope",
         "destination": "cutoff",
-        "amount": 24.9777
+        "amount": 24.977699999999999
       },
       {
         "source": "mono_lfo_3",
@@ -207,5 +207,14 @@
         "amount": 0.1
       }
     ]
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "hermes"
+      ],
+      "comment": ""
+    }
   }
 }

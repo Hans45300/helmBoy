@@ -33,8 +33,8 @@
     "keytrack": 0.1,
     "fil_env_depth": 31,
     "fil_attack": 0.24,
-    "fil_decay": 1.8200000000000003,
-    "fil_sustain": 0.7849999999999999,
+    "fil_decay": 1.82,
+    "fil_sustain": 0.785,
     "fil_release": 1.97,
     "amp_attack": 1.15,
     "amp_decay": 2,
@@ -69,12 +69,12 @@
       {
         "source": "mod_wheel",
         "destination": "ring_modulation",
-        "amount": 0.23000000000000004
+        "amount": 0.23
       },
       {
         "source": "velocity",
         "destination": "sub_volume",
-        "amount": 0.16999999999999998
+        "amount": 0.17
       },
       {
         "source": "poly_aftertouch",
@@ -84,12 +84,12 @@
       {
         "source": "channel_aftertouch",
         "destination": "cross_modulation",
-        "amount": 0.11500000000000002
+        "amount": 0.115
       },
       {
         "source": "mono_lfo_1",
         "destination": "osc_2_tune",
-        "amount": 0.11500000000000002
+        "amount": 0.115
       }
     ],
     "poly_lfo_1_frequency": -1.9,
@@ -101,5 +101,14 @@
   "author": "HelmBoy Generated",
   "patch_name": "Chiron Distant Velvet",
   "folder_name": "Pad",
-  "synth_version": "1.1.1"
+  "synth_version": "1.1.1",
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "chiron"
+      ],
+      "comment": ""
+    }
+  }
 }

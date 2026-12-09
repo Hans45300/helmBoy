@@ -183,7 +183,7 @@ class SynthSection : public Component, public Slider::Listener,
      * @param controls Map of control name -> value
      */
     virtual void setAllValues(mopo::control_map& controls);
-    void setAllValues(const std::vector<std::pair<std::string, mopo::mopo_float>>& values);
+    void setAllValues(const std::vector<std::pair<std::string, double>>& values);
 
     /**
      * @brief Set a single parameter value by name.
@@ -191,7 +191,7 @@ class SynthSection : public Component, public Slider::Listener,
      * @param value New value
      * @param notification Notification type for value change
      */
-    virtual void setValue(const std::string& name, mopo::mopo_float value,
+    virtual void setValue(const std::string& name, double value,
                           NotificationType notification = sendNotification);
 
   protected:

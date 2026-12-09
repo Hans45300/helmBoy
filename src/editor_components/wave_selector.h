@@ -24,7 +24,7 @@
 
 /**
  * @file wave_selector.h
- * @brief Sélecteur graphique de formes d'onde pour oscillateurs et LFO.
+ * @brief Sï¿½lecteur graphique de formes d'onde pour oscillateurs et LFO.
  */
 
 #include <JuceHeader.h>
@@ -43,12 +43,12 @@ class WaveSelector : public SynthSlider {
 
     void paint(Graphics& g) override;
     void resized() override;
-    /** @brief Retourne les bounds locaux de la cellule correspondant à l'index. */
+    /** @brief Retourne les bounds locaux de la cellule correspondant ï¿½ l'index. */
     Rectangle<float> getCellBounds(int waveform_index) const;
-    /** @brief Quantifie et borne une valeur selon la règle du runtime associé. */
+    /** @brief Quantifie et borne une valeur selon la rï¿½gle du runtime associï¿½. */
     int getWaveformIndex(float value) const;
     WaveSelectorKind kind() const { return kind_; }
-    /** @brief True only for the oscillator-only Saw Möbius index. */
+    /** @brief True only for the oscillator-only Saw Mï¿½bius index. */
     bool isSawMobiusWaveform(int waveform_index) const;
 
     void mouseEvent(const MouseEvent& e);
@@ -60,6 +60,8 @@ class WaveSelector : public SynthSlider {
     float cell_width;
     float type_width;
     float type_height;
+    juce::Colour selected_color_;
+    juce::Colour unselected_color_;
     WaveSelectorKind kind_;
     void resizeSin(float x, float y, float width, float height);
     void resizeTriangle(float x, float y, float width, float height);

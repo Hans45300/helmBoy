@@ -20,7 +20,7 @@
 #pragma once
 /**
  * @file limiter.h
- * @brief Processeur limiteur stéréo avec peak tracking couplé.
+ * @brief Processeur limiteur stï¿½rï¿½o avec peak tracking couplï¿½.
  */
 #ifndef LIMITER_H
 #define LIMITER_H
@@ -31,36 +31,36 @@
 namespace mopo {
 
   /**
-   * @brief Processeur de limitation stéréo léger et transparent.
+   * @brief Processeur de limitation stï¿½rï¿½o lï¿½ger et transparent.
    *
-    * Peak tracking couplé (max des deux canaux), plafond réglable et relâchement
-    * progressif du gain. Aucun délai de lookahead n'est ajouté.
+    * Peak tracking couplï¿½ (max des deux canaux), plafond rï¿½glable et relï¿½chement
+    * progressif du gain. Aucun dï¿½lai de lookahead n'est ajoutï¿½.
    */
   class Limiter : public Processor {
     public:
       /**
-       * @brief Énumération des entrées du Limiter.
+       * @brief ï¿½numï¿½ration des entrï¿½es du Limiter.
        */
       enum class Inputs {
         AudioLeft,   ///< Canal audio gauche
         AudioRight,  ///< Canal audio droit
         On,          ///< Switch on/off (seuil 0.5)
         Ceiling,     ///< Plafond de sortie en dBFS
-        Release,     ///< Temps de relâchement en millisecondes
+        Release,     ///< Temps de relï¿½chement en millisecondes
         NumInputs
       };
 
       /**
-       * @brief Énumération des sorties du Limiter.
+       * @brief ï¿½numï¿½ration des sorties du Limiter.
        */
       enum class Outputs {
-        OutputLeft,  ///< Canal audio gauche limité
-        OutputRight, ///< Canal audio droit limité
+        OutputLeft,  ///< Canal audio gauche limitï¿½
+        OutputRight, ///< Canal audio droit limitï¿½
         NumOutputs
       };
 
       /**
-       * @brief Constructeur par défaut.
+       * @brief Constructeur par dï¿½faut.
        */
       Limiter();
 
@@ -77,15 +77,15 @@ namespace mopo {
       }
 
       /**
-       * @brief Applique la limitation stéréo couplée sur le bloc courant.
+       * @brief Applique la limitation stï¿½rï¿½o couplï¿½e sur le bloc courant.
        */
       virtual void process() override;
   /** Reset peak tracking and gain state at an audio-block boundary. */
   void resetState() override { peak_ = 0.0; current_gain_ = 1.0; }
 
     protected:
-      mopo_float peak_;              ///< Valeur du peak couplé (max(|L|, |R|))
-      mopo_float current_gain_;      ///< Gain lié partagé entre les deux canaux
+      double peak_;              ///< Valeur du peak couplï¿½ (max(|L|, |R|))
+      double current_gain_;      ///< Gain liï¿½ partagï¿½ entre les deux canaux
   };
 
 } // namespace mopo

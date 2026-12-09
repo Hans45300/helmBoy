@@ -27,7 +27,7 @@
     "chorus_rate": 0.8,
     "chorus_stereo_width": 1,
     "cross_modulation": 0.0,
-    "cutoff": 92.05882352941177,
+    "cutoff": 92.058823529411768,
     "delay_dry_wet": 0.5,
     "delay_feedback": 0.4,
     "delay_frequency": 2.0,
@@ -360,5 +360,14 @@
     "unison_2_harmonize": 0.0,
     "velocity_track": 0.0,
     "volume": 0.7071068
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "bells"
+      ],
+      "comment": ""
+    }
   }
 }

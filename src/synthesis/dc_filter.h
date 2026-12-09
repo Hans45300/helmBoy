@@ -52,9 +52,9 @@ namespace mopo {
         coefficient_ = 1.0 - COEFFICIENT_TO_SR_CONSTANT / getSampleRate();
       }
 
-      void tick(int i, mopo_float* dest, const mopo_float* source) {
-        mopo_float audio = source[i];
-        mopo_float out = audio - past_in_ + coefficient_ * past_out_;
+      void tick(int i, double* dest, const double* source) {
+        double audio = source[i];
+        double out = audio - past_in_ + coefficient_ * past_out_;
         past_in_ = audio;
         past_out_ = out;
         dest[i] = out;
@@ -64,11 +64,11 @@ namespace mopo {
       void reset();
 
       // Current biquad coefficients.
-      mopo_float coefficient_;
+      double coefficient_;
 
       // Past input and output values.
-      mopo_float past_in_;
-      mopo_float past_out_;
+      double past_in_;
+      double past_out_;
   };
 } // namespace mopo
 

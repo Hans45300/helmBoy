@@ -32,7 +32,7 @@
     "osc_feedback_tune": 0.053,
     "osc_2_feedback_tune": -0.043,
     "sub_noise_feedback_tune": -0.025,
-    "cutoff": 70.68,
+    "cutoff": 70.680000000000007,
     "resonance": 0.6465,
     "filter_on": 1,
     "filter_style": 0,
@@ -47,7 +47,7 @@
     "fil_decay": 1.1793,
     "fil_sustain": 0.1224,
     "fil_release": 0.9862,
-    "fil_env_depth": 42.53,
+    "fil_env_depth": 42.530000000000001,
     "chorus_on": 1,
     "chorus_mix": 0.4354,
     "chorus_depth": 0.7072,
@@ -62,7 +62,7 @@
     "delay_sync": 2,
     "delay_tempo": 5,
     "delay_ping_pong": 0,
-    "delay_lp_cutoff": 10.816,
+    "delay_lp_cutoff": 10.816000000000001,
     "reverb_on": 1,
     "reverb_dry_wet": 0.3183,
     "reverb_feedback": 0.9089,
@@ -71,7 +71,7 @@
     "reverb_freeze_mode": 0,
     "distortion_on": 1,
     "distortion_type": 3,
-    "distortion_drive": 8.96,
+    "distortion_drive": 8.960000000000001,
     "distortion_mix": 0.5376,
     "polyphony": 1,
     "legato": 0,
@@ -140,5 +140,14 @@
         "amount": -0.0585
       }
     ]
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "hera"
+      ],
+      "comment": ""
+    }
   }
 }

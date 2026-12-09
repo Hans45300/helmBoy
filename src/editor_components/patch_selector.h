@@ -89,55 +89,71 @@
  * @see SynthSection
  * @see LoadSave
  */
-class PatchSelector : public SynthSection, public PatchBrowser::PatchSelectedListener {
+class PatchSelector : public SynthSection, public PatchBrowser::PatchSelectedListener,
+                      private Timer, private ChangeListener {
   public:
     PatchSelector();
     ~PatchSelector();
 
-    void paint(Graphics& g) override;
-    void paintBackground(Graphics& g) override;
-    void resized() override;
-    void mouseUp(const MouseEvent& event) override;
-    void buttonClicked(Button* buttonThatWasClicked) override;
+    void buttonClicked(Button *buttonThatWasClicked) override;
+    void ensureBrowseButtonIsBrowse();
+    int getBrowseHeight();
+    void initPatch(bool discard_metadata = false);
+    void mouseUp(const MouseEvent &event) override;
     void newPatchSelected(File patch) override;
-    void setModified(bool modified);
-      void setUndoRedoAvailability(bool can_undo, bool can_redo);
-    void setSaveSection(SaveSection* save_section) { save_section_ = save_section; }
-    void setBrowser(PatchBrowser* browser) {
+    void paint(Graphics &g) override;
+    void paintBackground(Graphics& g) override;
+    /** Synchronize file-dependent UI immediately after a preset/state refresh. */
+    void refreshPresetState();
+    void resized() override;
+    void setBrowser(PatchBrowser *browser)
+    {
       browser_ = browser;
       browser_->setListener(this);
     }
-    int getBrowseHeight();
-
-    void initPatch();
+    void setModified(bool modified);
+    void setSaveSection(SaveSection *save_section) { save_section_ = save_section; }
+    void setUndoRedoAvailability(bool can_undo, bool can_redo);
     /** Ensure the browse button shows "BROWSE" (used when browser hides). */
-    void ensureBrowseButtonIsBrowse();
     void switchABState();
 
   private:
-    void loadFromFile(File& patch);
+    void changeListenerCallback(ChangeBroadcaster *) override;
+    void confirmSaveCurrentPatch();
+    void editComments();
     void ensureABSnapshots();
+    void loadFromFile(File &patch);
+    void saveCurrentPatchAfterConfirmation(const File &target);
+    void showSaveAs();
+    void timerCallback() override;
     void updateABButtonState();
     void updateBrowseButtonState();
-    void showSaveAs();
-    void confirmSaveCurrentPatch();
-    void saveCurrentPatchAfterConfirmation(const File& target);
+    void updateFavoriteButton();
 
     String folder_text_;
     String patch_text_;
 
-    std::unique_ptr<TextButton> prev_patch_;
-    std::unique_ptr<TextButton> next_patch_;
-    std::unique_ptr<TextButton> init_;
+    std::unique_ptr<AlertWindow> comment_dialog_;
+
     std::unique_ptr<TextButton> ab_comparison_;
+    std::unique_ptr<TextButton> browse_;
+    std::unique_ptr<TextButton> comments_;
+    std::unique_ptr<TextButton> export_;
+    std::unique_ptr<TextButton> favorite_;
+    std::unique_ptr<TextButton> init_;
+    std::unique_ptr<TextButton> next_patch_;
+    std::unique_ptr<TextButton> prev_patch_;
+    std::unique_ptr<TextButton> redo_;
     std::unique_ptr<TextButton> save_;
     std::unique_ptr<TextButton> save_as_;
-    std::unique_ptr<TextButton> export_;
-    std::unique_ptr<TextButton> browse_;
     std::unique_ptr<TextButton> undo_;
-    std::unique_ptr<TextButton> redo_;
-  PatchBrowser* browser_;
-  bool browse_mode_ = false;
+
+    std::unique_ptr<TextEditor> comment_editor_;
+
+    File favorite_file_;
+    uint64_t preset_revision_ = 0;
+    PatchBrowser* browser_;
+    bool browse_mode_ = false;
     SaveSection* save_section_;
     bool modified_;
     SynthGuiStateSnapshot state_a_;
@@ -145,7 +161,7 @@ class PatchSelector : public SynthSection, public PatchBrowser::PatchSelectedLis
     bool ab_snapshots_initialized_ = false;
     bool active_state_b_ = false;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PatchSelector)
+  JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PatchSelector)
 };
 
 #endif // PATCH_SELECTOR_H

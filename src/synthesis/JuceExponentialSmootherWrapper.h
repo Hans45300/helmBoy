@@ -67,7 +67,7 @@ class JuceExponentialSmootherWrapper : public Processor {
      * @brief Construct with optional initial value.
      * @param start_value Initial smoothed value (default 0.0)
      */
-    explicit JuceExponentialSmootherWrapper(mopo_float start_value = 0.0)
+    explicit JuceExponentialSmootherWrapper(double start_value = 0.0)
         : Processor(static_cast<int>(Inputs::NumInputs), 1, true),
           last_value_(start_value) {
       // Processor constructor sets up input/output buffers in mopo style
@@ -93,11 +93,11 @@ class JuceExponentialSmootherWrapper : public Processor {
       MOPO_ASSERT(inputMatchesBufferSize(static_cast<int>(Inputs::Target)));
 
       // Get target and half-life from input buffers
-      mopo_float target = input(static_cast<int>(Inputs::Target))->at(0);
-      mopo_float half_life = input(static_cast<int>(Inputs::HalfLife))->at(0);
+      double target = input(static_cast<int>(Inputs::Target))->at(0);
+      double half_life = input(static_cast<int>(Inputs::HalfLife))->at(0);
 
       // Compute decay coefficient: 0.5^(1.0 / (half_life * sample_rate))
-      mopo_float decay = 0.0;
+      double decay = 0.0;
       if (half_life > 0.0) {
         decay = std::pow(0.5, 1.0 / (half_life * sample_rate_));
       }
@@ -112,12 +112,12 @@ class JuceExponentialSmootherWrapper : public Processor {
      * @brief Get current smoothed value without advancing state.
      * @return Current last_value_
      */
-    [[nodiscard]] mopo_float get() const noexcept {
+    [[nodiscard]] double get() const noexcept {
       return last_value_;
     }
 
   private:
-    mopo_float last_value_;  ///< Current smoothed state value
+    double last_value_;  ///< Current smoothed state value
 };
 
 }  // namespace mopo

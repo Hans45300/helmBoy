@@ -26,24 +26,29 @@
 
 /**
  * @file midi_keyboard.h
- * @brief Composant clavier MIDI utilisé dans l'interface.
+ * @brief Composant clavier MIDI utilisÃ© dans l'interface.
  */
 
 class MidiKeyboard : public MidiKeyboardComponent {
   public:
-    /** @brief Constructeur. @param state Référence à l'état MIDI.
+    /** @brief Constructeur. @param state RÃ©fÃ©rence Ã  l'Ã©tat MIDI.
      *  @param orientation Orientation du clavier (horizontal/vertical).
      */
     MidiKeyboard(MidiKeyboardState& state, Orientation orientation);
 
+    virtual void drawWhiteNote(int midiNoteNumber, Graphics& g,
+                               Rectangle<float> area,
+                               bool isDown, bool isOver,
+                               Colour lineColour, Colour textColour) override;
+
     /**
      * @brief Dessine une touche noire du clavier.
-     * @param midiNoteNumber Numéro MIDI de la touche.
+     * @param midiNoteNumber NumÃ©ro MIDI de la touche.
      * @param g Contexte graphique.
-     * @param area Zone à dessiner.
-     * @param isDown Indique si la touche est enfoncée.
+     * @param area Zone Ã  dessiner.
+     * @param isDown Indique si la touche est enfoncÃ©e.
      * @param isOver Indique si la souris est au-dessus.
-     * @param noteFillColour Couleur de remplissage demandée.
+     * @param noteFillColour Couleur de remplissage demandÃ©e.
      */
     virtual void drawBlackNote(int midiNoteNumber, Graphics& g,
                                Rectangle<float> area,
@@ -54,4 +59,4 @@ class MidiKeyboard : public MidiKeyboardComponent {
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MidiKeyboard)
 };
 
-#endif // MODULATION_BUTTON_H
+#endif // MIDI_KEYBOARD_H

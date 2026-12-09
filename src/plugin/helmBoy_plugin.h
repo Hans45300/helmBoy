@@ -52,7 +52,8 @@ class ValueBridge;
  * @see HelmBoyEngine
  * @see HelmEditor
  */
-class HelmPlugin : public SynthBase, public AudioProcessor, public ValueBridge::Listener {
+class HelmPlugin : public SynthBase, public AudioProcessor, public ValueBridge::Listener,
+                   private ChangeListener {
   public:
     /**
      * @brief Constructs a new HelmPlugin instance
@@ -93,7 +94,7 @@ class HelmPlugin : public SynthBase, public AudioProcessor, public ValueBridge::
      * @param name Parameter name
      * @param value New parameter value
      */
-    void setValueNotifyHost(std::string_view name, mopo::mopo_float value) override;
+    void setValueNotifyHost(std::string_view name, double value) override;
 
     /**
      * @brief Gets the critical section for thread-safe parameter access
@@ -236,16 +237,20 @@ class HelmPlugin : public SynthBase, public AudioProcessor, public ValueBridge::
     void setStateInformation(const void* data, int size_in_bytes) override;
 
     // ValueBridge::Listener
-    void parameterChanged(const std::string& name, mopo::mopo_float value) override;
+    void parameterChanged(const std::string& name, double value) override;
 
     void loadPatches();
+    void changeListenerCallback(ChangeBroadcaster*) override;
+    void notifyPresetMetadataChanged() override {
+      updateHostDisplay(ChangeDetails().withNonParameterStateChanged(true));
+    }
 
   protected:
     bool isBusesLayoutSupported(const BusesLayout &layouts) const override;
 
   private:
     double estimateTailLengthSeconds() const;
-    std::array<const std::atomic<mopo::mopo_float>*, helmboy::TailLength::Count> tail_controls_ {};
+    std::array<const std::atomic<double>*, helmboy::TailLength::Count> tail_controls_ {};
     std::array<double, helmboy::TailLength::Count> tail_defaults_ {};
     std::atomic<double> tail_sample_rate_ { 44100.0 };
     std::atomic<double> retained_tail_seconds_ { 0.0 };

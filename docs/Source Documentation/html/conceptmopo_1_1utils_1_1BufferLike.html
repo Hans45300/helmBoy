@@ -105,7 +105,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <p><code>#include &lt;<a class="el" href="utils_8h_source.html">utils.h</a>&gt;</code></p>
 <h2 id="header-conceptdef" class="groupheader">Concept definition</h2>
 <div class="fragment"><div class="line">    <span class="keyword">template</span>&lt;<span class="keyword">typename</span> T&gt;</div>
-<div class="line">    <span class="keyword">concept </span><a class="code hl_concept" href="conceptmopo_1_1utils_1_1BufferLike.html">BufferLike</a> = <span class="keyword">requires</span>(T buf, <span class="keywordtype">size_t</span> i) { { buf.size() } -&gt; std::convertible_to&lt;size_t&gt;; { buf[i] } -&gt; std::convertible_to&lt;mopo_float&gt;; }</div>
+<div class="line">    <span class="keyword">concept </span><a class="code hl_concept" href="conceptmopo_1_1utils_1_1BufferLike.html">BufferLike</a> = <span class="keyword">requires</span>(T buf, <span class="keywordtype">size_t</span> i) { { buf.size() } -&gt; std::convertible_to&lt;size_t&gt;; { buf[i] } -&gt; std::convertible_to&lt;double&gt;; }</div>
 <div class="ttc" id="aconceptmopo_1_1utils_1_1BufferLike_html"><div class="ttname"><a href="conceptmopo_1_1utils_1_1BufferLike.html">mopo::utils::BufferLike</a></div><div class="ttdef"><b>Definition</b> <a href="utils_8h_source.html#l00058">utils.h:58</a></div></div>
 </div><!-- fragment --><a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">

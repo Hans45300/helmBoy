@@ -50,7 +50,7 @@ namespace mopo {
     int i = 0;
     // Gestion du reset : reste en scalaire pour la justesse
     if (input(static_cast<int>(Inputs::Reset))->source->triggered &&
-        input(static_cast<int>(Inputs::Reset))->source->trigger_value == static_cast<mopo_float>(kVoiceReset)) {
+        input(static_cast<int>(Inputs::Reset))->source->trigger_value == static_cast<double>(kVoiceReset)) {
       int trigger_offset = input(static_cast<int>(Inputs::Reset))->source->trigger_offset;
       for (; i < trigger_offset; ++i)
         tick(i);
@@ -58,7 +58,7 @@ namespace mopo {
     }
 
     // SIMD : traitement par paquets
-    using batch = xsimd::batch<mopo_float>;
+    using batch = xsimd::batch<double>;
     constexpr std::size_t simd_size = batch::size;
     int simd_end = buffer_size_ - (buffer_size_ % simd_size);
 
@@ -77,11 +77,11 @@ namespace mopo {
       offset += freq / sample_rate;
       // Pour la justesse, on ne vectorise pas mod() ni blwave (trop de d�pendances lookup)
       // On stocke les offsets interm�diaires, puis on boucle scalairement pour la g�n�ration
-      alignas(alignof(batch)) mopo_float offset_arr[simd_size];
+      alignas(alignof(batch)) double offset_arr[simd_size];
       offset.store_unaligned(offset_arr);
       for (std::size_t j = 0; j < simd_size; ++j) {
         offset_ = offset_arr[j];
-        mopo_float integral;
+        double integral;
         offset_ = utils::mod(offset_, &integral);
         out_phase[i + j] = offset_;
         out_audio[i + j] = Wave::blwave(waveform_, offset_ + phase.get(j), freq.get(j));

@@ -23,7 +23,7 @@ namespace helmboy {
       static constexpr std::size_t kInitialCapacity = 4096;
       static_assert(std::atomic<std::uint64_t>::is_always_lock_free);
       static_assert(std::atomic<std::uint32_t>::is_always_lock_free);
-      static_assert(std::atomic<mopo::mopo_float>::is_always_lock_free);
+      static_assert(std::atomic<double>::is_always_lock_free);
       static_assert(std::atomic<bool>::is_always_lock_free);
 
       struct Slot {
@@ -35,7 +35,7 @@ namespace helmboy {
 
       struct Change {
         Slot* slot = nullptr;
-        mopo::mopo_float value = 0.0;
+        double value = 0.0;
         std::uint32_t sequence = 0;
       };
 
@@ -48,7 +48,7 @@ namespace helmboy {
       }
 
       /** Non-audio UI path: preserve native value precision and allocating enqueue. */
-      bool enqueue(Slot& slot, mopo::mopo_float value) {
+      bool enqueue(Slot& slot, double value) {
         return queue_.enqueue(Change { &slot, value, nextSequence(slot) });
       }
 

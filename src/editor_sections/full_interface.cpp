@@ -159,7 +159,7 @@ void FullInterface::resized() {
   delete_section_->setSizeRatio(ratio);
   patch_browser_->setSizeRatio(ratio);
   about_section_->setSizeRatio(ratio);
-  int padding = 8 * ratio;
+  int padding = 2 * ratio;
   int top_height = TOP_HEIGHT * ratio;
 
   int section_one_width = 320 * ratio;
@@ -179,6 +179,8 @@ void FullInterface::resized() {
   int logo_width = top_height + 2 * logo_padding;
 
   int patch_selector_width = section_one_width - logo_width - padding;
+
+  // Première ligne (logo, patch selector, volume, oscilloscope, limiter, BPM, arp)
 
   logo_graphics_->setBounds(left + padding + logo_padding, padding, top_height, top_height);
   patch_selector_->setBounds(logo_graphics_->getRight() + padding + logo_padding, padding,
@@ -220,7 +222,9 @@ void FullInterface::resized() {
                             arp_section_->getRight() - synthesis_interface_->getX() - padding,
                             synthesis_interface_->getHeight() - padding);
 
+// Section principale (oscillateurs, sub/noise, filtre, effets, enveloppes, step sequencer, clavier)
   SynthSection::resized();
+// Section de modulation (Mono et poly LFO, modulations clavier)
   modulation_manager_->setBounds(getBounds());
 
   checkBackground();
@@ -229,10 +233,6 @@ void FullInterface::resized() {
 
 void FullInterface::moved() {
   checkBackground();
-}
-
-void FullInterface::setOutputMemory(const float* output_memory) {
-  oscilloscope_->setOutputMemory(output_memory);
 }
 
 void FullInterface::setOutputMemorySource(SynthBase* synth) {
@@ -319,4 +319,5 @@ void FullInterface::checkBackground() {
 void FullInterface::notifyFresh() {
   global_tool_tip_->setVisible(false);
   patch_selector_->setModified(false);
+  patch_selector_->refreshPresetState();
 }

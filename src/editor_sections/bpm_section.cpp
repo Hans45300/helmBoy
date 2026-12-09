@@ -53,17 +53,35 @@ void BpmSection::paintBackground(Graphics& g) {
   float title_width = getTitleWidth();
   float shadow_left = title_width - size_ratio_ * SHADOW_WIDTH;
 
-  g.setGradientFill(ColourGradient(Colour(Colors::Color_22000000), shadow_left, 0.0f,
-                                   Colour(Colors::Color_66000000), title_width, 0.0f,
-                                   false));
+  // 1. Éclairage vertical global (cohérent avec le haut/bas des autres sections)
+  g.setGradientFill(ColourGradient::vertical(
+      Colour(0x28000000), 0.0f,
+      Colour(0x58000000), static_cast<float>(getHeight())));
   g.fillRoundedRectangle(0, 0, title_width, getHeight(), 1.0f);
 
+  // 2. Ombre portée interne sur le bord droit (séparation avec les contrôles)
+  g.setGradientFill(ColourGradient::horizontal(
+      Colour(0x00000000), shadow_left,
+      Colour(0x66000000), title_width));
+  g.fillRoundedRectangle(0, 0, title_width, getHeight(), 1.0f);
+  
   g.setColour(Colors::control_label_text);
   g.setFont(Fonts::instance()->proportional_regular().withPointHeight(size_ratio_ * 10.0f));
 
   g.saveState();
   g.addTransform(AffineTransform::rotation(-static_cast<float>(mopo::PI) / 2.0f, 0, 0));
-  g.setColour(Colors::tab_heading_text);
+
+  // Dans ce repère tourné de -90° :
+  // x = 0 correspond au haut du composant à l'écran, et x = -getHeight() au bas.
+  const float text_width_approx = size_ratio_ * 30.0f;
+  const float screen_top = -getHeight() * 0.5f + text_width_approx * 0.5f;
+  const float screen_bottom = -getHeight() * 0.5f - text_width_approx * 0.5f;
+
+  Colour base_title_colour = Colors::tab_heading_text;
+  g.setGradientFill(ColourGradient::horizontal(
+      base_title_colour.darker(0.25f), screen_bottom,
+      base_title_colour.brighter(0.25f), screen_top));
+
   g.setFont(Fonts::instance()->proportional_light().withPointHeight(size_ratio_ * 13.40f));
   g.drawText(TRANS("BPM"), -getHeight(), 0, getHeight(), title_width,
              Justification::centred, false);

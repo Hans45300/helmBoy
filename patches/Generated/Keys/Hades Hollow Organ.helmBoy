@@ -46,5 +46,14 @@
   "author": "HelmBoy Generated",
   "patch_name": "Hades Hollow Organ",
   "folder_name": "Keys",
-  "synth_version": "1.1.1"
+  "synth_version": "1.1.1",
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "hades"
+      ],
+      "comment": ""
+    }
+  }
 }

@@ -24,7 +24,7 @@
 
 /**
  * @file graphical_envelope.h
- * @brief Widget graphique pour édition visuelle d'enveloppe ADSR.
+ * @brief Widget graphique pour ï¿½dition visuelle d'enveloppe ADSR.
  */
 
 #include <JuceHeader.h>
@@ -33,6 +33,7 @@
 #include <memory>
 #include "helmBoy_common.h"
 #include "synth_slider.h"
+#include "atomic_shared_ptr.h"
 
 class SynthBase;
 
@@ -43,9 +44,9 @@ class GraphicalEnvelope : public Component, public Timer, public SynthSlider::Sl
 
     void timerCallback() override;
 
-    /** @brief Réinitialise la ligne d'enveloppe affichée. */
+    /** @brief Rï¿½initialise la ligne d'enveloppe affichï¿½e. */
     void resetEnvelopeLine();
-    /** @brief Callback sur changement de slider lié. */
+    /** @brief Callback sur changement de slider liï¿½. */
     void guiChanged(SynthSlider* slider) override;
 
     void setDelaySlider(SynthSlider* delay_slider);
@@ -115,7 +116,7 @@ class GraphicalEnvelope : public Component, public Timer, public SynthSlider::Sl
     SynthBase* synth_ = nullptr;
     std::array<int, 3> telemetry_indices_ { -1, -1, -1 };
     std::array<float, 3> telemetry_values_ { 0.0f, 0.0f, 0.0f };
-    std::atomic<std::shared_ptr<const GeometrySnapshot>> geometry_snapshot_;
+    helmboy::AtomicSharedPtr<const GeometrySnapshot> geometry_snapshot_;
 
     SynthSlider* delay_slider_ = nullptr;
     SynthSlider* attack_slider_;

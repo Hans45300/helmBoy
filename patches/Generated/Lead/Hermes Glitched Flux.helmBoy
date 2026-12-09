@@ -31,7 +31,7 @@
     "osc_feedback_tune": 0.041,
     "osc_2_feedback_tune": 0.002,
     "sub_noise_feedback_tune": 0.033,
-    "cutoff": 77.8,
+    "cutoff": 77.799999999999997,
     "resonance": 0.4629,
     "filter_on": 1,
     "filter_style": 1,
@@ -51,7 +51,7 @@
     "chorus_mix": 0.4183,
     "chorus_depth": 0.1561,
     "chorus_rate": 0.363,
-    "chorus_delay": 25.05,
+    "chorus_delay": 25.050000000000001,
     "chorus_feedback": -0.2148,
     "chorus_stereo_width": 0.6016,
     "delay_on": 1,
@@ -197,5 +197,14 @@
         "amount": 9
       }
     ]
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "hermes"
+      ],
+      "comment": ""
+    }
   }
 }

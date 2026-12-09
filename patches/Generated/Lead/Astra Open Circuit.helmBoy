@@ -33,7 +33,7 @@
     "fil_env_depth": 63,
     "fil_attack": 0.005,
     "fil_decay": 0.51,
-    "fil_sustain": 0.41000000000000003,
+    "fil_sustain": 0.41,
     "fil_release": 0.38,
     "amp_attack": 0.004,
     "amp_decay": 0.51,
@@ -68,7 +68,7 @@
       {
         "source": "mod_wheel",
         "destination": "cross_modulation",
-        "amount": 0.08499999999999999
+        "amount": 0.085
       },
       {
         "source": "velocity",
@@ -96,5 +96,14 @@
   "author": "HelmBoy Generated",
   "patch_name": "Astra Open Circuit",
   "folder_name": "Lead",
-  "synth_version": "1.1.1"
+  "synth_version": "1.1.1",
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "astra"
+      ],
+      "comment": ""
+    }
+  }
 }

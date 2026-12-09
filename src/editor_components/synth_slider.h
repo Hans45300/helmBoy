@@ -149,6 +149,12 @@ class SynthSlider : public Slider {
 
     void notifyGuis();
     void handlePopupResult(int result);
+    /**
+     * @brief Open this slider's validated numeric value-entry dialog.
+     * @param display_name Optional name displayed in the dialog.
+     * @param owner Optional visible component that owns the dialog.
+     */
+    void showDirectValueEntry(String display_name = {}, Component* owner = nullptr);
     /** @brief Disconnect one modulation route by source identifier. */
     void disconnectModulationFromSource(const std::string& source);
     /** @brief Disconnect every modulation route targeting this slider. */

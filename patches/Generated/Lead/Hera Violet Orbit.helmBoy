@@ -32,7 +32,7 @@
     "osc_feedback_tune": 0.032,
     "osc_2_feedback_tune": 0.08,
     "sub_noise_feedback_tune": 0.041,
-    "cutoff": 104.55,
+    "cutoff": 104.549999999999997,
     "resonance": 0.5368,
     "filter_on": 1,
     "filter_style": 0,
@@ -47,7 +47,7 @@
     "fil_decay": 0.1763,
     "fil_sustain": 0.2397,
     "fil_release": 0.1912,
-    "fil_env_depth": 49.2,
+    "fil_env_depth": 49.200000000000003,
     "chorus_on": 1,
     "chorus_mix": 0.299,
     "chorus_depth": 0.5986,
@@ -130,5 +130,14 @@
         "amount": 0.0385
       }
     ]
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "hera"
+      ],
+      "comment": ""
+    }
   }
 }

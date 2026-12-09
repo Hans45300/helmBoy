@@ -32,8 +32,8 @@
     "keytrack": 0.12,
     "fil_env_depth": 26,
     "fil_attack": 0.25,
-    "fil_decay": 1.5499999999999998,
-    "fil_sustain": 0.6499999999999999,
+    "fil_decay": 1.55,
+    "fil_sustain": 0.65,
     "fil_release": 1.7,
     "amp_attack": 0.84,
     "amp_decay": 1.65,
@@ -99,5 +99,14 @@
   "author": "HelmBoy Generated",
   "patch_name": "Astra Afterglow Choir",
   "folder_name": "Pad",
-  "synth_version": "1.1.1"
+  "synth_version": "1.1.1",
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "astra"
+      ],
+      "comment": ""
+    }
+  }
 }

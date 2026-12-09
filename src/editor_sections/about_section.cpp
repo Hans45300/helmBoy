@@ -136,10 +136,16 @@ void AboutSection::paint(Graphics& g) {
   logo_graphics.paint(g);
 
   g.setFont(Fonts::instance()->proportional_regular().withPointHeight(32.0));
-  g.setColour(Colour(Colors::Color_ff2196f3));
-  g.drawText(TRANS("HELMBOY"),
-             0.0f, 0.0f,
-             info_rect.getWidth() - 2 * PADDING_X, 32.0f, Justification::centredTop);
+  // 1. Définir la zone de dessin du texte calée sur la hauteur des majuscules
+  auto font = g.getCurrentFont();
+  float textHeight = font.getAscent();
+  juce::Rectangle<float> textBounds(0.0f, 0.0f, info_rect.getWidth() - 2.0f * PADDING_X, textHeight);
+
+  // 2. Appliquer le dégradé directement sur g (pas besoin de g.setGradientFill ensuite)
+  Colors::setGradient(g, Colors::vibrantAudioGradient, textBounds, true);
+
+  // 3. Dessiner le texte
+  g.drawText(TRANS("HELMBOY"), textBounds, juce::Justification::centredTop);
 
   g.setFont(Fonts::instance()->proportional_light().withPointHeight(12.0));
   g.setColour(Colour(Colors::Color_ff666666));

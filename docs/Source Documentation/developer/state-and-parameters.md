@@ -41,6 +41,120 @@ contextes appelants, mais cela ne signifie pas que toute l�interface de
 
 ## Format des patches
 
+### LFO Bend and Fold
+
+The six mono and two poly LFOs add `*_bend` (-1..1, default 0),
+`*_fold_amount` (0..1, default 0), and `*_fold_threshold` (0.05..1,
+default 1). These 24 definitions and host bridges are appended; existing
+host parameter IDs, registration order, ranges and normalization are unchanged.
+The existing named-control serialization includes these values and modulation
+routes. `LoadSave::prepareState` supplies neutral defaults for absent fields;
+no schema migration or factory-preset rewrite is required.
+
+`HelmBoyEngine` creates mono modulation destinations and `HelmBoyVoiceHandler`
+creates mono-plus-poly destinations through `HelmBoyModule`. At each control-rate
+evaluation, `HelmBoyLfo` sanitizes the summed shaping targets using
+`OscillatorShaper::setTargets` and evaluates them immediately, like its existing
+Phase and Stretch controls. This is not the audio oscillators' per-sample
+5 ms shaping smoother.
+
+Phase offset and Stretch precede Bend; Fold precedes the existing Amplitude
+multiplier. Periodic LFOs retain their mathematical `Wave::wave` evaluation.
+The shared `FixedPointWaveLookup::preprocessBendSegments` algorithm prepares
+separate segment metadata from these mathematical shapes during static table
+initialization, not during audio processing. `OscillatorShaper::Frame::bend`
+curves progress within each monotonic segment with exponent `4^-bend`, keeping
+plateaus and extrema in place. Random waveforms use the same curvature between
+their existing interpolation endpoints; S&H retains its held portion and random
+cycle advancement is unchanged. Neutral Bend returns the original value exactly.
+
+Fold reuses `OscillatorShaper::Frame::fold`, including its progressive bypass
+mix, drive, bias and threshold reflection. It deliberately does not use the
+audio oscillators' 7 Hz DC blocker, which would remove slow modulation.
+No phase-source, retrigger, PRNG, or voice-lifecycle behavior is changed.
+The added block-rate shaping uses fixed-size state and arithmetic without
+allocation, locks, filesystem operations or GUI access.
+
+`LfoSection` reuses `OscillatorShapeControls` for the five-knob row.
+`WaveViewer` calls the shared `HelmBoyLfo::evaluateWaveform` evaluator for base
+and effective-target previews, including the existing random-point telemetry.
+Its LFO timer remains at 30 Hz; shaped paths use 2048 points and are rebuilt
+only when controls or telemetry change. No DC mean is subtracted.
+
+Focused regressions are in `HelmBoyLfoWaveformTests` (neutral/invalid controls,
+periodic and random shaping, stationary Fold and block-partition endpoints)
+and `HelmBoyPresetLibraryTests` (missing-field defaults, values and mono/poly
+modulation-route save/load). They have not been executed for this change.
+Owner validation must cover those suites, existing oscillator shaping tests,
+plugin parameter order/automation recall, preset and bank round trips, HiDPI
+layout, and listening/runtime checks in standalone and the affected hosts
+on GCC, Apple Clang/Clang and MSVC builds.
+
+### Oscillator Bend and Fold
+
+Les paramètres `osc_1_bend`, `osc_2_bend` et `sub_bend` ont une plage de
+`-1..1` et un défaut de `0`. Les paramètres `*_fold_amount` vont de `0..1`
+(défaut `0`), tandis que les paramètres `*_fold_threshold` vont de `0.05..1`
+(défaut `1`). Ils sont enregistrés comme destinations de modulation mono et
+poly et sont inclus dans la sauvegarde des contrôles et des routes. OSC1, OSC2
+et SUB exposent ces contrôles, ainsi que Phase et Stretch, sous leur
+visualiseur. Les commandes utilisent les identifiants existants; les
+paramètres hôte restent après les paramètres hôte déjà publiés.
+
+Après le décalage et l'étirement de phase, Bend agit sur le cycle entier : chaque
+partie montante ou descendante suit `début + écart * pow(progression, 4^-bend)`.
+Les parties sont délimitées par chaque changement de direction, aussi petit
+soit-il, de la forme idéale de l'onde (sans ondulation de Gibbs) ; un plateau
+appartient à la partie qui le contient. La forme idéale est la ligne 0 des
+tables, sauf pour les formes en escalier et Saw Mobius, dont la ligne 0 est une
+somme de Fourier : on utilise alors l'escalier exact et `Wave::sawMobius`. Une
+tolérance de `1e-9` fois l'amplitude absorbe seulement le bruit d'arrondi.
+Parties, écarts et progression aux deux bornes de chaque intervalle de table
+sont calculés une seule fois à la construction des tables ; la progression est
+interpolée linéairement, donc les plateaux restent plats et les ondulations ne
+sont pas amplifiées par la pente infinie de `pow` près de zéro. Le même
+décalage est ajouté à toutes les tables band-limitées, ce qui garde le signal
+continu aux jonctions, où la progression vaut exactement 0 ou 1. Les extrema et
+plateaux restent en place. À zéro, la lecture linéaire existante est utilisée.
+Le Fold applique à chaque composante d'unisson (ou à
+SUB) un gain et un biais croissants, puis réfléchit le signal de façon répétée
+entre les deux seuils. Un coupe-DC à 7 Hz est appliqué par oscillateur et par
+voix de synthèse avant les gains et la modulation en anneau. Son état est
+réinitialisé à l'échantillon de redéclenchement. La FM et la modulation de
+phase entre oscillateurs conservent leurs sources d'origine.
+
+Les cibles de modulation sont lissées par échantillon (environ 5 ms sur la
+plage entière) et prises immédiatement au redéclenchement. Sous 5 % de Fold
+Amount, le DSP raccorde progressivement le signal direct au Fold et atténue
+la correction DC pour éviter un saut sur les formes qui dépassent ±1.
+À zéro, le Fold et son coupe-DC n'altèrent pas le signal, quel que soit le
+seuil. Les anciens patches sans ces paramètres conservent le trajet neutre.
+
+### Oscillator shaping preview
+
+`WaveViewer` binds Phase, Stretch, Bend, Fold Amount and Fold Threshold for
+OSC1, OSC2 and SUB. Its 60 Hz GUI timer reads effective modulation targets
+through the existing `FullInterface::copyModulatedValue` snapshot API.
+An unavailable snapshot retains the last valid value; disabling animation
+or removing the routing restores the base-value preview. LFO refresh remains
+at 30 Hz.
+
+`sampleOscillatorPreview` uses the full-band `FixedPointWave` table, the
+engine's phase offset/stretch convention, cycle-level Bend, and
+`OscillatorShaper::Frame::fold`. It samples 2047 unique phases (avoiding a
+grid aligned exclusively to table boundaries), subtracts their arithmetic
+mean when Fold Amount is positive, and closes the displayed cycle separately.
+Sampling storage is sized when the controls are bound. Paths and the cached
+image, including the effective-value overlay, are rebuilt on GUI changes
+or changed telemetry, outside `paint`.
+
+This is an instantaneous single-cycle preview, not audio capture. It does
+not reconstruct pitch-dependent band limiting, unison, FM, hard sync, SUB
+Shuffle, per-sample control smoothing or the audio DC blocker's transient
+response. No audio-thread processing or persisted parameter contract changes.
+The optional `HelmBoyWaveformSelectionTests` target includes neutral/Bend
+and Fold/DC-mean preview regressions.
+
 Les contr�les de d�calage de phase ajout�s pour OSC 1/2, Sub et les huit LFO
 ont des identifiants `*_phase_offset`, une plage de `-180..180` degr�s et une
 valeur par d�faut de `0`. Les anciens patches qui ne contiennent pas ces cl�s

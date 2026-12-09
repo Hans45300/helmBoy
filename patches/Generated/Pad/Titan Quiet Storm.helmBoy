@@ -17,8 +17,8 @@
     "sub_phase_stretch": 0.3148,
     "osc_1_unison_voices": 5,
     "osc_2_unison_voices": 1,
-    "osc_1_unison_detune": 28.7,
-    "osc_2_unison_detune": 10.04,
+    "osc_1_unison_detune": 28.699999999999999,
+    "osc_2_unison_detune": 10.039999999999999,
     "osc_1_transpose": 0,
     "osc_2_transpose": 0,
     "osc_1_tune": 0.019,
@@ -32,7 +32,7 @@
     "osc_feedback_tune": -0.081,
     "osc_2_feedback_tune": -0.11,
     "sub_noise_feedback_tune": -0.065,
-    "cutoff": 78.97,
+    "cutoff": 78.969999999999999,
     "resonance": 0.4888,
     "filter_on": 1,
     "filter_style": 3,
@@ -52,7 +52,7 @@
     "chorus_mix": 0.2972,
     "chorus_depth": 0.6691,
     "chorus_rate": 1.644,
-    "chorus_delay": 10.95,
+    "chorus_delay": 10.949999999999999,
     "chorus_feedback": 0.2987,
     "chorus_stereo_width": 0.7853,
     "delay_on": 1,
@@ -62,7 +62,7 @@
     "delay_sync": 0,
     "delay_tempo": 8,
     "delay_ping_pong": 0,
-    "delay_lp_cutoff": 11.284,
+    "delay_lp_cutoff": 11.284000000000001,
     "reverb_on": 1,
     "reverb_dry_wet": 0.412,
     "reverb_feedback": 0.945,
@@ -143,5 +143,14 @@
         "amount": -0.051
       }
     ]
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "titan"
+      ],
+      "comment": ""
+    }
   }
 }

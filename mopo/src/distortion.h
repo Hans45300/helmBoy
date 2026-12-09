@@ -1,50 +1,28 @@
-/* Copyright 2025 Marc Scheffer
- *
- * mopo is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This work is based on bepzi's Helm project, <https://github.com/bepzi/helm>,
- * itself based on Matt Tytel's Helm <https://tytel.org/helm/>
- *
- * mopo is distributed in the hope that it will be useful,
-
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with mopo.  If not, see <http://www.gnu.org/licenses/>.
- */
-
 #pragma once
+
 /**
  * @file distortion.h
- * @brief Modules de distorsion (soft/hard clip, fold) pour signaux audio.
+ * @brief Modules de distorsion (clip, fold, tube, lo-fi, rectifier) avec oversampling 2x.
  */
-#ifndef DISTORTION_H
-#define DISTORTION_H
 
 #include "processor.h"
-#include <xsimd/xsimd.hpp>
-
-#include <complex>
+#include <array>
 
 namespace mopo {
 
   /**
-   * @brief Processeur de distorsion audio avec plusieurs modes (soft/hard clip, fold, etc.).
+   * @brief Processeur de distorsion audio avec plusieurs modes analogiques et numériques.
    */
   class Distortion : public Processor {
     public:
-      /// Enum�ration des entr�es du Distortion
+      /// Énumération des entrées du processeur Distortion
       enum class Inputs {
         Audio,
         On,
         Type,
         Drive,
         Mix,
+        Tone,
         NumInputs
       };
 
@@ -54,54 +32,68 @@ namespace mopo {
         HardClip,
         LinearFold,
         SinFold,
+        Tube,
+        Cubic,
+        Rectifier,
+        BitCrush,
+        Downsample,
         NumTypes
       };
 
-      /**
-       * @brief Constructeur par défaut.
-       */
       Distortion();
-      /**
-       * @brief Destructeur.
-       */
-      virtual ~Distortion() { }
+      ~Distortion() override = default;
 
-      /// Clone le processeur Distortion
-      [[nodiscard]] virtual Processor* clone() const override {
+      [[nodiscard]] Processor* clone() const override {
         return new Distortion(*this);
       }
 
-      /// Applique la distorsion selon le type s�lectionn�
-      /**
-       * @brief Applique le traitement de distorsion sur le bloc courant.
-       */
-      virtual void process() override;
-
-      /**
-       * @brief Applique le soft clipping sur la sortie.
-       * @note Modifie l'état interne lié au dernier mix/drive.
-       */
-      void processSoftClip();
-
-      /**
-       * @brief Applique le hard clipping sur la sortie.
-       */
-      void processHardClip();
-
-      /**
-       * @brief Applique le linear fold sur la sortie.
-       */
-      void processLinearFold();
-
-      /**
-       * @brief Applique un fold basé sur la fonction sinus.
-       */
-      void processSinFold();
+      void process() override;
 
     private:
-      mopo_float last_mix_;
-      mopo_float last_drive_;
-  };
-} // namespace mopo
+      struct AllPassStage {
+        double x1 = 0.0;
+        double y1 = 0.0;
+      };
 
-#endif // DISTORTION_H
+      struct Oversampler2x {
+        std::array<AllPassStage, 2> up_a_{};
+        std::array<AllPassStage, 2> up_b_{};
+        std::array<AllPassStage, 2> down_a_{};
+        std::array<AllPassStage, 2> down_b_{};
+        double down_delay_ = 0.0;
+
+        static double processAllPass(AllPassStage& stage, double x, double c);
+        void upsample(double in, double& out0, double& out1);
+        double downsample(double in0, double in1);
+        void reset();
+      };
+
+      void processSoftClip();
+      void processHardClip();
+      void processLinearFold();
+      void processSinFold();
+      void processTube();
+      void processCubic();
+      void processRectifier();
+      void processBitCrush();
+      void processDownsample();
+
+      template <typename DistortFn>
+      void applyOversampledDistortion(DistortFn&& distort_fn);
+
+      template <typename DistortFn>
+      void applyDirectDistortion(DistortFn&& distort_fn);
+
+      double last_mix_ = 0.0;
+      double last_drive_ = 0.0;
+      double last_tone_ = 1.0;
+      double tone_state_ = 0.0;
+
+      // État interne pour le mode Downsample (Sample & Hold)
+      double hold_sample_ = 0.0;
+      double hold_phase_ = 0.0;
+
+      Oversampler2x oversampler_{};
+  };
+
+} // namespace mopo

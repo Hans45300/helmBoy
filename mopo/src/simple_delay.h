@@ -88,12 +88,12 @@ namespace mopo {
        * @param period Buffer de p�riodes de d�lai.
        * @param feedback Buffer de feedback.
        */
-      inline void tick(int i, mopo_float* dest,
-                       const mopo_float* audio,
-                       const mopo_float* period,
-                       const mopo_float* feedback) {
-        mopo_float read = memory_->get(period[i]);
-        mopo_float value = audio[i] + read * feedback[i];
+      inline void tick(int i, double* dest,
+                       const double* audio,
+                       const double* period,
+                       const double* feedback) {
+        double read = memory_->get(period[i]);
+        double value = audio[i] + read * feedback[i];
         memory_->push(value);
         dest[i] = value;
         MOPO_ASSERT(std::isfinite(value));

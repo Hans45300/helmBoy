@@ -9,9 +9,11 @@ LimiterSection::LimiterSection(String name) : SynthSection(name) {
 
   addSlider((ceiling_ = std::make_unique<SynthSlider>("limiter_ceiling")).get());
   ceiling_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
+  ceiling_->setTooltip(TRANS("Ceiling"));
 
   addSlider((release_ = std::make_unique<SynthSlider>("limiter_release")).get());
   release_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
+  release_->setTooltip(TRANS("Release"));
 }
 
 LimiterSection::~LimiterSection() {

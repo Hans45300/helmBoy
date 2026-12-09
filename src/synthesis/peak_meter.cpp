@@ -36,18 +36,18 @@ namespace mopo {
   }
 
   void PeakMeter::process() {
-  auto left = std::span<const mopo_float>(input(0)->source->buffer, buffer_size_);
-  auto right = std::span<const mopo_float>(input(1)->source->buffer, buffer_size_);
-  mopo_float peak_left = utils::peak(left, 8);
-  mopo_float peak_right = utils::peak(right, 8);
+  auto left = std::span<const double>(input(0)->source->buffer, buffer_size_);
+  auto right = std::span<const double>(input(1)->source->buffer, buffer_size_);
+  double peak_left = utils::peak(left, 8);
+  double peak_right = utils::peak(right, 8);
 
-    mopo_float exponent = buffer_size_ * (1.0 * mopo::DEFAULT_SAMPLE_RATE) / sample_rate_;
-    mopo_float movement = MIN_MOVEMENT * exponent;
+    double exponent = buffer_size_ * (1.0 * mopo::DEFAULT_SAMPLE_RATE) / sample_rate_;
+    double movement = MIN_MOVEMENT * exponent;
 
-    mopo_float delta_left = fabs(peak_left - current_peak_left_);
-    mopo_float delta_right = fabs(peak_right - current_peak_right_);
-    mopo_float decay_left = pow(1.0 - PEAK_DECAY * (1.0 + DELTA_SCALE * delta_left), exponent);
-    mopo_float decay_right = pow(1.0 - PEAK_DECAY * (1.0 + DELTA_SCALE * delta_right), exponent);
+    double delta_left = fabs(peak_left - current_peak_left_);
+    double delta_right = fabs(peak_right - current_peak_right_);
+    double decay_left = pow(1.0 - PEAK_DECAY * (1.0 + DELTA_SCALE * delta_left), exponent);
+    double decay_right = pow(1.0 - PEAK_DECAY * (1.0 + DELTA_SCALE * delta_right), exponent);
     current_peak_left_ *= decay_left;
     current_peak_right_ *= decay_right;
 

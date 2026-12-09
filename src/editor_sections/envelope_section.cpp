@@ -28,7 +28,7 @@
 #define SLIDER_SECTION_WIDTH 70
 #define MOD_SECTION_WIDTH 36
 #define TEXT_WIDTH 10
-#define SLIDER_WIDTH 20
+#define SLIDER_WIDTH 16
 
 /**
  * @file envelope_section.cpp
@@ -127,6 +127,8 @@ void EnvelopeSection::resized() {
   int text_width = size_ratio_ * TEXT_WIDTH;
   int slider_section_width = size_ratio_ * SLIDER_SECTION_WIDTH;
   int slider_width = size_ratio_ * SLIDER_WIDTH;
+  // Adjust slider width if delay is present
+  if (has_delay_) {slider_width = slider_width * 5/6;}
   int mod_section_width = size_ratio_ * MOD_SECTION_WIDTH;
   int mod_button_width = getModButtonWidth();
 

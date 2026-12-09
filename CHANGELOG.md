@@ -5,7 +5,52 @@
 Notable changes to HelmBoy are listed here, based on the Git history. Entries
 are grouped by version and feature.
 
+# helmBoy v1.2.0 (2026-12-09)
+
+## New Features & DSP Engine
+* **Wavefolding & Bending:** Added *Wavefolding* and *Bending* controls to oscillators and LFOs, including subtle slew processing to smoothly shape square waves.
+* **Expanded Effects & Stereo Processing:**
+  * **Distortion:** Expanded to **9 distinct distortion modes**.
+  * **Reverb:** Added **4 reverb modes** (including a Dattorro-style reverb) and fixed the core reverb algorithm.
+  * **Stutter:** Implemented **3 stutter modes** and fixed display bounds for Stutter pitch shifting.
+  * **Stereo & Chorus:** Added a **Haas Stereo Widener**, upgraded the **Chorus** input to stereo, and refined mono/stereo routing across the engine.
+  * **Noise Generator:** Added **resonance**, **drive**, and **noise density** parameters.
+* **Engine Modernization (`mopo`):** Migrated internal DSP processing from `mopo_float` to standard `double` precision and hardened envelopes, limiter, arpeggiator, and circular memory buffers.
+
+## User Interface & Workflow
+* **Multi-Mode Stereo Oscilloscope:** Upgraded the oscilloscope to stereo and added **3 new visualization modes** (toggle via left/right click).
+* **Interactive Waveform Viewer:**
+  * *Left-click + drag*: adjusts phase offset.
+  * *Right-click + drag*: stretches the waveform.
+  * *Double-click*: resets phase offset and stretch to default values.
+* **Visual Overhaul:**
+  * Reorganized UI layout with linear sliders, color gradients on visualizers and modulation rings, and unified color schemes.
+  * Replaced the "PAN" label with a custom illustration and refreshed application icons.
+  * Added tooltips and improved contrast/colors for tooltip details, the cross-modulation matrix, and keyboard hover overlays.
+
+## Preset Browser & Factory Patches
+* **Preset Organization:** Introduced **favorites, tags, and comments** support in the preset browser.
+* **New Factory Patches:** Added `Keys/Honey and Cream`, `Keys/Overdriven`, `Bass/Pulsating groove`, and `SFX/Rumble`, plus tagging across existing patches.
+
+## Bug Fixes & Cross-Platform Build
+* **UI Responsiveness:** Fixed click-and-drag latency on the Step Sequencer.
+* **Stability:** Resolved debug assertions in `mopo` and the preset browser, and fixed a math typo in `mopo/src/utils.h` (`mod`).
+* **Build & Compiler Compatibility (macOS, Linux, Windows):**
+  * Removed external VST3 SDK dependency.
+  * Fixed case-sensitivity issues in file paths and includes for Linux and macOS.
+  * Added full compatibility with **Xcode 26.6 (`libc++`)** and modern **GCC** (portable atomic `std::shared_ptr` wrapper, `mutable` fixes for `std::atomic_ref`, and `-fno-finite-math-only`).
+
 ## [1.1.2] - 2026-11-06
+
+### Work in Progress (2026-11-09)
+
+- Started section 19 with optional versioned `metadata.helmboy` tags/comments
+  outside preset settings, in-memory load/save plumbing and local favorite path
+  persistence in user config. Added focused regression-test code for metadata
+  parsing and favorite toggling; it has not been run. This is persistence
+  groundwork only: the rebuildable catalog/index, preset-browser editing and
+  favorite/filter UI, complete archive round-trip coverage, documentation and
+  owner validation remain outstanding. Section 19 is not complete.
 
 ### Completed Features (2026-11-06)
 
@@ -221,7 +266,55 @@ are grouped by version and feature.
 Les changements notables de HelmBoy sont répertoriés ici, d’après l’historique
 Git. Les entrées regroupent les commits par version et par fonctionnalité.
 
+# helmBoy v1.2.0 (2026-12-09)
+
+## Nouveautés & Synthèse Audio (DSP)
+* **Sculpture d'ondes avancée (Wavefolding & Bending) :** Ajout du *Wavefolding* et du *Bending* sur les oscillateurs et les LFO, accompagné d'un léger *slew* permettant d'agir en douceur même sur les ondes carrées.
+* **Section Effets & Traitement Stéréo largement enrichis :**
+  * **Distorsion :** Extension à **9 modes de distorsion** distincts.
+  * **Réverbération :** Ajout de **4 modes de reverb** (incluant une réverbération type Dattorro) et correction complète de l'algorithme de réverbération existant.
+  * **Stutter :** Implémentation de **3 modes de stutter** et correction des bornes d'affichage du *pitch shift*.
+  * **Stéréo & Chorus :** Ajout d'un élargisseur stéréo (*Haas Stereo Widener*), passage de l'entrée du Chorus en stéréo et affinage global du routage mono/stéréo.
+  * **Générateur de bruit :** Ajout des contrôles de **résonance**, de **drive** et de **densité** du bruit.
+* **Modernisation & précision du moteur `mopo` :** Passage intégral du traitement DSP en double précision standard (`double` en remplacement de `mopo_float`) et sécurisation des enveloppes, du limiteur, de l'arpégiateur et des buffers circulaires.
+
+## Interface Utilisateur (UI) & Ergonomie
+* **Oscilloscope stéréo multi-modes :** Passage de l'oscilloscope en mode stéréo avec **3 nouveaux modes de visualisation** accessibles par clic gauche / clic droit.
+* **Nouvelles interactions sur l'éditeur de formes d'onde :**
+  * *Clic gauche + glisser* : ajuste le décalage de phase (*phase offset*).
+  * *Clic droit + glisser* : étire la forme d'onde (*stretch*).
+  * *Double-clic* : réinitialise la phase et l'étirement à leurs valeurs par défaut.
+* **Refonte visuelle & modernisations :**
+  * Réorganisation de l'interface avec de nouveaux **sliders linéaires**, des **dégradés (gradients)** sur les visualiseurs et les jauges de modulation, ainsi qu'une harmonisation des couleurs.
+  * Remplacement du libellé « PAN » par une illustration dédiée et mise à jour des icônes de l'application.
+  * Ajout d'info-bulles (*tooltips*) supplémentaires et correction de la lisibilité des textes, de la croix de cross-modulation et du survol du clavier.
+
+## Gestion des Presets & Nouveaux Patches
+* **Organisation des presets :** Ajout d'un système de **favoris, tags et commentaires** dans le navigateur de patches.
+* **Nouveaux presets d'usine :** Ajout de `Keys/Honey and Cream`, `Keys/Overdriven`, `Bass/Pulsating groove`, `SFX/Rumble`, et ajout de tags sur les patches existants.
+
+## Corrections de Bugs & Build Multiplateforme
+* **Performances UI :** Correction d'un problème de latence lors du *clic & glisser* sur le séquenceur pas à pas (*Step Sequencer*).
+* **Stabilité :** Résolution d'assertions de débogage dans `mopo` et le navigateur de presets, et correction d'une erreur dans la fonction `mod` des utilitaires.
+* **Build & Compatibilité (macOS, Linux, Windows) :**
+  * Suppression de la dépendance externe au SDK VST3.
+  * Correction de la sensibilité à la casse des noms de fichiers et d'en-têtes (Linux / macOS).
+  * Compatibilité complète avec **Apple Clang / Xcode 26.6** (`libc++`) et **GCC** (gestion atomique des `std::shared_ptr`, corrections `mutable` et options flottantes `-fno-finite-math-only`).
+
 ## [1.1.2] - 2026-11-06 - FR
+
+### En cours (2026-11-09)
+
+- Début de la section 19 : ajout de métadonnées optionnelles et versionnées
+  `metadata.helmboy` pour les tags/commentaires, en dehors des paramètres du
+  preset, du transfert d'état en mémoire et du stockage des chemins favoris
+  dans la configuration locale. Du code de tests ciblés a été ajouté pour la
+  lecture des métadonnées et le basculement des favoris, mais ces tests n'ont
+  pas été exécutés. Il ne s'agit que des fondations de persistance : le
+  catalogue/index reconstructible, l'édition dans le navigateur et l'interface
+  favoris/filtres, la couverture complète des archives, la documentation et la
+  validation par le propriétaire restent à faire. La section 19 n'est pas
+  terminée.
 
 ### Fonctionnalités terminées (2026-11-06)
 

@@ -60,24 +60,23 @@ void DynamicSection::paintBackground(Graphics& g) {
   paintContainer(g);
   paintKnobShadows(g);
 
-  int knob_width = getStandardKnobSize();
-  int text_height = size_ratio_ * TEXT_HEIGHT;
   int label_y = portamento_->getBottom() + size_ratio_ * 4.0f;
   int label_height = size_ratio_ * 10.0f;
 
   g.setColour(Colors::control_label_text);
   g.setFont(Fonts::instance()->proportional_regular().withPointHeight(size_ratio_ * 8.0f));
 
-  int selector_left = portamento_type_->getX();
-  int legato_left = legato_->getX();
-  g.drawFittedText(TRANS("PORTA"), 0, label_y, selector_left, label_height,
-                   Justification::centred, 1, 0.65f);
-  g.drawFittedText(TRANS("PORTA TYPE"), selector_left, label_y,
-                   legato_left - selector_left, label_height,
-                   Justification::centred, 1, 0.65f);
-  g.drawFittedText(TRANS("LEGATO"), legato_left, label_y,
-                   getWidth() - legato_left, label_height,
-                   Justification::centred, 1, 0.65f);
+  auto drawCenteredLabel = [&](const String& text, Component* comp) {
+    // Marge de sécurité horizontale pour éviter la compression du texte
+    int pad = size_ratio_ * 8.0f;
+    g.drawFittedText(text, comp->getX() - pad, label_y,
+                     comp->getWidth() + 2 * pad, label_height,
+                     Justification::centred, 1, 0.65f);
+  };
+
+  drawCenteredLabel(TRANS("PORTA"), portamento_.get());
+  drawCenteredLabel(TRANS("PORTA TYPE"), portamento_type_.get());
+  drawCenteredLabel(TRANS("LEGATO"), legato_.get());
 }
 
 void DynamicSection::resized() {

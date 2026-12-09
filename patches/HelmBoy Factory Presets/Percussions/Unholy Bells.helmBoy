@@ -342,5 +342,14 @@
         "amount": 0.145228215767635
       }
     ]
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "bells"
+      ],
+      "comment": ""
+    }
   }
 }

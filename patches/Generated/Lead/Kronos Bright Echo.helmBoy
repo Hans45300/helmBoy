@@ -32,7 +32,7 @@
     "osc_feedback_tune": -0.013,
     "osc_2_feedback_tune": -0.001,
     "sub_noise_feedback_tune": 0.01,
-    "cutoff": 95.76,
+    "cutoff": 95.760000000000005,
     "resonance": 0.356,
     "filter_on": 1,
     "filter_style": 1,
@@ -47,7 +47,7 @@
     "fil_decay": 0.7367,
     "fil_sustain": 0.2938,
     "fil_release": 1.0124,
-    "fil_env_depth": 53.49,
+    "fil_env_depth": 53.490000000000002,
     "chorus_on": 1,
     "chorus_mix": 0.3268,
     "chorus_depth": 0.7821,
@@ -71,7 +71,7 @@
     "reverb_freeze_mode": 0,
     "distortion_on": 0,
     "distortion_type": 0,
-    "distortion_drive": 8.62,
+    "distortion_drive": 8.619999999999999,
     "distortion_mix": 0.6767,
     "polyphony": 1,
     "legato": 1,
@@ -143,5 +143,14 @@
         "amount": 0.0676
       }
     ]
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "kronos"
+      ],
+      "comment": ""
+    }
   }
 }

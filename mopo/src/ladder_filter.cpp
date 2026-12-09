@@ -50,26 +50,26 @@ namespace mopo {
   void LadderFilter::process() {
   MOPO_ASSERT(inputMatchesBufferSize(static_cast<int>(Inputs::Audio)));
 
-  mopo_float cutoff = utils::clamp(input(static_cast<int>(Inputs::Cutoff))->at(0), MIN_CUTTOFF, sample_rate_);
+  double cutoff = utils::clamp(input(static_cast<int>(Inputs::Cutoff))->at(0), MIN_CUTTOFF, sample_rate_);
 
-  mopo_float g = g_;
+  double g = g_;
   computeCoefficients(cutoff);
-  mopo_float resonance = utils::clamp(resonance_multiple_ * input(static_cast<int>(Inputs::Resonance))->at(0) / 4.0,
+  double resonance = utils::clamp(resonance_multiple_ * input(static_cast<int>(Inputs::Resonance))->at(0) / 4.0,
                     MIN_RESONANCE, MAX_RESONANCE);
-  mopo_float drive = -input(static_cast<int>(Inputs::Drive))->at(0);
-  mopo_float delta_drive = (drive - current_drive_) / buffer_size_;
+  double drive = -input(static_cast<int>(Inputs::Drive))->at(0);
+  double delta_drive = (drive - current_drive_) / buffer_size_;
 
-  mopo_float delta_resonance = (resonance - current_resonance_) / buffer_size_;
-  mopo_float delta_g = (g_ - g) / buffer_size_;
+  double delta_resonance = (resonance - current_resonance_) / buffer_size_;
+  double delta_g = (g_ - g) / buffer_size_;
 
 
-  auto audio_buffer = std::span<const mopo_float>(input(static_cast<int>(Inputs::Audio))->source->buffer, buffer_size_);
-  auto dest = std::span<mopo_float>(output()->buffer, buffer_size_);
+  auto audio_buffer = std::span<const double>(input(static_cast<int>(Inputs::Audio))->source->buffer, buffer_size_);
+  auto dest = std::span<double>(output()->buffer, buffer_size_);
     double two_sr = sample_rate_ * 2.0;
 
     // Pr�paration SIMD du buffer d'entr�e (audio * drive)
-    std::vector<mopo_float> driven_buffer(buffer_size_);
-    using batch = xsimd::batch<mopo_float>;
+    std::vector<double> driven_buffer(buffer_size_);
+    using batch = xsimd::batch<double>;
     constexpr std::size_t simd_size = batch::size;
     int simd_end = buffer_size_ - (buffer_size_ % simd_size);
     int i = 0;
@@ -83,7 +83,7 @@ namespace mopo {
       driven_buffer[i] = audio_buffer[i] * current_drive_;
     }
     if (input(static_cast<int>(Inputs::Reset))->source->triggered &&
-        input(static_cast<int>(Inputs::Reset))->source->trigger_value == static_cast<mopo_float>(kVoiceReset)) [[unlikely]] {
+        input(static_cast<int>(Inputs::Reset))->source->trigger_value == static_cast<double>(kVoiceReset)) [[unlikely]] {
 
       int trigger_offset = input(static_cast<int>(Inputs::Reset))->source->trigger_offset;
       int j = 0;
@@ -118,27 +118,27 @@ namespace mopo {
     current_drive_ = drive;
   }
 
-  inline void LadderFilter::tick(int i, mopo_float* dest, const mopo_float* audio_buffer,
-                                 mopo_float g, mopo_float resonance, mopo_float two_sr) {
-    mopo_float audio = audio_buffer[i] * current_drive_;
+  inline void LadderFilter::tick(int i, double* dest, const double* audio_buffer,
+                                 double g, double resonance, double two_sr) {
+    double audio = audio_buffer[i] * current_drive_;
 
-    mopo_float new_tan = utils::quickTanh((audio + resonance * v_[3]) / TWO_THERMAL_VOLTAGE);
-    mopo_float delta_v0 = -g * (new_tan + tanh_v_[0]);
+    double new_tan = utils::quickTanh((audio + resonance * v_[3]) / TWO_THERMAL_VOLTAGE);
+    double delta_v0 = -g * (new_tan + tanh_v_[0]);
     v_[0] += (delta_v0 + delta_v_[0]) / two_sr;
     delta_v_[0] = delta_v0;
     tanh_v_[0] = utils::quickTanh(v_[0] / TWO_THERMAL_VOLTAGE);
 
-    mopo_float delta_v1 = g * (tanh_v_[0] - tanh_v_[1]);
+    double delta_v1 = g * (tanh_v_[0] - tanh_v_[1]);
     v_[1] += (delta_v1 + delta_v_[1]) / two_sr;
     delta_v_[1] = delta_v1;
     tanh_v_[1] = utils::quickTanh(v_[1] / TWO_THERMAL_VOLTAGE);
 
-    mopo_float delta_v2 = g * (tanh_v_[1] - tanh_v_[2]);
+    double delta_v2 = g * (tanh_v_[1] - tanh_v_[2]);
     v_[2] += (delta_v2 + delta_v_[2]) / two_sr;
     delta_v_[2] = delta_v2;
     tanh_v_[2] = utils::quickTanh(v_[2] / TWO_THERMAL_VOLTAGE);
 
-    mopo_float delta_v3 = g * (tanh_v_[2] - tanh_v_[3]);
+    double delta_v3 = g * (tanh_v_[2] - tanh_v_[3]);
     v_[3] += (delta_v3 + delta_v_[3]) / two_sr;
     delta_v_[3] = delta_v3;
     tanh_v_[3] = utils::quickTanh(v_[3] / TWO_THERMAL_VOLTAGE);
@@ -146,10 +146,10 @@ namespace mopo {
     dest[i] = v_[3];
   }
 
-  void LadderFilter::computeCoefficients(mopo_float cutoff) {
+  void LadderFilter::computeCoefficients(double cutoff) {
     MOPO_ASSERT(cutoff > 0.0);
 
-    mopo_float delta_phase = (mopo::PI * cutoff * 0.5) / sample_rate_;
+    double delta_phase = (mopo::PI * cutoff * 0.5) / sample_rate_;
     resonance_multiple_ = 1.0 / (-1.273 * delta_phase * delta_phase + 3.5 * delta_phase + 0.7);
     g_ = mopo::PI * TWO_THERMAL_VOLTAGE * cutoff * (1.0 - delta_phase) / (1.0 + delta_phase);
   }

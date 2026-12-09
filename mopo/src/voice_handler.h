@@ -42,9 +42,9 @@ namespace mopo {
 
   struct VoiceState {
     mopo::VoiceEvent event;
-    mopo::mopo_float note;
-    mopo::mopo_float last_note;
-    mopo::mopo_float velocity;
+    double note;
+    double last_note;
+    double velocity;
     int note_pressed;
     int channel;
   };
@@ -75,9 +75,9 @@ namespace mopo {
       [[nodiscard]] const mopo::VoiceState& state() { return state_; }
       [[nodiscard]] KeyState key_state() { return key_state_; }
       [[nodiscard]] int event_sample() { return event_sample_; }
-      [[nodiscard]] mopo::mopo_float aftertouch() { return aftertouch_; }
+      [[nodiscard]] double aftertouch() { return aftertouch_; }
       [[nodiscard]] int aftertouch_sample() { return aftertouch_sample_; }
-      [[nodiscard]] mopo::mopo_float channelAftertouch() { return channel_aftertouch_; }
+      [[nodiscard]] double channelAftertouch() { return channel_aftertouch_; }
       [[nodiscard]] int channelAftertouchSample() { return channel_aftertouch_sample_; }
 
       /**
@@ -89,8 +89,8 @@ namespace mopo {
        * @param sample Échantillon courant pour timing précis.
        * @param channel Canal MIDI optionnel.
        */
-      void activate(mopo::mopo_float note, mopo::mopo_float velocity,
-            mopo::mopo_float last_note, int note_pressed = 0,
+      void activate(double note, double velocity,
+            double last_note, int note_pressed = 0,
             int sample = 0, int channel = 0);
       /**
        * @brief Active le mode sustain pour la voix.
@@ -115,8 +115,8 @@ namespace mopo {
        * @param aftertouch Valeur d'aftertouch [0..1].
        * @param sample Échantillon d'application.
        */
-      void setAftertouch(mopo::mopo_float aftertouch, int sample = 0);
-      void setChannelAftertouch(mopo::mopo_float aftertouch, int sample = 0);
+      void setAftertouch(double aftertouch, int sample = 0);
+      void setChannelAftertouch(double aftertouch, int sample = 0);
       /**
        * @brief Indique si un nouvel aftertouch est disponible.
        */
@@ -133,9 +133,9 @@ namespace mopo {
       mopo::VoiceState state_{};
       KeyState key_state_ = KeyState::Released;
       int aftertouch_sample_ = -1;
-      mopo::mopo_float aftertouch_ = 0.0f;
+      double aftertouch_ = 0.0f;
       int channel_aftertouch_sample_ = -1;
-      mopo::mopo_float channel_aftertouch_ = 0.0f;
+      double channel_aftertouch_ = 0.0f;
       mopo::Processor* processor_ = nullptr;
   };
   /**
@@ -185,13 +185,13 @@ namespace mopo {
        * @return Nombre de voix actives.
        */
       int getNumActiveVoices();
-      [[nodiscard]] mopo::CircularQueue<mopo::mopo_float>& getPressedNotes() { return pressed_notes_; }
+      [[nodiscard]] mopo::CircularQueue<double>& getPressedNotes() { return pressed_notes_; }
       /**
        * @brief Indique si une note donnée est jouée par au moins une voix.
        * @param note Note à vérifier.
        * @return `true` si la note est en cours de lecture.
        */
-      bool isNotePlaying(mopo::mopo_float note);
+      bool isNotePlaying(double note);
 
       /**
        * @brief Coupure de toutes les notes (all notes off).
@@ -208,7 +208,7 @@ namespace mopo {
        * @param sample Échantillon de déclenchement.
        * @param channel Canal MIDI.
        */
-      void noteOn(mopo::mopo_float note, mopo::mopo_float velocity = 1,
+      void noteOn(double note, double velocity = 1,
           int sample = 0, int channel = 0) override;
       /**
        * @brief Traite un événement MIDI note-off.
@@ -216,16 +216,16 @@ namespace mopo {
        * @param sample Échantillon de l'événement.
        * @return Événement voix résultant.
        */
-      mopo::VoiceEvent noteOff(mopo::mopo_float note, int sample = 0) override;
+      mopo::VoiceEvent noteOff(double note, int sample = 0) override;
       /**
        * @brief Applique de l'aftertouch à une note spécifique.
        */
-      void setAftertouch(mopo::mopo_float note, mopo::mopo_float aftertouch,
+      void setAftertouch(double note, double aftertouch,
              int sample = 0, int channel = -1);
       /**
        * @brief Applique de l'aftertouch à un canal entier.
        */
-      void setChannelAftertouch(int channel, mopo::mopo_float aftertouch, int sample = 0);
+      void setChannelAftertouch(int channel, double aftertouch, int sample = 0);
       /**
        * @brief Active le sustain global (tous les voice handlers).
        */
@@ -247,9 +247,9 @@ namespace mopo {
 
       /**
        * @brief Retourne la dernière note active jouée.
-       * @return Note sous forme de mopo_float.
+       * @return Note sous forme de double.
        */
-      [[nodiscard]] mopo::mopo_float getLastActiveNote() const;
+      [[nodiscard]] double getLastActiveNote() const;
 
       mopo::ProcessorRouter* getMonoRouter() override { return &global_router_; }
       mopo::ProcessorRouter* getPolyRouter() override { return &voice_router_; }
@@ -324,7 +324,7 @@ namespace mopo {
     std::map<mopo::Output*, mopo::Output*> last_voice_outputs_;
     std::map<mopo::Output*, mopo::Output*> accumulated_outputs_;
     const mopo::Output* voice_killer_ = nullptr;
-    mopo::mopo_float last_played_note_ = -1.0f;
+    double last_played_note_ = -1.0f;
     int last_num_voices_ = 0;
 
     mopo::Output voice_event_;
@@ -336,7 +336,7 @@ namespace mopo {
     mopo::Output aftertouch_;
     mopo::Output channel_aftertouch_;
 
-    mopo::CircularQueue<mopo::mopo_float> pressed_notes_;
+    mopo::CircularQueue<double> pressed_notes_;
     mopo::CircularQueue<mopo::Voice*> all_voices_;
     mopo::CircularQueue<mopo::Voice*> free_voices_;
     mopo::CircularQueue<mopo::Voice*> active_voices_;

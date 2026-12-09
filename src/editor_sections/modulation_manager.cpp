@@ -426,7 +426,7 @@ void ModulationManager::updateModulationValues() {
 }
 
 void ModulationManager::setModulationAmount(std::string source, std::string destination,
-                                            mopo::mopo_float amount) {
+                                            double amount) {
   SynthGuiInterface* parent = findParentComponentOfClass<SynthGuiInterface>();
   if (parent == nullptr)
     return;

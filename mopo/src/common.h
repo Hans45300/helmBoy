@@ -26,32 +26,6 @@
  * @file common.h
  * @brief Core definitions and constants for the mopo synthesis library
  * @ingroup mopo_modules
- *
- * This header contains fundamental definitions, constants, and utilities
- * used throughout the mopo synthesis engine. It defines the basic data types,
- * debugging macros, compiler-specific optimizations, and system constants.
- *
- * @section data_types Core Data Types
- *
- * - **mopo_float**: Primary floating-point type (double precision)
- * - **VoiceEvent**: Enumeration for voice state changes
- * - **Buffer constants**: Maximum sizes and default values
- * - **MIDI constants**: Channel and controller definitions
- *
- * @section optimization Compiler Optimizations
- *
- * The header provides compiler-specific optimizations:
- * - **VECTORIZE_LOOP**: Enables SIMD vectorization hints
- * - **MOPO_ASSERT**: Debug-only assertion macro
- * - **UNUSED**: Suppresses unused variable warnings
- *
- * @section constants System Constants
- *
- * Key system parameters:
- * - Audio buffer sizes and sample rates
- * - MIDI specifications and polyphony limits
- * - Mathematical constants and timing values
- * - Voice management parameters
  */
 
 // Utilities.
@@ -68,28 +42,36 @@
   #elif defined(__SSE4_1__)
     #include <smmintrin.h>
     #define MOPO_SIMD_AVAILABLE 1
+  #elif defined(__ARM_NEON) || defined(__aarch64__)
+    #include <arm_neon.h>
+    #define MOPO_SIMD_AVAILABLE 1
   #endif
+#elif defined(_MSC_VER) && defined(_M_ARM64)
+  #include <arm64_neon.h>
+  #define MOPO_SIMD_AVAILABLE 1
 #endif
 
 #ifndef MOPO_SIMD_AVAILABLE
   #define MOPO_SIMD_AVAILABLE 0
 #endif
 
-// Debugging.
-#if DEBUG
-#include <cassert>
-#define MOPO_ASSERT(x) assert(x)
+// Debugging (standard NDEBUG check + explicit DEBUG flags).
+#if !defined(NDEBUG) || defined(DEBUG) || defined(_DEBUG)
+  #include <cassert>
+  #define MOPO_ASSERT(x) assert(x)
 #else
-#define MOPO_ASSERT(x) ((void)0)
-#endif // DEBUG
+  #define MOPO_ASSERT(x) ((void)0)
+#endif
 
 // Vectorization hints - enhanced for better SIMD generation
-#ifdef __clang__
-#define VECTORIZE_LOOP _Pragma("clang loop vectorize(enable) interleave(enable) unroll(enable)")
-#elif _MSC_VER
-#define VECTORIZE_LOOP __pragma(loop(hint_parallel(8))) __pragma(loop(ivdep))
+#if defined(__clang__)
+  #define VECTORIZE_LOOP _Pragma("clang loop vectorize(enable) interleave(enable) unroll(enable)")
+#elif defined(_MSC_VER)
+  #define VECTORIZE_LOOP __pragma(loop(hint_parallel(8))) __pragma(loop(ivdep))
+#elif defined(__GNUC__)
+  #define VECTORIZE_LOOP _Pragma("GCC ivdep")
 #else
-#define VECTORIZE_LOOP _Pragma("GCC ivdep")
+  #define VECTORIZE_LOOP
 #endif
 
 // Additional optimization hints for critical audio loops
@@ -98,44 +80,34 @@
 
 // Memory alignment for SIMD-friendly data structures
 #if MOPO_SIMD_AVAILABLE
-  #define MOPO_ALIGN_SIMD alignas(32)  // AVX2 alignment
-  #define MOPO_ALIGN_SSE alignas(16)   // SSE alignment
+  #define MOPO_ALIGN_SIMD alignas(32)  // AVX2 / cache-friendly alignment
+  #define MOPO_ALIGN_SSE alignas(16)   // SSE / NEON 128-bit alignment
 #else
   #define MOPO_ALIGN_SIMD
   #define MOPO_ALIGN_SSE
 #endif
 
-/**
- * @namespace mopo
- * @brief Core synthesis module namespace
- *
- * The mopo namespace contains all low-level synthesis modules, data types,
- * and utilities used by the HelmBoy synthesizer. This includes processors,
- * filters, oscillators, modulators, and supporting infrastructure.
- */
 namespace mopo {
 
-  typedef double mopo_float;
+  inline constexpr double PI = 3.1415926535897932384626433832795;
+  inline constexpr int MAX_BUFFER_SIZE = 256;
+  inline constexpr int DEFAULT_BUFFER_SIZE = 256;
+  inline constexpr int DEFAULT_SAMPLE_RATE = 44100;
+  inline constexpr int MAX_SAMPLE_RATE = 192000;
+  inline constexpr int MIDI_SIZE = 128;
+  inline constexpr int MAX_POLYPHONY = 33;
 
-  const constexpr mopo_float PI = 3.1415926535897932384626433832795;
-  const constexpr int MAX_BUFFER_SIZE = 256;
-  const constexpr int DEFAULT_BUFFER_SIZE = 256;
-  const constexpr int DEFAULT_SAMPLE_RATE = 44100;
-  const constexpr int MAX_SAMPLE_RATE = 192000;
-  const constexpr int MIDI_SIZE = 128;
-  const constexpr int MAX_POLYPHONY = 33;
-
-  const constexpr int PPQ = 960; // Pulses per quarter note.
-  const constexpr mopo_float VOICE_KILL_TIME = 0.02;
-  const constexpr int MAX_DELAY_SAMPLES = 300000;
-  const constexpr int NUM_MIDI_CHANNELS = 16;
+  inline constexpr int PPQ = 960; // Pulses per quarter note.
+  inline constexpr double VOICE_KILL_TIME = 0.02;
+  inline constexpr int MAX_DELAY_SAMPLES = 300000;
+  inline constexpr int NUM_MIDI_CHANNELS = 16;
 
   // Common types of events across different Processors.
   enum VoiceEvent {
     kVoiceOff,     // Stop. (e.g. release in an envelope)
     kVoiceOn,      // Start. (e.g. start attack in an envelope)
     kVoiceReset,   // Reset. Immediately reset to initial state and play.
-    kVoiceKill,   // Kill. Silence voice as fast as possible.
+    kVoiceKill,    // Kill. Silence voice as fast as possible.
   };
 } // namespace mopo
 

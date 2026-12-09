@@ -105,8 +105,8 @@ namespace mopo {
     // Monophonic LFO 1.
     lfo_1_retrigger_ = create_retrigger_control("mono_lfo_1_retrigger");
     TriggerEquals* lfo_1_reset = new TriggerEquals(1.0);
-  lfo_1_reset->plug(lfo_1_retrigger_, static_cast<int>(TriggerEquals::Inputs::Condition));
-  lfo_1_reset->plug(voice_handler_->note_retrigger(), static_cast<int>(TriggerEquals::Inputs::Trigger));
+    lfo_1_reset->plug(lfo_1_retrigger_, static_cast<int>(TriggerEquals::Inputs::Condition));
+    lfo_1_reset->plug(voice_handler_->note_retrigger(), static_cast<int>(TriggerEquals::Inputs::Trigger));
     Output* lfo_1_waveform = createMonoModControl("mono_lfo_1_waveform", true);
     Output* lfo_1_free_frequency = createMonoModControl("mono_lfo_1_frequency", true);
     Output* lfo_1_amplitude = createMonoModControl("mono_lfo_1_amplitude", true);
@@ -121,6 +121,9 @@ namespace mopo {
 
     Output* lfo_1_phase_stretch = createMonoModControl("mono_lfo_1_phase_stretch", true);
     lfo_1_->plug(lfo_1_phase_stretch, HelmBoyLfo::kPhaseStretch);
+    lfo_1_->plug(createMonoModControl("mono_lfo_1_bend", true), HelmBoyLfo::kBend);
+    lfo_1_->plug(createMonoModControl("mono_lfo_1_fold_amount", true), HelmBoyLfo::kFoldAmount);
+    lfo_1_->plug(createMonoModControl("mono_lfo_1_fold_threshold", true), HelmBoyLfo::kFoldThreshold);
 
     cr::Multiply* scaled_lfo_1 = new cr::Multiply();
     scaled_lfo_1->plug(lfo_1_, 0);
@@ -156,6 +159,9 @@ namespace mopo {
 
     Output* lfo_2_phase_stretch = createMonoModControl("mono_lfo_2_phase_stretch", true);
     lfo_2_->plug(lfo_2_phase_stretch, HelmBoyLfo::kPhaseStretch);
+    lfo_2_->plug(createMonoModControl("mono_lfo_2_bend", true), HelmBoyLfo::kBend);
+    lfo_2_->plug(createMonoModControl("mono_lfo_2_fold_amount", true), HelmBoyLfo::kFoldAmount);
+    lfo_2_->plug(createMonoModControl("mono_lfo_2_fold_threshold", true), HelmBoyLfo::kFoldThreshold);
 
     cr::Multiply* scaled_lfo_2 = new cr::Multiply();
     scaled_lfo_2->plug(lfo_2_, 0);
@@ -191,6 +197,9 @@ namespace mopo {
 
     Output* lfo_3_phase_stretch = createMonoModControl("mono_lfo_3_phase_stretch", true);
     lfo_3_->plug(lfo_3_phase_stretch, HelmBoyLfo::kPhaseStretch);
+    lfo_3_->plug(createMonoModControl("mono_lfo_3_bend", true), HelmBoyLfo::kBend);
+    lfo_3_->plug(createMonoModControl("mono_lfo_3_fold_amount", true), HelmBoyLfo::kFoldAmount);
+    lfo_3_->plug(createMonoModControl("mono_lfo_3_fold_threshold", true), HelmBoyLfo::kFoldThreshold);
 
     cr::Multiply* scaled_lfo_3 = new cr::Multiply();
     scaled_lfo_3->plug(lfo_3_, 0);
@@ -210,8 +219,8 @@ namespace mopo {
     // Monophonic LFO 4.
     lfo_4_retrigger_ = create_retrigger_control("mono_lfo_4_retrigger");
     TriggerEquals* lfo_4_reset = new TriggerEquals(1.0);
-  lfo_4_reset->plug(lfo_4_retrigger_, static_cast<int>(TriggerEquals::Inputs::Condition));
-  lfo_4_reset->plug(voice_handler_->note_retrigger(), static_cast<int>(TriggerEquals::Inputs::Trigger));
+    lfo_4_reset->plug(lfo_4_retrigger_, static_cast<int>(TriggerEquals::Inputs::Condition));
+    lfo_4_reset->plug(voice_handler_->note_retrigger(), static_cast<int>(TriggerEquals::Inputs::Trigger));
     Output* lfo_4_waveform = createMonoModControl("mono_lfo_4_waveform", true);
     Output* lfo_4_free_frequency = createMonoModControl("mono_lfo_4_frequency", true);
     Output* lfo_4_amplitude = createMonoModControl("mono_lfo_4_amplitude", true);
@@ -226,6 +235,9 @@ namespace mopo {
 
     Output* lfo_4_phase_stretch = createMonoModControl("mono_lfo_4_phase_stretch", true);
     lfo_4_->plug(lfo_4_phase_stretch, HelmBoyLfo::kPhaseStretch);
+    lfo_4_->plug(createMonoModControl("mono_lfo_4_bend", true), HelmBoyLfo::kBend);
+    lfo_4_->plug(createMonoModControl("mono_lfo_4_fold_amount", true), HelmBoyLfo::kFoldAmount);
+    lfo_4_->plug(createMonoModControl("mono_lfo_4_fold_threshold", true), HelmBoyLfo::kFoldThreshold);
 
     cr::Multiply* scaled_lfo_4 = new cr::Multiply();
     scaled_lfo_4->plug(lfo_4_, 0);
@@ -235,7 +247,7 @@ namespace mopo {
     addProcessor(lfo_4_reset);
     addProcessor(scaled_lfo_4);
     mod_sources_["mono_lfo_4"] = scaled_lfo_4->output();
-  mod_sources_["mono_lfo_4_phase"] = lfo_4_->output(static_cast<int>(HelmBoyLfo::Outputs::kOscPhase));
+    mod_sources_["mono_lfo_4_phase"] = lfo_4_->output(static_cast<int>(HelmBoyLfo::Outputs::kOscPhase));
     visual_telemetry_sources_["mono_lfo_4_display_phase"] =
       lfo_4_->output(HelmBoyLfo::Outputs::kVisualPhase);
     for (int index = 0; index < 5; ++index)
@@ -245,8 +257,8 @@ namespace mopo {
     // Monophonic LFO 5.
     lfo_5_retrigger_ = create_retrigger_control("mono_lfo_5_retrigger");
     TriggerEquals* lfo_5_reset = new TriggerEquals(1.0);
-  lfo_5_reset->plug(lfo_5_retrigger_, static_cast<int>(TriggerEquals::Inputs::Condition));
-  lfo_5_reset->plug(voice_handler_->note_retrigger(), static_cast<int>(TriggerEquals::Inputs::Trigger));
+    lfo_5_reset->plug(lfo_5_retrigger_, static_cast<int>(TriggerEquals::Inputs::Condition));
+    lfo_5_reset->plug(voice_handler_->note_retrigger(), static_cast<int>(TriggerEquals::Inputs::Trigger));
     Output* lfo_5_waveform = createMonoModControl("mono_lfo_5_waveform", true);
     Output* lfo_5_free_frequency = createMonoModControl("mono_lfo_5_frequency", true);
     Output* lfo_5_amplitude = createMonoModControl("mono_lfo_5_amplitude", true);
@@ -259,6 +271,9 @@ namespace mopo {
     lfo_5_->plug(lfo_5_reset, HelmBoyLfo::kReset);
     lfo_5_->plug(createMonoModControl("mono_lfo_5_phase_offset", true), HelmBoyLfo::kPhase);
     lfo_5_->plug(createMonoModControl("mono_lfo_5_phase_stretch", true), HelmBoyLfo::kPhaseStretch);
+    lfo_5_->plug(createMonoModControl("mono_lfo_5_bend", true), HelmBoyLfo::kBend);
+    lfo_5_->plug(createMonoModControl("mono_lfo_5_fold_amount", true), HelmBoyLfo::kFoldAmount);
+    lfo_5_->plug(createMonoModControl("mono_lfo_5_fold_threshold", true), HelmBoyLfo::kFoldThreshold);
 
     cr::Multiply* scaled_lfo_5 = new cr::Multiply();
     scaled_lfo_5->plug(lfo_5_, 0);
@@ -278,8 +293,8 @@ namespace mopo {
     // Monophonic LFO 6.
     lfo_6_retrigger_ = create_retrigger_control("mono_lfo_6_retrigger");
     TriggerEquals* lfo_6_reset = new TriggerEquals(1.0);
-  lfo_6_reset->plug(lfo_6_retrigger_, static_cast<int>(TriggerEquals::Inputs::Condition));
-  lfo_6_reset->plug(voice_handler_->note_retrigger(), static_cast<int>(TriggerEquals::Inputs::Trigger));
+    lfo_6_reset->plug(lfo_6_retrigger_, static_cast<int>(TriggerEquals::Inputs::Condition));
+    lfo_6_reset->plug(voice_handler_->note_retrigger(), static_cast<int>(TriggerEquals::Inputs::Trigger));
     Output* lfo_6_waveform = createMonoModControl("mono_lfo_6_waveform", true);
     Output* lfo_6_free_frequency = createMonoModControl("mono_lfo_6_frequency", true);
     Output* lfo_6_amplitude = createMonoModControl("mono_lfo_6_amplitude", true);
@@ -292,6 +307,9 @@ namespace mopo {
     lfo_6_->plug(lfo_6_reset, HelmBoyLfo::kReset);
     lfo_6_->plug(createMonoModControl("mono_lfo_6_phase_offset", true), HelmBoyLfo::kPhase);
     lfo_6_->plug(createMonoModControl("mono_lfo_6_phase_stretch", true), HelmBoyLfo::kPhaseStretch);
+    lfo_6_->plug(createMonoModControl("mono_lfo_6_bend", true), HelmBoyLfo::kBend);
+    lfo_6_->plug(createMonoModControl("mono_lfo_6_fold_amount", true), HelmBoyLfo::kFoldAmount);
+    lfo_6_->plug(createMonoModControl("mono_lfo_6_fold_threshold", true), HelmBoyLfo::kFoldThreshold);
 
     cr::Multiply* scaled_lfo_6 = new cr::Multiply();
     scaled_lfo_6->plug(lfo_6_, 0);
@@ -311,8 +329,8 @@ namespace mopo {
     // Step Sequencer.
     step_sequencer_retrigger_ = create_retrigger_control("step_sequencer_retrigger");
     TriggerEquals* step_sequencer_reset = new TriggerEquals(1.0);
-  step_sequencer_reset->plug(step_sequencer_retrigger_, static_cast<int>(TriggerEquals::Inputs::Condition));
-  step_sequencer_reset->plug(voice_handler_->note_retrigger(), static_cast<int>(TriggerEquals::Inputs::Trigger));
+    step_sequencer_reset->plug(step_sequencer_retrigger_, static_cast<int>(TriggerEquals::Inputs::Condition));
+    step_sequencer_reset->plug(voice_handler_->note_retrigger(), static_cast<int>(TriggerEquals::Inputs::Trigger));
     Output* num_steps = createMonoModControl("num_steps", true);
     Output* step_smoothing = createMonoModControl("step_smoothing", true);
     Output* step_free_frequency = createMonoModControl("step_frequency", true);
@@ -320,9 +338,9 @@ namespace mopo {
                                                    beats_per_second_clamped->output(), false);
 
     step_sequencer_ = new StepGenerator(MAX_STEPS);
-  step_sequencer_->plug(step_sequencer_reset, static_cast<int>(StepGenerator::Inputs::Reset));
-  step_sequencer_->plug(num_steps, static_cast<int>(StepGenerator::Inputs::NumSteps));
-  step_sequencer_->plug(step_frequency, static_cast<int>(StepGenerator::Inputs::Frequency));
+    step_sequencer_->plug(step_sequencer_reset, static_cast<int>(StepGenerator::Inputs::Reset));
+    step_sequencer_->plug(num_steps, static_cast<int>(StepGenerator::Inputs::NumSteps));
+    step_sequencer_->plug(step_frequency, static_cast<int>(StepGenerator::Inputs::Frequency));
 
     for (auto i = 0; i < MAX_STEPS; ++i) {
       std::stringstream stream;
@@ -335,15 +353,15 @@ namespace mopo {
     }
 
     JuceExponentialSmootherWrapper* smoothed_step_sequencer = new JuceExponentialSmootherWrapper(0.0);
-  smoothed_step_sequencer->plug(step_sequencer_, static_cast<int>(JuceExponentialSmootherWrapper::Inputs::Target));
-  smoothed_step_sequencer->plug(step_smoothing, static_cast<int>(JuceExponentialSmootherWrapper::Inputs::HalfLife));
+    smoothed_step_sequencer->plug(step_sequencer_, static_cast<int>(JuceExponentialSmootherWrapper::Inputs::Target));
+    smoothed_step_sequencer->plug(step_smoothing, static_cast<int>(JuceExponentialSmootherWrapper::Inputs::HalfLife));
 
     addProcessor(step_sequencer_);
     addProcessor(step_sequencer_reset);
     addProcessor(smoothed_step_sequencer);
 
     mod_sources_["step_sequencer"] = smoothed_step_sequencer->output();
-  mod_sources_["step_sequencer_step"] = step_sequencer_->output(static_cast<int>(StepGenerator::Outputs::Step));
+    mod_sources_["step_sequencer_step"] = step_sequencer_->output(static_cast<int>(StepGenerator::Outputs::Step));
 
     // Arpeggiator.
     arp_on_ = createMonoModSwitchControl("arp_on");
@@ -355,11 +373,11 @@ namespace mopo {
     Output* arp_pattern = createMonoModControl("arp_pattern", true);
     Output* arp_gate = createMonoModControl("arp_gate", true);
     arpeggiator_ = new Arpeggiator(voice_handler_);
-  arpeggiator_->plug(arp_frequency, static_cast<int>(Arpeggiator::Inputs::Frequency));
-  arpeggiator_->plug(arp_octaves, static_cast<int>(Arpeggiator::Inputs::Octaves));
-  arpeggiator_->plug(arp_pattern, static_cast<int>(Arpeggiator::Inputs::Pattern));
-  arpeggiator_->plug(arp_gate, static_cast<int>(Arpeggiator::Inputs::Gate));
-  arpeggiator_->plug(arp_on_, static_cast<int>(Arpeggiator::Inputs::On));
+    arpeggiator_->plug(arp_frequency, static_cast<int>(Arpeggiator::Inputs::Frequency));
+    arpeggiator_->plug(arp_octaves, static_cast<int>(Arpeggiator::Inputs::Octaves));
+    arpeggiator_->plug(arp_pattern, static_cast<int>(Arpeggiator::Inputs::Pattern));
+    arpeggiator_->plug(arp_gate, static_cast<int>(Arpeggiator::Inputs::Gate));
+    arpeggiator_->plug(arp_on_, static_cast<int>(Arpeggiator::Inputs::On));
     addProcessor(voice_handler_);
 
     // Distortion
@@ -368,20 +386,30 @@ namespace mopo {
     Value* distortion_type = createBaseControl("distortion_type");
     Output* distortion_drive = createMonoModControl("distortion_drive", true);
     Output* distortion_mix = createMonoModControl("distortion_mix", true);
+    Output* distortion_tone = createMonoModControl("distortion_tone", true);
     cr::MagnitudeScale* distortion_gain = new cr::MagnitudeScale();
     distortion_gain->plug(distortion_drive);
 
-  distortion->plug(voice_handler_, static_cast<int>(Distortion::Inputs::Audio));
-  distortion->plug(distortion_on, static_cast<int>(Distortion::Inputs::On));
-  distortion->plug(distortion_type, static_cast<int>(Distortion::Inputs::Type));
-  distortion->plug(distortion_gain, static_cast<int>(Distortion::Inputs::Drive));
-  distortion->plug(distortion_mix, static_cast<int>(Distortion::Inputs::Mix));
+    distortion->plug(voice_handler_, static_cast<int>(Distortion::Inputs::Audio));
+    distortion->plug(distortion_on, static_cast<int>(Distortion::Inputs::On));
+    distortion->plug(distortion_type, static_cast<int>(Distortion::Inputs::Type));
+    distortion->plug(distortion_gain, static_cast<int>(Distortion::Inputs::Drive));
+    distortion->plug(distortion_mix, static_cast<int>(Distortion::Inputs::Mix));
+    distortion->plug(distortion_tone, static_cast<int>(Distortion::Inputs::Tone));
     addProcessor(distortion);
     addProcessor(distortion_gain);
 
+        // Stereo Haas Widener.
+    Output* stereo_width = createMonoModControl("stereo_width", true);
+    HaasWidener* haas_widener = new HaasWidener();
+    haas_widener->plug(distortion, HaasWidener::kAudio);
+    haas_widener->plug(stereo_width, HaasWidener::kWidth);
+    addProcessor(haas_widener);
+
     chorus_ = new Chorus();
     Chorus* chorus = chorus_;
-    chorus->plug(distortion, static_cast<int>(Chorus::Inputs::Audio));
+    chorus->plug(haas_widener->output(HaasWidener::kAudioLeft), static_cast<int>(Chorus::Inputs::Audio));
+    chorus->plug(haas_widener->output(HaasWidener::kAudioRight), static_cast<int>(Chorus::Inputs::AudioRight));
     chorus->plug(createMonoModSwitchControl("chorus_on"), static_cast<int>(Chorus::Inputs::On));
     chorus->plug(createMonoModControl("chorus_rate", true), static_cast<int>(Chorus::Inputs::Rate));
     chorus->plug(createMonoModControl("chorus_depth", true), static_cast<int>(Chorus::Inputs::Depth));
@@ -400,6 +428,7 @@ namespace mopo {
     Output* delay_lp_cutoff = createMonoModControl("delay_lp_cutoff", true);
     Output* delay_on = createMonoModSwitchControl("delay_on");
     Output* delay_ping_pong = createMonoModSwitchControl("delay_ping_pong");
+    Output* delay_type = createMonoModControl("delay_type",false,false);
 
     cr::Clamp* delay_feedback_clamped = new cr::Clamp(-1, 1);
     delay_feedback_clamped->plug(delay_feedback);
@@ -409,18 +438,19 @@ namespace mopo {
 
     delay_ = new Delay(MAX_DELAY_SAMPLES);
     Delay* delay = delay_;
-  delay->plug(chorus->output(0), static_cast<int>(Delay::Inputs::Audio));
-  delay->plug(chorus->output(1), static_cast<int>(Delay::Inputs::AudioRight));
-  delay->plug(delay_samples, static_cast<int>(Delay::Inputs::SampleDelay));
-  delay->plug(delay_feedback_clamped, static_cast<int>(Delay::Inputs::Feedback));
-  delay->plug(delay_wet, static_cast<int>(Delay::Inputs::Wet));
-  delay->plug(delay_ping_pong, static_cast<int>(Delay::Inputs::PingPong));
-  delay->plug(delay_lp_cutoff, static_cast<int>(Delay::Inputs::DelayLpCutoff));
+    delay->plug(chorus->output(0), static_cast<int>(Delay::Inputs::Audio));
+    delay->plug(chorus->output(1), static_cast<int>(Delay::Inputs::AudioRight));
+    delay->plug(delay_samples, static_cast<int>(Delay::Inputs::SampleDelay));
+    delay->plug(delay_feedback_clamped, static_cast<int>(Delay::Inputs::Feedback));
+    delay->plug(delay_wet, static_cast<int>(Delay::Inputs::Wet));
+    delay->plug(delay_ping_pong, static_cast<int>(Delay::Inputs::PingPong));
+    delay->plug(delay_lp_cutoff, static_cast<int>(Delay::Inputs::DelayLpCutoff));
+    delay->plug(delay_type, static_cast<int>(Delay::Inputs::DelayType));
 
     BypassRouter* delay_container = new BypassRouter();
-  delay_container->plug(delay_on, static_cast<int>(BypassRouter::Inputs::On));
-  delay_container->plug(chorus->output(0), static_cast<int>(BypassRouter::Inputs::Audio));
-  delay_container->plug(chorus->output(1), static_cast<int>(BypassRouter::Inputs::AudioRight));
+    delay_container->plug(delay_on, static_cast<int>(BypassRouter::Inputs::On));
+    delay_container->plug(chorus->output(0), static_cast<int>(BypassRouter::Inputs::Audio));
+    delay_container->plug(chorus->output(1), static_cast<int>(BypassRouter::Inputs::AudioRight));
     delay_container->addProcessor(delay_feedback_clamped);
     delay_container->addProcessor(delay_samples);
     delay_container->addProcessor(delay);
@@ -432,10 +462,10 @@ namespace mopo {
     // DC Blocker.
     dc_filter_left_ = new DcFilter();
     DcFilter* dc_filter = dc_filter_left_;
-  dc_filter->plug(delay_container->output(0), DcFilter::kAudio);
+    dc_filter->plug(delay_container->output(0), DcFilter::kAudio);
     dc_filter_right_ = new DcFilter();
     DcFilter* dc_filter_right = dc_filter_right_;
-  dc_filter_right->plug(delay_container->output(1), DcFilter::kAudio);
+    dc_filter_right->plug(delay_container->output(1), DcFilter::kAudio);
 
     addProcessor(dc_filter);
     addProcessor(dc_filter_right);
@@ -450,6 +480,8 @@ namespace mopo {
 
     // FreezeMode: toggle button, 0=normal decay, 1=infinite freeze.
     Output* reverb_freeze_mode = createMonoModSwitchControl("reverb_freeze_mode");
+    // ReverbType: toggle/selector, 0=Classic (JUCE Freeverb), 1=Plate (Dattorro).
+    Output* reverb_type = createMonoModControl("reverb_type",false,false);
 
     cr::Clamp* reverb_feedback_clamped = new cr::Clamp(-1, 1);
     reverb_feedback_clamped->plug(reverb_feedback);
@@ -463,6 +495,7 @@ namespace mopo {
     reverb->plug(reverb_wet, static_cast<int>(Reverb::Inputs::Wet));
     reverb->plug(reverb_stereo_width, static_cast<int>(Reverb::Inputs::StereoWidth));
     reverb->plug(reverb_freeze_mode, static_cast<int>(Reverb::Inputs::FreezeMode));
+    reverb->plug(reverb_type, static_cast<int>(Reverb::Inputs::ReverbType));
 
     BypassRouter* reverb_container = new BypassRouter();
     reverb_container->plug(reverb_on, static_cast<int>(BypassRouter::Inputs::On));
@@ -622,7 +655,7 @@ namespace mopo {
     return mod_connections_.count(connection);
   }
 
-  CircularQueue<mopo_float>& HelmBoyEngine::getPressedNotes() {
+  CircularQueue<double>& HelmBoyEngine::getPressedNotes() {
     if (isOutputActive(arp_on_))
       return arpeggiator_->getPressedNotes();
     return voice_handler_->getPressedNotes();
@@ -672,7 +705,7 @@ namespace mopo {
     return voice_handler_->getNumActiveVoices();
   }
 
-  mopo_float HelmBoyEngine::getLastActiveNote() const {
+  double HelmBoyEngine::getLastActiveNote() const {
     return voice_handler_->getLastActiveNote();
   }
 
@@ -730,43 +763,43 @@ namespace mopo {
     arpeggiator_->allNotesOff(sample);
   }
 
-  void HelmBoyEngine::noteOn(mopo_float note, mopo_float velocity, int sample, int channel) {
+  void HelmBoyEngine::noteOn(double note, double velocity, int sample, int channel) {
     if (isOutputActive(arp_on_))
       arpeggiator_->noteOn(note, velocity, sample);
     else
       voice_handler_->noteOn(note, velocity, sample, channel);
   }
 
-  VoiceEvent HelmBoyEngine::noteOff(mopo_float note, int sample) {
+  VoiceEvent HelmBoyEngine::noteOff(double note, int sample) {
     if (isOutputActive(arp_on_))
       return arpeggiator_->noteOff(note, sample);
     return voice_handler_->noteOff(note, sample);
   }
 
-  void HelmBoyEngine::setModWheel(mopo_float value, int channel) {
+  void HelmBoyEngine::setModWheel(double value, int channel) {
     voice_handler_->setModWheel(value, channel);
   }
 
-  void HelmBoyEngine::setPitchWheel(mopo_float value, int channel) {
+  void HelmBoyEngine::setPitchWheel(double value, int channel) {
     voice_handler_->setPitchWheel(value, channel);
   }
 
-  void HelmBoyEngine::setAftertouch(mopo_float note, mopo_float value, int sample,
+  void HelmBoyEngine::setAftertouch(double note, double value, int sample,
                                     int channel) {
     voice_handler_->setAftertouch(note, value, sample, channel);
   }
 
-  void HelmBoyEngine::setChannelAftertouch(int channel, mopo_float value, int sample) {
+  void HelmBoyEngine::setChannelAftertouch(int channel, double value, int sample) {
     voice_handler_->setChannelAftertouch(channel, value, sample);
   }
 
-  void HelmBoyEngine::setBpm(mopo_float bpm) {
-    mopo_float bps = bpm / 60.0;
+  void HelmBoyEngine::setBpm(double bpm) {
+    double bps = bpm / 60.0;
     if (bps_->value() != bps)
       bps_->set(bps);
   }
 
-  void HelmBoyEngine::correctToTime(mopo_float samples) {
+  void HelmBoyEngine::correctToTime(double samples) {
     HelmBoyModule::correctToTime(samples);
     if (lfo_1_retrigger_->buffer[0] == 2.0)
       lfo_1_->correctToTime(samples);

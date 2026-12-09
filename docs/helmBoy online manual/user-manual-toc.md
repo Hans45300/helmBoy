@@ -10,6 +10,7 @@ encore rédigés.
 - [À propos et options](pages/about-window.md)
 - [Bloc d’information](pages/info-block.md)
 - [Logo principal et presets](pages/main-logo.md)
+- [Preset Library, Tags, Comments and Favorites](pages/preset-library.md)
 - [Boutons marche/arrêt](pages/on-off.md)
 - [Knobs et contrôles](pages/knob.md)
 - [Oscilloscope](pages/oscilloscope.md)

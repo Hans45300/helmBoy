@@ -33,45 +33,42 @@
 #define WAVE_VIEWER_RESOLUTION 80
 #define WAVE_SELECTOR_WIDTH 10
 #define WAVE_SECTION_WIDTH 100
-#define PHASE_SLIDER_HEIGHT 10
 
 SubSection::SubSection(String name) : SynthSection(name) {
   addSlider((wave_selector_ = std::make_unique<WaveSelector>(
       "sub_waveform", WaveSelectorKind::Oscillator)).get());
   wave_selector_->setSliderStyle(Slider::LinearBar);
   wave_selector_->setStringLookup(mopo::strings::oscillator_waveforms);
+  wave_selector_->setTooltip(TRANS("Sub Oscillator Waveform"));
 
   addAndMakeVisible((wave_viewer_ = std::make_unique<WaveViewer>(WAVE_VIEWER_RESOLUTION)).get());
   wave_viewer_->setWaveSlider(wave_selector_.get());
 
   addSlider((shuffle_ = std::make_unique<SynthSlider>("sub_shuffle")).get());
   shuffle_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
+  shuffle_->setTooltip(TRANS("Sub Oscillator Shuffle"));
 
   addButton((sub_octave_ = std::make_unique<SynthButton>("sub_octave")).get());
   sub_octave_->setLookAndFeel(TextLookAndFeel::instance());
   sub_octave_->setButtonText("-OCT");
+  sub_octave_->setTooltip(TRANS("Sub Oscillator Octave"));
 
-  addSlider((phase_stretch_ = std::make_unique<SynthSlider>("sub_phase_stretch")).get());
-  phase_stretch_->setSliderStyle(Slider::LinearBar);
-  phase_stretch_->setTooltip(TRANS("Phase stretch (PS)"));
-  addSlider((phase_offset_ = std::make_unique<SynthSlider>("sub_phase_offset")).get());
-  phase_offset_->setSliderStyle(Slider::LinearBar);
-  phase_offset_->setTooltip(TRANS("Phase offset (PH)"));
-  wave_viewer_->setPhaseStretchSlider(phase_stretch_.get());
-  wave_viewer_->setPhaseOffsetSlider(phase_offset_.get());
-
-  addSlider((noise_color_ = std::make_unique<SynthSlider>("noise_color")).get());
-  noise_color_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
-  noise_color_->setTooltip(TRANS("Noise color: Brown to Violet"));
-
+  for (const auto& slider : shape_controls_.sliders())
+    addSlider(slider.get());
+  wave_viewer_->setPhaseStretchSlider(shape_controls_.phaseStretch());
+  wave_viewer_->setPhaseOffsetSlider(shape_controls_.phaseOffset());
+  wave_viewer_->setShapingSliders(shape_controls_.sliders()[2].get(),
+                                 shape_controls_.sliders()[3].get(),
+                                 shape_controls_.sliders()[4].get());
 }
 
 SubSection::~SubSection() {
   wave_viewer_ = nullptr;
   wave_selector_ = nullptr;
-  phase_stretch_ = nullptr;
-  phase_offset_ = nullptr;
-  noise_color_ = nullptr;
+}
+
+void SubSection::paint(Graphics& g) {
+  shape_controls_.paintIcons(g);
 }
 
 void SubSection::paintBackground(Graphics& g) {
@@ -80,52 +77,34 @@ void SubSection::paintBackground(Graphics& g) {
   g.setColour(Colors::control_label_text);
   g.setFont(Fonts::instance()->proportional_regular().withPointHeight(size_ratio_ * 10.0f));
   drawTextForComponent(g, TRANS("SHUFFLE"), shuffle_.get());
-  drawTextForComponent(g, TRANS("PS"), phase_stretch_.get(), 0);
-  drawTextForComponent(g, TRANS("PH"), phase_offset_.get(), 0);
-  drawTextForComponent(g, TRANS("NC"), noise_color_.get());
 }
 
 void SubSection::resized() {
   int knob_y = size_ratio_ * 24;
   int knob_width = getStandardKnobSize();
   int title_width = getTitleWidth();
-  int wave_section_width = size_ratio_ * WAVE_SECTION_WIDTH;
   int wave_selector_width = size_ratio_ * WAVE_SELECTOR_WIDTH;
-  int phase_slider_height = size_ratio_ * PHASE_SLIDER_HEIGHT;
-  int phase_label_height = size_ratio_ * 10;
-  if (phase_slider_height < 1)
-    phase_slider_height = 1;
-  if (phase_label_height < 1)
-    phase_label_height = 1;
-  int phase_footer_height = phase_slider_height + phase_label_height;
-  int space = (getWidth() - knob_width - wave_section_width) / 2;
+  int margin = size_ratio_ * 6.0f;
+
+  // Réserve la largeur pour le potentiomètre Shuffle + marges symétriques à droite
+  int right_column_width = knob_width + 2 * margin;
+  int wave_section_width = jmax(static_cast<int>(size_ratio_ * WAVE_SECTION_WIDTH),
+                                getWidth() - right_column_width);
 
   wave_selector_->setBounds(0, title_width, wave_section_width, wave_selector_width * 2);
-  int viewer_height = getHeight() - wave_selector_->getBottom() - phase_footer_height;
-  if (viewer_height < 0)
-    viewer_height = 0;
+  const int available_height = jmax(0, getHeight() - wave_selector_->getBottom());
+  const int shape_height = jmin(available_height, OscillatorShapeControls::preferredHeight(size_ratio_));
+  const int viewer_height = available_height - shape_height;
   wave_viewer_->setBounds(0, wave_selector_->getBottom(),
                           wave_section_width, viewer_height);
+  shape_controls_.setBounds({0, wave_viewer_->getBottom(), wave_section_width, shape_height});
 
-  shuffle_->setBounds(wave_section_width + space / 2.0f, knob_y,
-                      knob_width, knob_width);
+  // Centre Shuffle et -OCT dans la colonne de droite
+  int right_x = wave_section_width + margin;
+  shuffle_->setBounds(right_x, knob_y, knob_width, knob_width);
 
   int button_y = size_ratio_ * 82;
-  sub_octave_->setBounds(wave_section_width + space / 2.0f, button_y, knob_width, size_ratio_ * 16);
-
-  const int phase_slider_gap = size_ratio_ * 4;
-  const int phase_slider_width = (wave_section_width - phase_slider_gap) / 2;
-  const int phase_slider_y = wave_viewer_->getBottom();
-  phase_offset_->setBounds(0, phase_slider_y, phase_slider_width, phase_slider_height);
-  phase_stretch_->setBounds(phase_slider_width + phase_slider_gap, phase_slider_y,
-                            phase_slider_width, phase_slider_height);
-
-  int small_knob_width = knob_width / 2;
-  int small_knob_x = getWidth() - small_knob_width;
-  int noise_y = getHeight() - knob_width * .85f;
-  noise_color_->setBounds(small_knob_x,
-                          noise_y,
-                          small_knob_width, small_knob_width);
+  sub_octave_->setBounds(right_x, button_y, knob_width, size_ratio_ * 16);
 
   SynthSection::resized();
 }

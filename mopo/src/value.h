@@ -48,7 +48,7 @@ namespace mopo {
        * @param value Valeur initiale.
        * @param control_rate Mode control rate (true) ou audio rate (false).
        */
-      Value(mopo_float value = 0.0f, bool control_rate = false);
+      Value(double value = 0.0f, bool control_rate = false);
 
       /**
        * @brief Clone le processeur Value.
@@ -63,18 +63,18 @@ namespace mopo {
 
       /**
        * @brief Accès à la valeur courante.
-       * @return La valeur courante en `mopo_float`.
+       * @return La valeur courante en `double`.
        */
-      [[nodiscard]] virtual mopo_float value() const { return value_; }
+      [[nodiscard]] virtual double value() const { return value_; }
 
       /**
        * @brief Définit la valeur et met à jour le buffer de sortie.
        * @param value Nouvelle valeur à appliquer.
        */
-      virtual void set(mopo_float value);
+      virtual void set(double value);
 
     protected:
-      mopo_float value_ = 0.0f;
+      double value_ = 0.0f;
   };
 
   namespace cr {
@@ -83,7 +83,7 @@ namespace mopo {
      */
     class Value : public ::mopo::Value {
       public:
-        Value(mopo_float value = 0.0f) : ::mopo::Value(value, true) { }
+        Value(double value = 0.0f) : ::mopo::Value(value, true) { }
         [[nodiscard]] Processor* clone() const override { return new Value(*this); }
     };
   } // namespace cr

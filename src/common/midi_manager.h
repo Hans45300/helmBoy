@@ -124,7 +124,7 @@ class MidiManager : public MidiInputCallback {
       public:
         virtual ~Listener() { }
         virtual void valueChangedThroughMidi(const std::string& name,
-                                             mopo::mopo_float value) = 0;
+                                             double value) = 0;
         virtual void patchChangedThroughMidi(File patch) = 0;
     };
 
@@ -140,7 +140,7 @@ class MidiManager : public MidiInputCallback {
     /** @brief Clear the MIDI mapping for a parameter. */
     void clearMidiLearn(const std::string& name);
     /** @brief Handle a raw controller input (CC) mapping. */
-    void midiInput(int control, mopo::mopo_float value);
+    void midiInput(int control, double value);
     /** @brief Process a JUCE MIDI message (note, CC, etc.). */
     void processMidiMessage(const MidiMessage &midi_message, int sample_position = 0);
     /** @brief Return whether a named parameter has a MIDI mapping. */

@@ -36,6 +36,7 @@
 #include "formant_section.h"
 #include "lfo_section.h"
 #include "mixer_section.h"
+#include "noise_section.h"
 #include "oscillator_section.h"
 #include "reverb_section.h"
 #include "sub_section.h"
@@ -163,6 +164,7 @@ class SynthesisInterface  : public SynthSection {
     std::unique_ptr<StepSequencerSection> step_sequencer_section_;
     std::unique_ptr<StutterSection> stutter_section_;
     std::unique_ptr<SubSection> sub_section_;
+    std::unique_ptr<NoiseSection> noise_section_;
     std::unique_ptr<VoiceSection> voice_section_;
 
     int padding_;

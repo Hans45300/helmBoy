@@ -39,8 +39,8 @@ namespace mopo {
       void process() override;
 
     protected:
-      mopo_float current_peak_left_;
-      mopo_float current_peak_right_;
+      double current_peak_left_;
+      double current_peak_right_;
   };
 } // namespace mopo
 

@@ -32,7 +32,7 @@
     "osc_feedback_tune": -0.09,
     "osc_2_feedback_tune": 0.058,
     "sub_noise_feedback_tune": 0.054,
-    "cutoff": 98.35,
+    "cutoff": 98.349999999999994,
     "resonance": 0.1487,
     "filter_on": 1,
     "filter_style": 0,
@@ -143,5 +143,14 @@
         "amount": -0.0573
       }
     ]
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "titan"
+      ],
+      "comment": ""
+    }
   }
 }

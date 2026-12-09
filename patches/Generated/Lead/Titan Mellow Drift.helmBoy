@@ -32,7 +32,7 @@
     "osc_feedback_tune": -0.083,
     "osc_2_feedback_tune": -0.062,
     "sub_noise_feedback_tune": 0.051,
-    "cutoff": 60.95,
+    "cutoff": 60.950000000000003,
     "resonance": 0.4837,
     "filter_on": 1,
     "filter_style": 3,
@@ -52,7 +52,7 @@
     "chorus_mix": 0.3744,
     "chorus_depth": 0.2977,
     "chorus_rate": 1.035,
-    "chorus_delay": 17.63,
+    "chorus_delay": 17.629999999999999,
     "chorus_feedback": 0.2958,
     "chorus_stereo_width": 0.8783,
     "delay_on": 0,
@@ -62,7 +62,7 @@
     "delay_sync": 0,
     "delay_tempo": 9,
     "delay_ping_pong": 0,
-    "delay_lp_cutoff": 8.274,
+    "delay_lp_cutoff": 8.273999999999999,
     "reverb_on": 1,
     "reverb_dry_wet": 0.167,
     "reverb_feedback": 0.8405,
@@ -143,5 +143,14 @@
         "amount": -6.5577
       }
     ]
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "titan"
+      ],
+      "comment": ""
+    }
   }
 }

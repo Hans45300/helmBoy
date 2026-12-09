@@ -25,6 +25,7 @@
 #include "synth_button.h"
 #include "tempo_selector.h"
 #include "text_look_and_feel.h"
+#include "text_selector.h"
 
 #define KNOB_WIDTH 40
 #define TEXT_WIDTH 42
@@ -53,6 +54,13 @@ DelaySection::DelaySection(String name) : SynthSection(name) {
   sync_->setFreeSlider(frequency_.get());
   sync_->setStringLookup(mopo::strings::freq_sync_styles);
 
+   addSlider((type_ = std::make_unique<TextSelector>("delay_type")).get());
+  type_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
+  type_->setLookAndFeel(TextLookAndFeel::instance());
+  type_->setStringLookup(mopo::strings::delay_type_short);
+  type_->setLongStringLookup(mopo::strings::delay_type_long);
+  type_->setTooltip(TRANS("Select delay algorithm"));
+
   addSlider((feedback_ = std::make_unique<SynthSlider>("delay_feedback")).get());
   feedback_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
   feedback_->setBipolar();
@@ -78,6 +86,7 @@ DelaySection::~DelaySection() {
   frequency_ = nullptr;
   tempo_ = nullptr;
   sync_ = nullptr;
+  type_ = nullptr;
   feedback_ = nullptr;
   dry_wet_ = nullptr;
   lp_cutoff_ = nullptr;
@@ -127,6 +136,11 @@ void DelaySection::resized() {
   frequency_->setBounds(selector_x, selector_y, text_width, text_height);
   sync_->setBounds(selector_x + text_width, selector_y, text_height, text_height);
   tempo_->setBounds(frequency_->getBounds());
+
+  // Sélecteur de type aligné juste sous le bloc frequency_ + sync_
+  int type_y = selector_y + text_height + static_cast<int>(size_ratio_ * 2.0f);
+  type_->setBounds(selector_x, type_y, selector_width, text_height);
+
   feedback_->setBounds(knob_space, knob_y, knob_width, knob_width);
   dry_wet_->setBounds(2 * knob_space + knob_width, knob_y, knob_width, knob_width);
   lp_cutoff_->setBounds(3 * knob_space + 2 * knob_width, knob_y, knob_width, knob_width);

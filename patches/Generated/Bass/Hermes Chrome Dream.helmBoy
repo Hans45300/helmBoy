@@ -17,7 +17,7 @@
     "sub_volume": 0.6962,
     "osc_1_unison_voices": 3,
     "osc_2_unison_voices": 1,
-    "osc_1_unison_detune": 19.67,
+    "osc_1_unison_detune": 19.670000000000002,
     "osc_2_unison_detune": 4.79,
     "osc_2_transpose": 0,
     "osc_1_tune": -0.115,
@@ -31,7 +31,7 @@
     "osc_feedback_tune": -0.009,
     "osc_2_feedback_tune": -0.108,
     "sub_noise_feedback_tune": -0.069,
-    "cutoff": 69.17,
+    "cutoff": 69.170000000000002,
     "resonance": 0.2222,
     "filter_on": 1,
     "filter_style": 4,
@@ -70,7 +70,7 @@
     "reverb_freeze_mode": 0,
     "distortion_on": 1,
     "distortion_type": 1,
-    "distortion_drive": 8.72,
+    "distortion_drive": 8.720000000000001,
     "distortion_mix": 0.8478,
     "polyphony": 1,
     "legato": 0,
@@ -154,7 +154,7 @@
       {
         "source": "random",
         "destination": "cutoff",
-        "amount": 13.5872
+        "amount": 13.587199999999999
       },
       {
         "source": "step_sequencer",
@@ -192,5 +192,14 @@
         "amount": 0.13
       }
     ]
+  },
+  "metadata": {
+    "helmboy": {
+      "version": 1,
+      "tags": [
+        "hermes"
+      ],
+      "comment": ""
+    }
   }
 }

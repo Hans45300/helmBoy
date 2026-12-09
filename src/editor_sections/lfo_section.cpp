@@ -22,12 +22,11 @@
 #include "utils.h"
 
 #include "colors.h"
-#include "fonts.h"
 #include "modulation_look_and_feel.h"
+#include "oscillator_shape_controls.h"
 #include "text_look_and_feel.h"
 
 #define WAVE_VIEWER_RESOLUTION 128
-#define CONTROL_SECTION_WIDTH 45
 #define SLIDER_WIDTH 10
 #define TEXT_HEIGHT 16
 #define TEXT_WIDTH 42
@@ -53,42 +52,47 @@ LfoSection::LfoSection(String name, std::string value_prepend, bool retrigger, b
   amplitude_->setSliderStyle(Slider::LinearBarVertical);
   amplitude_->setBipolar();
   amplitude_->snapToValue(true, 0.0);
+  amplitude_->setTooltip(TRANS("Amplitude"));
 
   addSlider((frequency_ = std::make_unique<SynthSlider>(value_prepend + "_frequency")).get());
   frequency_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
   frequency_->setLookAndFeel(TextLookAndFeel::instance());
+  frequency_->setTooltip(TRANS("Frequency"));
 
   addSlider((tempo_ = std::make_unique<SynthSlider>(value_prepend + "_tempo")).get());
   tempo_->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
   tempo_->setStringLookup(mopo::strings::lfo_synced_frequencies);
   tempo_->setLookAndFeel(TextLookAndFeel::instance());
   tempo_->setMouseDragSensitivity(TEMPO_DRAG_SENSITIVITY);
+  tempo_->setTooltip(TRANS("Tempo"));
 
   addSlider((sync_ = std::make_unique<TempoSelector>(value_prepend + "_sync")).get());
   sync_->setSliderStyle(Slider::LinearBar);
   sync_->setTempoSlider(tempo_.get());
   sync_->setFreeSlider(frequency_.get());
   sync_->setStringLookup(mopo::strings::freq_sync_styles);
+  sync_->setTooltip(TRANS("Sync"));
 
-  addSlider((phase_stretch_ = std::make_unique<SynthSlider>(value_prepend + "_phase_stretch")).get());
-  phase_stretch_->setSliderStyle(Slider::LinearBar);
-  phase_stretch_->setTooltip(TRANS("Phase stretch (PS)"));
-  addSlider((phase_offset_ = std::make_unique<SynthSlider>(value_prepend + "_phase_offset")).get());
-  phase_offset_->setSliderStyle(Slider::LinearBar);
-  phase_offset_->setTooltip(TRANS("Phase offset (PH)"));
+  shape_controls_ = std::make_unique<OscillatorShapeControls>(String(value_prepend));
+  for (const auto& slider : shape_controls_->sliders())
+    addSlider(slider.get());
 
     addSlider((wave_selector_ = std::make_unique<WaveSelector>(
       value_prepend + "_waveform", WaveSelectorKind::Lfo)).get());
   wave_selector_->setSliderStyle(Slider::LinearBar);
   wave_selector_->setStringLookup(mopo::strings::lfo_waveforms);
+  wave_selector_->setTooltip(TRANS("Waveform"));
 
   addAndMakeVisible((wave_viewer_ = std::make_unique<WaveViewer>(WAVE_VIEWER_RESOLUTION)).get());
   wave_viewer_->setAmplitudeSlider(amplitude_.get());
   wave_viewer_->setWaveSlider(wave_selector_.get());
-  wave_viewer_->setPhaseStretchSlider(phase_stretch_.get());
-  wave_viewer_->setPhaseOffsetSlider(phase_offset_.get());
+  wave_viewer_->setPhaseStretchSlider(shape_controls_->phaseStretch());
+  wave_viewer_->setPhaseOffsetSlider(shape_controls_->phaseOffset());
   wave_viewer_->setName(value_prepend);
   wave_viewer_->setControlRate(true);
+  const auto& shaping_sliders = shape_controls_->sliders();
+  wave_viewer_->setShapingSliders(shaping_sliders[2].get(), shaping_sliders[3].get(),
+                                 shaping_sliders[4].get());
   wave_viewer_->showRealtimeFeedback(can_animate_);
 
   addModulationButton((modulation_button_ = std::make_unique<ModulationButton>(value_prepend)).get());
@@ -108,85 +112,55 @@ LfoSection::~LfoSection() {
   tempo_ = nullptr;
   sync_ = nullptr;
   amplitude_ = nullptr;
-  phase_stretch_ = nullptr;
-  phase_offset_ = nullptr;
+  shape_controls_ = nullptr;
 }
 
 void LfoSection::paintBackground(Graphics& g) {
   static const DropShadow component_shadow(Colour(Colors::Color_88000000), 2, Point<int>(0, 1));
 
   SynthSection::paintBackground(g);
-  g.setColour(Colors::control_label_text);
-  float text_height = size_ratio_ * 10.0f;
-  g.setFont(Fonts::instance()->proportional_regular().withPointHeight(text_height));
-  float text_slider_height = size_ratio_ * TEXT_HEIGHT;
-  float text_buffer = size_ratio_ * 6.0f;
-
-  if (retrigger_->isVisible()) {
-    g.drawText(TRANS("FREQUENCY"),
-               retrigger_->getBounds().getX(), frequency_->getBounds().getBottom() + text_buffer,
-               frequency_->getBounds().getWidth() + 2 * text_slider_height, text_height + 1,
-               Justification::centred, false);
-  }
-  else {
-    float extra_bump = size_ratio_ * 5.0f;
-    g.drawText(TRANS("FREQUENCY"),
-               frequency_->getBounds().getX() - extra_bump,
-               frequency_->getBounds().getBottom() + text_buffer,
-               frequency_->getBounds().getWidth() + text_slider_height + 2 * extra_bump,
-               text_height + 1,
-               Justification::centred, false);
-  }
-  drawTextForComponent(g, TRANS("PS"), phase_stretch_.get(), 0);
-  drawTextForComponent(g, TRANS("PH"), phase_offset_.get(), 0);
   component_shadow.drawForRectangle(g, wave_viewer_->getBounds());
 }
 
+void LfoSection::paint(Graphics& g) {
+  shape_controls_->paintIcons(g);
+}
+
 void LfoSection::resized() {
-  int control_section_width = size_ratio_ * CONTROL_SECTION_WIDTH;
-  int y = getHeight() - control_section_width + size_ratio_ * 6.0f;
   int mod_button_width = getModButtonWidth();
   int text_width = size_ratio_ * TEXT_WIDTH;
   int text_height = size_ratio_ * TEXT_HEIGHT;
   int slider_width = size_ratio_ * SLIDER_WIDTH;
-  int phase_label_height = size_ratio_ * 10;
   if (slider_width < 1)
     slider_width = 1;
-  if (phase_label_height < 1)
-    phase_label_height = 1;
-  int phase_footer_height = slider_width + phase_label_height;
   int title_width = getTitleWidth();
-  int mod_button_x = size_ratio_ * 10.0f;
 
-  int wave_height = getHeight() - title_width - control_section_width - slider_width * 2;
-  int viewer_height = wave_height - phase_footer_height;
-  if (viewer_height < 0)
-    viewer_height = 0;
-  wave_selector_->setBounds(slider_width, title_width, getWidth() - slider_width, slider_width * 2);
+  const int bottom = getHeight() - static_cast<int>(size_ratio_ * 4.0f);
+  const int modulation_y = bottom - (mod_button_width * .75f);
+  const int frequency_y = modulation_y + (mod_button_width / 2) - (text_height / 2);
+  const int shape_height = OscillatorShapeControls::preferredHeight(size_ratio_);
+  const int shape_y = jmax(title_width + slider_width * 2, modulation_y - shape_height);
+  const int viewer_height = jmax(0, shape_y - title_width - slider_width * 2);
+  wave_selector_->setBounds(0, title_width, getWidth(), slider_width * 2);
   wave_viewer_->setBounds(slider_width, title_width + slider_width * 2,
                           getWidth() - slider_width, viewer_height);
 
   amplitude_->setBounds(0, title_width + slider_width * 2, slider_width, viewer_height);
-  const int phase_slider_gap = size_ratio_ * 4;
-  const int phase_area_x = slider_width;
-  const int phase_area_width = getWidth() - slider_width;
-  const int phase_slider_width = (phase_area_width - phase_slider_gap) / 2;
-  const int phase_slider_y = wave_viewer_->getBottom();
-  phase_offset_->setBounds(phase_area_x, phase_slider_y,
-                           phase_slider_width, slider_width);
-  phase_stretch_->setBounds(phase_area_x + phase_slider_width + phase_slider_gap,
-                            phase_slider_y, phase_slider_width, slider_width);
 
-  modulation_button_->setBounds(mod_button_x, y, mod_button_width, mod_button_width);
+  const int knob_size = static_cast<int>(getStandardKnobSize() / 2);
+  shape_controls_->setBounds({0, shape_y, getWidth(), shape_height});
+  int mod_button_x = mod_button_width / 4;
+
+  modulation_button_->setBounds(mod_button_x, modulation_y, mod_button_width, mod_button_width);
   int frequency_group_width = text_width + text_height;
   if (retrigger_->isVisible())
     frequency_group_width += text_height;
   int frequency_x = (getWidth() - frequency_group_width) / 2;
   if (retrigger_->isVisible())
     frequency_x += text_height;
-  retrigger_->setBounds(frequency_x - text_height, y, text_height, text_height);
+  retrigger_->setBounds(frequency_x - text_height, frequency_y, text_height, text_height);
 
-  frequency_->setBounds(frequency_x, y, text_width, text_height);
+  frequency_->setBounds(frequency_x, frequency_y, text_width, text_height);
   sync_->setBounds(frequency_->getBounds().getX() + text_width, frequency_->getBounds().getY(),
                    text_height, text_height);
 

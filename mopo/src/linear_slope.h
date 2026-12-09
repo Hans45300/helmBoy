@@ -73,7 +73,7 @@ namespace mopo {
       void tick(int i);
 
     private:
-      mopo_float last_value_;
+      double last_value_;
   };
 } // namespace mopo
 
